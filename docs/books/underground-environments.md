@@ -20,6 +20,61 @@ This sourcebook establishes the environmental vocabulary and authoring rules for
 
 FSM_Dungeon owns underground spatial topology, voids, constructed spaces, environmental state, and the history of environmental change. Physics owns authoritative terrain/solid substrate and physical calculations where a provider exists. SURPS owns inhabitants and their behavior. StoryBuilder owns campaign continuity and authored events.
 
+## Start here: one world, two reading paths
+
+<figure>
+  <img src="../assets/underground-environment-system-map.svg" alt="System map showing Physics substrate, Dungeon environmental ownership, SURPS inhabitants, StoryBuilder continuity, host validation, and observer-aware presentation" />
+  <figcaption><strong>Big picture — generated ownership map.</strong> The map shows the authority boundaries and data handoffs; it is an architecture illustration, not a runtime dependency graph.</figcaption>
+</figure>
+
+An underground environment is a continuous place with causes and consequences. The mountain, cave, excavation, or undercity exists independently of the camera, map, current inhabitants, and adventure being played there. The same world can support exploration, tactical adventure, settlement management, construction, and historical investigation.
+
+**Player path — a quick field guide**
+
+1. Start with [space and connectivity](#2-space-is-continuous-and-three-dimensional): a map is a view of connected 3D places, not the place itself.
+2. Learn to read [provenance](#4-provenance-natural-excavated-and-constructed): a wall, shaft, or blocked passage tells a story about how it came to be.
+3. Notice [environmental state](#5-environmental-state) and [hazards](#10-hazards-and-resource-context): water, air, light, and unstable ground change what is possible.
+4. Try the [Great Fissure worked example](#rules-in-action-the-great-fissure) and compare what remains true when a bridge is destroyed.
+
+**Game Master / Workshop path — the deep view**
+
+Read the full book in order, then use the [sourcebook-to-implementation map](#11-sourcebook-to-implementation-map), [mountain-fortress scenario](#12-first-proving-scenario-dwarven-mountain-fortress), and repository [capability atlas](../capability-atlas.html) to inspect the evidence and gaps. The GM/Workshop view distinguishes authoritative world facts, observer knowledge, authored scenario claims, and provider-owned calculations. It is the place to inspect topology, coordinate frames, provenance, environmental assumptions, validation invariants, and integration contracts.
+
+**Adapter status — deliberately explicit**
+
+| View | What exists now | What is not claimed |
+|---|---|---|
+| Player explanation | This concise path and the Pages world/cavern demonstrations | A complete player-facing game client |
+| Game Master / Workshop | Domain reference, generated world inspector, capability atlas, deterministic scenario evidence | A complete authoring workbench |
+| Tabletop adapter | Not yet derived from calibrated Dungeon behavior | No dice, target number, or paper procedure is presented as authoritative |
+| Digital adapter | Deterministic generation, spatial topology/traversal state, scenario replay, first-order hydraulic snapshots | No general live world simulator, actor traversal evaluator, or calibrated fluid model |
+
+The shared [SURPS Living Rulebook and Experience Standard](https://github.com/TrentBest/TheSingularityWorkshop.SingularityUniversalRoleplayingSystem/blob/development/docs/living-rulebook-standard.md) defines the book and audience requirements. [SURPS Behavior Model and Adapters](https://github.com/TrentBest/TheSingularityWorkshop.SingularityUniversalRoleplayingSystem/blob/development/docs/behavior-and-adapters.md) defines how tabletop procedures must be derived from shared behavior rather than invented as a second ruleset. Dungeon owns its environmental behavior; SURPS owns inhabitants and their behavior.
+
+## Rules in action: the Great Fissure
+
+The interactive [cavern proof on the Pages home](../index.html#cavern-proof) is the source-backed demonstration for this example.
+
+**Situation.** Two natural limestone shelves, West Ledge and East Ledge, are separated by the Great Fissure. A suspended rope bridge connects the ledges. A ladder links West Ledge to the higher Upper Gallery.
+
+**What is authored and evaluated.**
+
+- Three spatial regions have stable IDs and 3D extents.
+- The chasm, bridge, and ladder are distinct spatial features.
+- The ledge-crossing connection joins the two ledges through the bridge.
+- The shaft-access connection joins West Ledge to the Upper Gallery through the ladder.
+- The topology can produce an immutable state with the bridge operational or disabled.
+
+**Player view.** You see a crossing and a separate climb route. If the bridge is destroyed, the direct crossing is no longer available. The chasm and both ledges still exist; the ladder remains a possible route to the Upper Gallery. Whether a particular character can climb it is a separate actor-capability decision, not a fact this topology model invents.
+
+**GM / Workshop view.** Toggle the bridge in the [interactive cavern proof](../index.html#cavern-proof). Compare the intact and collapsed states. The expected invariant is that changing feature operation changes traversability through the bridge without deleting region identity, spatial adjacency, or the independent ladder connection.
+
+**Tabletop adapter.** Not yet derived. A GM can describe the situation using the facts above, but this book does not prescribe a roll, target, or movement procedure. Any future paper procedure must be calibrated from the same underlying movement and environment behavior, with actor capability supplied by its owner.
+
+**Digital adapter.** The spatial topology and immutable traversal-state snapshots are implemented and exercised by tests; the Pages interaction presents generated proof states. This is a bounded topology demonstration, not physics-based bridge failure, structural engineering, arbitrary pathfinding, or a full actor movement evaluator.
+
+**Consequences and record.** The world retains the destroyed bridge as a feature with changed operational state. The event does not erase the route's history or rewrite the two regions. A future host can record who destroyed it, when, why, what evidence observers saw, and any Physics-owned consequences; those actor, event, and physical details are not fabricated by this fixture.
+
 ## 1. Environmental identity and origin
 
 Every environment has a stable identity independent of its current name, owner, inhabitants, or presentation. Names may change; identity must not.
