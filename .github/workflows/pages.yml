@@ -47,6 +47,15 @@ jobs:
           grep -F 'The Descent' docs/delve.html
           grep -F 'The Great Fissure' docs/delve.html
           grep -F 'requestPointerLock' docs/delve.html
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          html = Path("docs/delve.html").read_text()
+          scripts = re.findall(r"<script>(.*?)</script>", html, re.S)
+          assert len(scripts) == 1, "Expected one self-contained exploration script"
+          Path("/tmp/dungeon-delve.js").write_text(scripts[0])
+          PY
+          node --check /tmp/dungeon-delve.js
           test -s docs/capability-atlas.html
           grep -F 'Lantern Vault objective replay' docs/index.html
           grep -F 'FSM_Dungeon capability atlas' docs/capability-atlas.html
