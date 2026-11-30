@@ -52,7 +52,7 @@ Higher LOD adds detail; it does not retroactively make every lower-LOD observer 
 
 ### Places and history
 - [Ruins and Lost Places](ruins-and-lost-places.md) — a causal framework for abandoned, repurposed, buried, and partially active sites. [Descriptor](ruins-and-lost-places.book.json) · [Original cover](../assets/sourcebooks/ruins-and-lost-places-cover.svg).
-- [Underground Environments: Formation, Space, and Consequence](underground-environments.md) — the LOD 2 domain sourcebook for subterranean origin, 3D topology, substrate handoff, provenance, environmental state, hazards, and resources. [Canonical machine-readable descriptor](underground-environments.book.json) · [Original cover](../assets/sourcebooks/underground-environments-cover.svg) · [LOD 2 badge](../assets/sourcebooks/lod-2-domain-detail.svg).
+- [Underground Environments: Formation, Space, and Consequence](underground-environments.md) — the LOD 2 domain sourcebook for subterranean origin, 3D topology, substrate handoff, provenance, environmental state, hazards, and resources. Includes a concise Player path, deep Game Master/Workshop path, explicit adapter status, and a worked Great Fissure example. [Canonical machine-readable descriptor](underground-environments.book.json) · [Original cover](../assets/sourcebooks/underground-environments-cover.svg) · [LOD 2 badge](../assets/sourcebooks/lod-2-domain-detail.svg) · [System ownership map](../assets/underground-environment-system-map.svg).
 
 ### Story seeds
 - [The Broken Star](../stories/the-broken-star.md) — an original, system-neutral fantasy campaign seed designed to be expanded in StoryBuilder.
