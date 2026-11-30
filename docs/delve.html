@@ -90,14 +90,53 @@ function solid(x,y){const ix=Math.floor(x),iy=Math.floor(y);return !MAP[iy]||MAP
 function cast(a){let d=0,hit=0;while(d<18){d+=.035;const x=px+Math.cos(a)*d,y=py+Math.sin(a)*d;if(solid(x,y)){hit=1;break}}return {d,hit,x:px+Math.cos(a)*d,y:py+Math.sin(a)*d}}
 function shade(hex,k){return "rgb("+[(hex>>16)&255,(hex>>8)&255,hex&255].map(v=>Math.max(0,Math.floor(v*k))).join(",")+")"}
 function roomAt(){let best=null,dist=99;for(const r of rooms){const d=Math.hypot(px-r.x,py-r.y);if(d<dist){best=r;dist=d}}return dist<3.1?best:null}
-function draw(){const cw=canvas.width,ch=canvas.height;if(!cw||!ch)return;ctx.fillStyle="#090e14";ctx.fillRect(0,0,cw,ch);const horizon=ch*.48;
-const ceiling=ctx.createLinearGradient(0,0,0,horizon);ceiling.addColorStop(0,"#070b10");ceiling.addColorStop(1,"#242a2e");ctx.fillStyle=ceiling;ctx.fillRect(0,0,cw,horizon);
-const floor=ctx.createLinearGradient(0,horizon,0,ch);floor.addColorStop(0,"#292821");floor.addColorStop(1,"#07090c");ctx.fillStyle=floor;ctx.fillRect(0,horizon,cw,ch-horizon);
-const strips=Math.min(cw,480);for(let i=0;i<strips;i++){const cam=2*i/strips-1,a=angle+Math.atan(cam*Math.tan(FOV/2)),hit=cast(a),correct=hit.d*Math.cos(a-angle),height=Math.min(ch*1.7,ch/(Math.max(.08,correct)*.72)),top=horizon-height/2;const near=roomAt(),base=near?near.wall:0x4c4c4a;let k=Math.max(.18,1-correct/13);const side=(Math.abs(Math.sin(a))>.72)?.78:1;ctx.fillStyle=shade(base,k*side);ctx.fillRect(i*cw/strips,top,cw/strips+1,height);if(height>16){ctx.fillStyle="rgba(0,0,0,"+Math.min(.38,correct/30)+")";ctx.fillRect(i*cw/strips,top,cw/strips+1,2);}}
-drawLandmarks(cw,ch,horizon);
-const vign=ctx.createRadialGradient(cw/2,ch/2,ch*.12,cw/2,ch/2,ch*.8);vign.addColorStop(0,"#0000");vign.addColorStop(1,"#0009");ctx.fillStyle=vign;ctx.fillRect(0,0,cw,ch);
+let wallDepth=[];
+function draw(){
+const cw=canvas.width,ch=canvas.height;if(!cw||!ch)return;const horizon=ch*.47,near=roomAt();
+ctx.fillStyle="#080b0e";ctx.fillRect(0,0,cw,ch);
+const ceiling=ctx.createLinearGradient(0,0,0,horizon);ceiling.addColorStop(0,"#05080c");ceiling.addColorStop(.7,"#151a1d");ceiling.addColorStop(1,"#34302a");ctx.fillStyle=ceiling;ctx.fillRect(0,0,cw,horizon);
+const floor=ctx.createLinearGradient(0,horizon,0,ch);floor.addColorStop(0,"#38342b");floor.addColorStop(.35,"#211f1b");floor.addColorStop(1,"#050709");ctx.fillStyle=floor;ctx.fillRect(0,horizon,cw,ch-horizon);
+const strips=Math.min(cw,640);wallDepth=new Array(strips);
+for(let i=0;i<strips;i++){
+const cam=2*i/strips-1,a=angle+Math.atan(cam*Math.tan(FOV/2)),hit=cast(a),correct=hit.d*Math.cos(a-angle);wallDepth[i]=correct;
+const height=Math.min(ch*1.8,ch/(Math.max(.08,correct)*.68)),top=horizon-height/2,base=near?near.wall:0x4c4943,k=Math.max(.13,1-correct/16),side=(Math.abs(Math.sin(a))>.72)?.72:1,x=i*cw/strips,w=cw/strips+1;
+ctx.fillStyle=shade(base,k*side);ctx.fillRect(x,top,w,height);
+// Stratified stone courses, mortar seams and fractured vertical joints.
+if(height>20){for(const band of [.19,.43,.72]){const yy=top+height*band;if(yy>0&&yy<ch){ctx.fillStyle="rgba(8,7,6,"+Math.min(.5,.16+correct*.012)+")";ctx.fillRect(x,yy,w,Math.max(1,height*.009));ctx.fillStyle="rgba(218,190,145,"+Math.max(0,.12-correct*.008)+")";ctx.fillRect(x,yy+1,w,1)}}
+const joint=((i*37+Math.floor(correct*11))%97);if(joint<3){ctx.fillStyle="rgba(5,5,5,.24)";ctx.fillRect(x,top+height*.12,w, height*.62)}
+ctx.fillStyle="rgba(0,0,0,"+Math.min(.48,correct/25)+")";ctx.fillRect(x,top,w,Math.max(2,height*.035));}
 }
-function drawLandmarks(cw,ch,h){for(const r of rooms){const dx=r.x-px,dy=r.y-py,dist=Math.hypot(dx,dy),rel=Math.atan2(dy,dx)-angle,ang=Math.atan2(Math.sin(rel),Math.cos(rel));if(Math.abs(ang)>FOV*.55||dist>.95&&dist>5)continue;const sx=cw*(.5+Math.tan(ang)/Math.tan(FOV/2)*.5),size=Math.min(ch*.34,ch/(dist*.9)),sy=h-size*.5;ctx.globalAlpha=Math.max(.2,1-dist/8);ctx.fillStyle=r.accent;ctx.shadowColor=r.accent;ctx.shadowBlur=dist<2?16:4;ctx.fillRect(sx-size*.09,sy,size*.18,size*.72);ctx.fillStyle="#1b1a17";ctx.fillRect(sx-size*.055,sy+size*.12,size*.11,size*.48);ctx.shadowBlur=0;ctx.globalAlpha=1}}
+drawFloorDetails(cw,ch,horizon);
+drawLandmarks(cw,ch,horizon,strips);
+const vign=ctx.createRadialGradient(cw/2,ch/2,ch*.1,cw/2,ch/2,ch*.78);vign.addColorStop(0,"#0000");vign.addColorStop(.68,"#0003");vign.addColorStop(1,"#000c");ctx.fillStyle=vign;ctx.fillRect(0,0,cw,ch);
+}
+function drawFloorDetails(cw,ch,h){
+ctx.save();for(let row=1;row<=9;row++){const t=row/10,y=h+(ch-h)*t*t;ctx.strokeStyle="rgba(201,178,137,"+(0.11*(1-t))+")";ctx.lineWidth=Math.max(1,cw*.001);ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(cw,y);ctx.stroke()}
+for(let col=-5;col<=5;col++){ctx.strokeStyle="rgba(0,0,0,.22)";ctx.beginPath();ctx.moveTo(cw/2+col*2,h);ctx.lineTo(cw/2+col*cw*.16,ch);ctx.stroke()}ctx.restore();
+}
+function drawLandmarks(cw,ch,h,strips){
+const visible=rooms.map(r=>({r,dx:r.x-px,dy:r.y-py,dist:Math.hypot(r.x-px,r.y-py),ang:Math.atan2(Math.sin(Math.atan2(r.y-py,r.x-px)-angle),Math.cos(Math.atan2(r.y-py,r.x-px)-angle))})).filter(o=>Math.abs(o.ang)<FOV*.58&&o.dist<7).sort((a,b)=>b.dist-a.dist);
+for(const o of visible){const {r,dist,ang}=o,sx=cw*(.5+Math.tan(ang)/Math.tan(FOV/2)*.5),scale=Math.min(ch*.55,ch/(dist*.72)),baseY=h+scale*.5;
+const column=Math.max(0,Math.min(strips-1,Math.floor(sx/cw*strips)));if(wallDepth[column]!==undefined&&wallDepth[column]<dist-.2)continue;
+ctx.save();ctx.globalAlpha=Math.max(.28,1-dist/10);ctx.translate(sx,baseY);ctx.scale(scale,scale);ctx.shadowColor=r.accent;ctx.shadowBlur=dist<2.8?18:5;
+const stone=(c)=>{ctx.fillStyle=c;};
+// Distinct silhouette per chamber: no generic glowing marker.
+if(r.id==="threshold"){
+stone("#514536");ctx.fillRect(-.34,-.92,.68,.92);stone("#171714");ctx.fillRect(-.23,-.82,.46,.82);stone("#b98a4c");ctx.fillRect(-.04,-.95,.08,.95);ctx.fillStyle="#d5ad70";ctx.fillRect(-.29,-.08,.58,.035);
+}else if(r.id==="strata"){
+for(let n=0;n<5;n++){stone(n%2?"#88735a":"#5d5142");ctx.fillRect(-.42,-.78+n*.15,.84,.11)}ctx.strokeStyle="#c6a777";ctx.lineWidth=.025;ctx.beginPath();ctx.moveTo(-.2,-.85);ctx.lineTo(.05,-.25);ctx.lineTo(-.02,.02);ctx.stroke();
+}else if(r.id==="archive"){
+stone("#514b43");ctx.fillRect(-.42,-.22,.84,.2);ctx.fillRect(-.34,-.02,.1,.24);ctx.fillRect(.24,-.02,.1,.24);stone("#bda77e");ctx.fillRect(-.28,-.38,.56,.12);ctx.fillStyle="#24211b";ctx.fillRect(-.2,-.34,.4,.045);
+}else if(r.id==="waterworks"){
+stone("#3d4d4c");ctx.fillRect(-.43,-.24,.86,.24);ctx.fillStyle="#5d9da5";ctx.fillRect(-.4,-.13,.8,.055);ctx.fillStyle="#b1e1dc";ctx.fillRect(-.22,-.145,.17,.018);ctx.fillStyle="#6b7370";ctx.fillRect(-.46,-.4,.1,.17);ctx.fillRect(.36,-.4,.1,.17);
+}else if(r.id==="fissure"){
+stone("#68616c");ctx.fillRect(-.48,-.08,.35,.12);ctx.fillRect(.13,-.08,.35,.12);stone("#987b62");ctx.fillRect(-.1,-.05,.2,.045);ctx.strokeStyle="#b3a0a0";ctx.lineWidth=.035;ctx.beginPath();ctx.moveTo(.3,-.12);ctx.lineTo(.3,-.85);ctx.moveTo(.23,-.7);ctx.lineTo(.37,-.7);ctx.moveTo(.23,-.48);ctx.lineTo(.37,-.48);ctx.moveTo(.23,-.26);ctx.lineTo(.37,-.26);ctx.stroke();
+}else if(r.id==="vault"){
+stone("#4e4030");ctx.fillRect(-.4,-.14,.8,.14);ctx.fillRect(-.32,-.02,.1,.18);ctx.fillRect(.22,-.02,.1,.18);stone("#c28c45");ctx.fillRect(-.035,-.7,.07,.55);ctx.fillStyle="#f4c66f";ctx.beginPath();ctx.arc(0,-.78,.14,0,Math.PI*2);ctx.fill();ctx.fillStyle="#ffe7a8";ctx.beginPath();ctx.arc(0,-.78,.055,0,Math.PI*2);ctx.fill();
+}
+ctx.restore();
+}
+}
 function updateMap(){const svg=$("minimap");svg.replaceChildren();const ns="http://www.w3.org/2000/svg";const g=document.createElementNS(ns,"g");for(let y=0;y<MAP.length;y++)for(let x=0;x<MAP[y].length;x++){if(MAP[y][x]==="#")continue;const rect=document.createElementNS(ns,"rect");rect.setAttribute("x",x*10+10);rect.setAttribute("y",y*10+10);rect.setAttribute("width",9);rect.setAttribute("height",9);rect.setAttribute("fill",rooms.some(r=>discovered.has(r.id)&&Math.hypot(r.x-(x+.5),r.y-(y+.5))<3.4)?"#5b625f":"#202a31");g.append(rect)}for(const r of rooms){const c=document.createElementNS(ns,"circle");c.setAttribute("cx",r.x*10+10);c.setAttribute("cy",r.y*10+10);c.setAttribute("r",discovered.has(r.id)?3.2:1.7);c.setAttribute("fill",discovered.has(r.id)?"#d7ad70":"#48535b");g.append(c)}const p=document.createElementNS(ns,"circle");p.setAttribute("cx",px*10+10);p.setAttribute("cy",py*10+10);p.setAttribute("r",3.2);p.setAttribute("fill","#9de0c2");svg.append(g,p);$("map-note").textContent=discovered.size?"Your map grows as you find rooms. Unseen chambers remain uncertain.":"The map will reveal itself as you explore."}
 function enterRoom(r){if(!r||active?.id===r.id)return;active=r;discovered.add(r.id);$("chapter").textContent=r.chapter;$("room-title").textContent=r.title;$("story").innerHTML=r.text;$("room-status").textContent=r.note;$("depth").textContent="DEPTH 0"+(rooms.indexOf(r)+1)+" · "+r.name.toUpperCase();$("discoveries").textContent=discovered.size+" / 6 DISCOVERED";$("progress").style.width=(discovered.size/6*100)+"%";$("prompt").classList.add("show");$("prompt").textContent=examined.has(r.id)?"ROOM RECORDED · E TO READ AGAIN":"E · Examine this chamber";updateMap()}
 function examine(){const r=roomAt();if(!r)return;if(!examined.has(r.id)){examined.add(r.id);$("room-status").textContent="Recorded in your field journal. "+r.note;$("discoveries").textContent=discovered.size+" / 6 DISCOVERED"}else{$("room-status").textContent=r.note}}
