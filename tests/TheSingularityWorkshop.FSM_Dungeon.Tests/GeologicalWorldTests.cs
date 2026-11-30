@@ -191,7 +191,7 @@ public sealed class GeologicalWorldTests
         Assert.True(afterObservation.KnowsOccurrence("vein"));
         Assert.Equal("scout", afterObservation.ObserverId);
         Assert.Equal(0.8, afterObservation.FindRecord("discovered")!.Confidence);
-        Assert.Equal(0, beforeObservation.Records.Count);
+        Assert.Empty(beforeObservation.Records);
         Assert.Single(world.Events);
         Assert.Single(world.Occurrences);
     }

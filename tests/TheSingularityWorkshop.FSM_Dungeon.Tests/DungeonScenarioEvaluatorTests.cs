@@ -77,7 +77,7 @@ public sealed class DungeonScenarioEvaluatorTests
         _ = DungeonScenarioEvaluator.Evaluate(state, Objectives());
 
         Assert.Equal(digest, state.ComputeStateDigest());
-        Assert.Equal(0, state.CommandLog.Count);
+        Assert.Empty(state.CommandLog);
     }
 
     [Fact]

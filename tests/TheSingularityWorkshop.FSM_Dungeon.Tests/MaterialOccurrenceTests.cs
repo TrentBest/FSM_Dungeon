@@ -22,8 +22,8 @@ public sealed class MaterialOccurrenceTests
 
         var world = new GeologicalWorld(topology, [Profile()], [first, second]);
 
-        Assert.Equal(2, world.FindOccurrences("cavern").Count);
-        Assert.Equal(2, world.FindOccurrences("cavern", hematite).Count);
+        Assert.Collection(world.FindOccurrences("cavern"), _ => { }, _ => { });
+        Assert.Collection(world.FindOccurrences("cavern", hematite), _ => { }, _ => { });
         Assert.Equal(1, world.FindOccurrences("cavern")[0].GradeObservations.Count);
         Assert.Equal(1, world.FindOccurrences("cavern")[0].QuantityEstimates.Count);
         Assert.Empty(second.GradeObservations);

@@ -38,7 +38,7 @@ public sealed class DungeonMechanismStateTests
         var initial = CreateState();
         var fired = initial.Trigger("step-on-slab", "actor.external", "gallery");
 
-        Assert.Equal(0, initial.Events.Count);
+        Assert.Empty(initial.Events);
         Assert.Equal(2, fired.Events.Count);
         Assert.Equal("counterweight-trap:1:1", fired.Events[0].EventId);
         Assert.Equal("counterweight-trap:1:2", fired.Events[1].EventId);
