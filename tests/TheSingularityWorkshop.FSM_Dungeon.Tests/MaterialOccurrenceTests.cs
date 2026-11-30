@@ -24,8 +24,8 @@ public sealed class MaterialOccurrenceTests
 
         Assert.Collection(world.FindOccurrences("cavern"), _ => { }, _ => { });
         Assert.Collection(world.FindOccurrences("cavern", hematite), _ => { }, _ => { });
-        Assert.Equal(1, world.FindOccurrences("cavern")[0].GradeObservations.Count);
-        Assert.Equal(1, world.FindOccurrences("cavern")[0].QuantityEstimates.Count);
+        Assert.Single(world.FindOccurrences("cavern")[0].GradeObservations);
+        Assert.Single(world.FindOccurrences("cavern")[0].QuantityEstimates);
         Assert.Empty(second.GradeObservations);
         Assert.Empty(second.QuantityEstimates);
         Assert.Equal("mineral/hematite", first.Material.Id);
