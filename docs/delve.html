@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080d13">
+<title>The Descent — FSM_Dungeon</title>
+<style>
+:root{color-scheme:dark;--ink:#e8e2d7;--muted:#a9a69e;--gold:#d7ad70;--line:#39414a;--panel:#111922;--mint:#9acbb5}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#080d13;color:var(--ink);font:15px/1.5 system-ui,Segoe UI,sans-serif}body{overflow-x:hidden}
+a{color:var(--gold)}button{font:inherit;color:inherit;cursor:pointer}
+.shell{min-height:100vh;display:grid;grid-template-rows:auto 1fr auto;background:radial-gradient(ellipse at 50% 0,#26303a 0,#080d13 58%)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 18px;border-bottom:1px solid #29313a;background:#080d13e8;z-index:5}
+.brand{font-size:.78rem;letter-spacing:.18em;text-transform:uppercase;color:var(--gold)}.top nav{display:flex;gap:16px;flex-wrap:wrap;font-size:.85rem}.top a{text-decoration:none}
+main{width:min(1440px,100%);margin:auto;padding:18px;display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:14px;align-items:stretch}
+.stage{position:relative;min-height:min(74vh,760px);height: min(74vh,760px);background:#030609;border:1px solid #343b43;box-shadow:0 25px 90px #000b;overflow:hidden}
+#view{display:block;width:100%;height:100%;image-rendering:pixelated}
+.vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 28%,#0008 100%);box-shadow:inset 0 0 90px #000b}
+.hud{position:absolute;inset:0;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;padding:14px}
+.hudtop{display:flex;justify-content:space-between;gap:10px;align-items:start}.chip{background:#090f17c9;border:1px solid #6b5b43;border-radius:3px;padding:6px 10px;color:#e5c99e;font-size:.75rem;letter-spacing:.1em;text-transform:uppercase}
+.crosshair{position:absolute;left:50%;top:50%;width:12px;height:12px;transform:translate(-50%,-50%);opacity:.7}.crosshair:before,.crosshair:after{content:"";position:absolute;background:#f2e4c6}.crosshair:before{width:1px;height:12px;left:5px}.crosshair:after{height:1px;width:12px;top:5px}
+.prompt{align-self:center;background:#080d13d9;border:1px solid #66563f;padding:8px 14px;color:#f0d5a8;font-size:.85rem;opacity:0;transition:opacity .2s}.prompt.show{opacity:1}
+.bottom-hud{display:flex;justify-content:space-between;align-items:end;gap:12px}.coordinates{font: .75rem ui-monospace,monospace;color:#c2b8a7;background:#080d13b8;padding:5px 8px}
+.side{display:flex;flex-direction:column;gap:12px;min-height:0}.panel{background:linear-gradient(155deg,#17212b,#0d141c);border:1px solid #303b46;padding:15px}.panel h1{font:clamp(1.45rem,2.5vw,2rem)/1.1 Georgia,serif;margin:5px 0 12px}.panel h2{font:1rem Georgia,serif;color:#e6c795;margin:0 0 8px}.panel p{color:#c0c2bf;margin:8px 0}.kicker{font-size:.68rem;letter-spacing:.17em;text-transform:uppercase;color:var(--mint)}.story{flex:1;min-height:200px}.story .body{font-family:Georgia,serif;font-size:1.02rem;line-height:1.65;color:#d5d0c6}.story .body p{color:inherit}.room-count{font: .75rem ui-monospace,monospace;color:#aeb9c1}
+.mapwrap{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:center}.map{width:100%;height:auto;background:#080e14;border:1px solid #303b46}.mapkey{font-size:.72rem;color:var(--muted)}.mapkey span{display:block;margin:3px 0}.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--gold);margin-right:6px}.dot.lock{background:#4c5962}.dot.you{background:#9de0c2}
+.controls{font-size:.75rem;color:#aeb7bd;line-height:1.8}.controls b{color:#e6d2ae;font-weight:600}.actions{display:flex;gap:8px;flex-wrap:wrap}.actions button,.enter{border:1px solid #776348;background:#342a1e;padding:9px 12px;border-radius:2px;font-size:.8rem}.actions button:hover,.enter:hover{background:#59442b}.actions .quiet{background:#111b24;border-color:#3b4b57}
+.progress{height:3px;background:#29343c;margin-top:10px}.progress span{display:block;height:100%;width:0;background:var(--gold);transition:width .3s}
+.footer{padding:10px 18px;border-top:1px solid #29313a;display:flex;justify-content:space-between;gap:10px;color:#89939b;font-size:.72rem}
+.intro{position:absolute;inset:0;z-index:4;background:linear-gradient(180deg,#080d13ed,#080d13b8),radial-gradient(ellipse at center,#47505a 0,#080d13 70%);display:grid;place-items:center;padding:24px;text-align:center;transition:opacity .5s,visibility .5s}.intro.hidden{opacity:0;visibility:hidden;pointer-events:none}.intro-inner{max-width:620px}.intro .sig{font-size:.7rem;letter-spacing:.28em;color:var(--gold);text-transform:uppercase}.intro h1{font:clamp(2.8rem,8vw,5.6rem)/.98 Georgia,serif;font-weight:400;margin:16px 0}.intro p{color:#c4c3bc;font:1.08rem/1.7 Georgia,serif}.intro button{margin-top:14px;background:#c49a62;color:#15120e;border:0;padding:13px 22px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.mobile-controls{display:none;position:absolute;bottom:72px;left:14px;right:14px;justify-content:space-between;pointer-events:auto}.pad{display:grid;grid-template-columns:repeat(3,42px);grid-template-rows:repeat(2,38px);gap:4px}.pad button{background:#0a111acc;border:1px solid #7d6b50;border-radius:3px;touch-action:none}.pad button:nth-child(1){grid-column:2}.pad button:nth-child(2){grid-column:1;grid-row:2}.pad button:nth-child(3){grid-column:2;grid-row:2}.pad button:nth-child(4){grid-column:3;grid-row:2}
+@media(max-width:900px){main{grid-template-columns:1fr;padding:10px}.stage{height:65vh;min-height:420px}.side{display:grid;grid-template-columns:1fr 1fr}.story{grid-column:1/-1;grid-row:1}.panel{padding:12px}}
+@media(max-width:560px){.top{align-items:flex-start}.top nav{gap:8px 12px}.stage{height:58vh;min-height:360px}.side{grid-template-columns:1fr}.story{grid-column:auto}.mapwrap{grid-template-columns:110px 1fr}.mobile-controls{display:flex}.footer{flex-direction:column}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="shell">
+<div class="top"><div class="brand">FSM_Dungeon · Field expedition</div><nav><a href="index.html">Surface</a><a href="capability-atlas.html">Field notes</a><a href="books/underground-environments.md">Sourcebook</a><a href="https://github.com/TrentBest/FSM_Dungeon/tree/development">Source</a></nav></div>
+<main>
+<section class="stage" aria-label="First-person dungeon exploration">
+<canvas id="view" aria-label="First-person view through an explorable underground environment"></canvas><div class="vignette"></div>
+<div class="hud"><div class="hudtop"><span class="chip" id="depth">DEPTH 01 · THE THRESHOLD</span><span class="chip" id="discoveries">0 / 6 DISCOVERED</span></div><div class="crosshair"></div><div class="prompt" id="prompt">E · Examine</div><div class="bottom-hud"><span class="coordinates" id="position">X 2 · Y 2</span><span class="coordinates">WASD MOVE · MOUSE / ← → LOOK</span></div></div>
+<div class="mobile-controls"><div class="pad"><button data-key="w">↑</button><button data-key="a">←</button><button data-key="s">↓</button><button data-key="d">→</button></div><div class="actions"><button id="mobile-use">EXAMINE</button></div></div>
+<div class="intro" id="intro"><div class="intro-inner"><div class="sig">An expedition into FSM_Dungeon</div><h1>The Descent</h1><p>There are no monsters waiting below. The place itself is the discovery. Walk its passages. Read the stone. Follow the water. Find out why each chamber exists—and what the dungeon is trying to teach you.</p><p><small>Move with WASD. Look with the mouse or arrow keys. Press E when a room or landmark calls for your attention. Your discoveries stay with you as you descend.</small></p><button id="begin">Enter the dungeon</button></div></div>
+</section>
+<aside class="side">
+<section class="panel story" aria-live="polite"><div class="kicker" id="chapter">FIELD JOURNAL · ENTRY 00</div><h1 id="room-title">The Threshold</h1><div class="body" id="story"><p>The passage waits beyond the light.</p></div><div class="progress"><span id="progress"></span></div><p class="room-count" id="room-status">The expedition has not begun.</p></section>
+<section class="panel"><h2>Memory of the descent</h2><div class="mapwrap"><svg class="map" id="minimap" viewBox="0 0 180 180" role="img" aria-label="Map of discovered dungeon chambers"></svg><div class="mapkey"><span><i class="dot you"></i>You are here</span><span><i class="dot"></i>Discovered</span><span><i class="dot lock"></i>Unseen</span><p id="map-note">The map will reveal itself as you explore.</p></div></div></section>
+<section class="panel"><h2>Expedition tools</h2><div class="controls"><b>W A S D</b> walk · <b>← →</b> turn<br><b>Mouse</b> look · <b>E</b> examine · <b>Esc</b> release pointer<br><b>Mobile</b> use the on-screen pad</div><div class="actions" style="margin-top:10px"><button class="quiet" id="journal">Read field journal</button><button class="quiet" id="restart">Restart descent</button></div></section>
+<section class="panel"><h2>What is this experience?</h2><p style="font-size:.82rem">A first-person exploration layer over documented Dungeon concepts and proofs. The navigation geometry is an authored teaching environment—not a generated or authoritative dungeon simulation.</p><p style="font-size:.82rem"><a href="capability-atlas.html">Inspect what is implemented</a> · <a href="books/underground-environments.md">Read the domain sourcebook</a></p></section>
+</aside>
+</main>
+<div class="footer"><span>THE DESCENT · A WALK THROUGH CAUSE, SPACE, AND CONSEQUENCE</span><span>Original browser experience · no enemies, no combat, no external assets</span></div>
+</div>
+<script>
+(()=>{
+"use strict";
+const canvas=document.getElementById("view"),ctx=canvas.getContext("2d",{alpha:false}),$=id=>document.getElementById(id);
+const W=240,H=150,FOV=Math.PI/3,MAP=[
+"################",
+"#......#.......#",
+"#......#.......#",
+"#......#.......#",
+"#......#.......#",
+"#..............#",
+"####.####.######",
+"#..............#",
+"#..............#",
+"#..#...........#",
+"#..#...........#",
+"#..#......#....#",
+"#.........#....#",
+"#.........#....#",
+"#..............#",
+"################"
+];
+const rooms=[
+{id:"threshold",name:"The Threshold",chapter:"FIELD JOURNAL · ENTRY 01",x:2.5,y:2.5,wall:0x554b3d,accent:"#d7ad70",title:"A place begins with a reason",text:"<p>The air changes before the passage opens. Behind you is the surface world: weather, daylight, distance. Ahead is a place that has its own history.</p><p>A dungeon is not a stack of rooms waiting for a player. It is a continuous environment shaped by formation, material, water, air, construction, use, and change.</p><p><strong>First lesson:</strong> the world exists independently of the camera, the map, its inhabitants, or the adventure currently taking place inside it.</p>",note:"You crossed the threshold. The map has begun.",link:"../README.md",target:"2.5,2.5"},
+{id:"strata",name:"The Strata Gallery",chapter:"FIELD JOURNAL · ENTRY 02",x:5.5,y:5.5,wall:0x655747,accent:"#d9b783",title:"Read the stone before the room",text:"<p>Layers fold through the wall. A seam cuts across them. The passage is not merely here; it came to be here.</p><p>FSM_Dungeon records environmental identity, origin, material, spatial regions, and provenance. Natural dissolution, fracture, erosion, biological excavation, mining, and engineered construction are different causes—not interchangeable decorations.</p><p><strong>Why it matters:</strong> when you know how a space formed, you can ask better questions about what may lie beyond it and what could change it.</p>",note:"Formation and provenance: documented domain vocabulary and authored records.",target:"5.5,5.5"},
+{id:"archive",name:"The Mason's Archive",chapter:"FIELD JOURNAL · ENTRY 03",x:10.5,y:5.5,wall:0x5c5148,accent:"#c6b7a0",title:"A wall is a record",text:"<p>Tool marks interrupt the natural layers. A blocked arch has been cut into older stone. Someone changed this place, and the change left evidence.</p><p>Provenance distinguishes natural features from excavated and constructed ones. A passage can be sealed without pretending it never existed. A chamber can be reused without losing its earlier identity.</p><p><strong>What to remember:</strong> history should accumulate. New state should not casually erase the evidence of how the world reached it.</p>",note:"Construction history and environmental change belong to the Dungeon domain.",target:"10.5,5.5"},
+{id:"waterworks",name:"The Waterworks",chapter:"FIELD JOURNAL · ENTRY 04",x:13.5,y:8.5,wall:0x3c5960,accent:"#86c7ce",title:"Follow the water",text:"<p>A low channel carries a thin ribbon of water. The marks on the wall show where it rose before. A blockage changes the route; inflow does not stop simply because the passage is inconvenient.</p><p>The repository contains a deterministic, first-order hydraulic proof: head-driven transfer, bounded passage capacity, blockage, inflow, storage, and overflow over six ten-second steps.</p><p><strong>Boundary:</strong> this is a causal state demonstration—not calibrated fluid dynamics, a flood forecast, or a replacement for Physics.</p>",note:"Hydraulic evolution is a partial, explicitly bounded implementation.",target:"13.5,8.5"},
+{id:"fissure",name:"The Great Fissure",chapter:"FIELD JOURNAL · ENTRY 05",x:9.5,y:12.5,wall:0x514b5d,accent:"#b8b4e5",title:"A route can fail without the world disappearing",text:"<p>The ledges remain. The chasm remains. A bridge once joined the two sides; a separate ladder climbs to the upper gallery.</p><p>In the Great Fissure proof, disabling the bridge closes that crossing without deleting either region or the independent ladder connection. The topology is continuous and three-dimensional; the map is only one way to inspect it.</p><p><strong>Ownership:</strong> Dungeon owns spatial topology and traversability state. Physics owns physical calculations and consequences. Whether a particular actor can climb is an actor-capability question—not something topology invents.</p>",note:"Open the cavern proof to toggle the bridge and inspect the invariant.",target:"9.5,12.5"},
+{id:"vault",name:"The Lantern Vault",chapter:"FIELD JOURNAL · ENTRY 06",x:3.5,y:12.5,wall:0x69563d,accent:"#f1cb83",title:"An adventure is a sequence of consequential facts",text:"<p>The lantern is cold, but the vault remembers. A cache was recovered. A route was restored. The record can be replayed.</p><p>The Lantern Vault fixture executes five deterministic commands. Its evaluator completes two objectives and selects <code>outcome.route-restored</code>. The third objective—return with evidence—remains host-pending.</p><p><strong>Why this matters:</strong> a quest should be more than prose. Its outcomes should follow from inspectable world facts, with a replayable record of how the result was reached.</p><p>Character creation and retention belong to SURPS. Dungeon owns the environment and quest participation—not a duplicate character lifecycle.</p>",note:"Two of two implemented objectives complete. The full playable quest host is still planned.",target:"3.5,12.5"}
+];
+let px=2.5,py=2.5,angle=0,keys={},last=0,active=null,discovered=new Set(),examined=new Set(),running=false,mouseDown=false;
+const wallColors=rooms.map(r=>r.wall);
+function resize(){const r=canvas.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,1.5);canvas.width=Math.max(1,Math.floor(r.width*d));canvas.height=Math.max(1,Math.floor(r.height*d));}
+new ResizeObserver(resize).observe(canvas);resize();
+function solid(x,y){const ix=Math.floor(x),iy=Math.floor(y);return !MAP[iy]||MAP[iy][ix]!=="."}
+function cast(a){let d=0,hit=0;while(d<18){d+=.035;const x=px+Math.cos(a)*d,y=py+Math.sin(a)*d;if(solid(x,y)){hit=1;break}}return {d,hit,x:px+Math.cos(a)*d,y:py+Math.sin(a)*d}}
+function shade(hex,k){return "rgb("+[(hex>>16)&255,(hex>>8)&255,hex&255].map(v=>Math.max(0,Math.floor(v*k))).join(",")+")"}
+function roomAt(){let best=null,dist=99;for(const r of rooms){const d=Math.hypot(px-r.x,py-r.y);if(d<dist){best=r;dist=d}}return dist<3.1?best:null}
+function draw(){const cw=canvas.width,ch=canvas.height;if(!cw||!ch)return;ctx.fillStyle="#090e14";ctx.fillRect(0,0,cw,ch);const horizon=ch*.48;
+const ceiling=ctx.createLinearGradient(0,0,0,horizon);ceiling.addColorStop(0,"#070b10");ceiling.addColorStop(1,"#242a2e");ctx.fillStyle=ceiling;ctx.fillRect(0,0,cw,horizon);
+const floor=ctx.createLinearGradient(0,horizon,0,ch);floor.addColorStop(0,"#292821");floor.addColorStop(1,"#07090c");ctx.fillStyle=floor;ctx.fillRect(0,horizon,cw,ch-horizon);
+const strips=Math.min(cw,480);for(let i=0;i<strips;i++){const cam=2*i/strips-1,a=angle+Math.atan(cam*Math.tan(FOV/2)),hit=cast(a),correct=hit.d*Math.cos(a-angle),height=Math.min(ch*1.7,ch/(Math.max(.08,correct)*.72)),top=horizon-height/2;const near=roomAt(),base=near?near.wall:0x4c4c4a;let k=Math.max(.18,1-correct/13);const side=(Math.abs(Math.sin(a))>.72)?.78:1;ctx.fillStyle=shade(base,k*side);ctx.fillRect(i*cw/strips,top,cw/strips+1,height);if(height>16){ctx.fillStyle="rgba(0,0,0,"+Math.min(.38,correct/30)+")";ctx.fillRect(i*cw/strips,top,cw/strips+1,2);}}
+drawLandmarks(cw,ch,horizon);
+const vign=ctx.createRadialGradient(cw/2,ch/2,ch*.12,cw/2,ch/2,ch*.8);vign.addColorStop(0,"#0000");vign.addColorStop(1,"#0009");ctx.fillStyle=vign;ctx.fillRect(0,0,cw,ch);
+}
+function drawLandmarks(cw,ch,h){for(const r of rooms){const dx=r.x-px,dy=r.y-py,dist=Math.hypot(dx,dy),rel=Math.atan2(dy,dx)-angle,ang=Math.atan2(Math.sin(rel),Math.cos(rel));if(Math.abs(ang)>FOV*.55||dist>.95&&dist>5)continue;const sx=cw*(.5+Math.tan(ang)/Math.tan(FOV/2)*.5),size=Math.min(ch*.34,ch/(dist*.9)),sy=h-size*.5;ctx.globalAlpha=Math.max(.2,1-dist/8);ctx.fillStyle=r.accent;ctx.shadowColor=r.accent;ctx.shadowBlur=dist<2?16:4;ctx.fillRect(sx-size*.09,sy,size*.18,size*.72);ctx.fillStyle="#1b1a17";ctx.fillRect(sx-size*.055,sy+size*.12,size*.11,size*.48);ctx.shadowBlur=0;ctx.globalAlpha=1}}
+function updateMap(){const svg=$("minimap");svg.replaceChildren();const ns="http://www.w3.org/2000/svg";const g=document.createElementNS(ns,"g");for(let y=0;y<MAP.length;y++)for(let x=0;x<MAP[y].length;x++){if(MAP[y][x]==="#")continue;const rect=document.createElementNS(ns,"rect");rect.setAttribute("x",x*10+10);rect.setAttribute("y",y*10+10);rect.setAttribute("width",9);rect.setAttribute("height",9);rect.setAttribute("fill",rooms.some(r=>discovered.has(r.id)&&Math.hypot(r.x-(x+.5),r.y-(y+.5))<3.4)?"#5b625f":"#202a31");g.append(rect)}for(const r of rooms){const c=document.createElementNS(ns,"circle");c.setAttribute("cx",r.x*10+10);c.setAttribute("cy",r.y*10+10);c.setAttribute("r",discovered.has(r.id)?3.2:1.7);c.setAttribute("fill",discovered.has(r.id)?"#d7ad70":"#48535b");g.append(c)}const p=document.createElementNS(ns,"circle");p.setAttribute("cx",px*10+10);p.setAttribute("cy",py*10+10);p.setAttribute("r",3.2);p.setAttribute("fill","#9de0c2");svg.append(g,p);$("map-note").textContent=discovered.size?"Your map grows as you find rooms. Unseen chambers remain uncertain.":"The map will reveal itself as you explore."}
+function enterRoom(r){if(!r||active?.id===r.id)return;active=r;discovered.add(r.id);$("chapter").textContent=r.chapter;$("room-title").textContent=r.title;$("story").innerHTML=r.text;$("room-status").textContent=r.note;$("depth").textContent="DEPTH 0"+(rooms.indexOf(r)+1)+" · "+r.name.toUpperCase();$("discoveries").textContent=discovered.size+" / 6 DISCOVERED";$("progress").style.width=(discovered.size/6*100)+"%";$("prompt").classList.add("show");$("prompt").textContent=examined.has(r.id)?"ROOM RECORDED · E TO READ AGAIN":"E · Examine this chamber";updateMap()}
+function examine(){const r=roomAt();if(!r)return;if(!examined.has(r.id)){examined.add(r.id);$("room-status").textContent="Recorded in your field journal. "+r.note;$("discoveries").textContent=discovered.size+" / 6 DISCOVERED"}else{$("room-status").textContent=r.note}}
+function move(dt){const speed=2.35*dt,turn=1.9*dt;if(keys.ArrowLeft)angle-=turn;if(keys.ArrowRight)angle+=turn;let f=(keys.w||keys.W||keys.ArrowUp?1:0)-(keys.s||keys.S||keys.ArrowDown?1:0),s=(keys.d||keys.D?1:0)-(keys.a||keys.A?1:0);const vx=(Math.cos(angle)*f-Math.sin(angle)*s)*speed,vy=(Math.sin(angle)*f+Math.cos(angle)*s)*speed;if(!solid(px+vx*2,py))px+=vx;if(!solid(px,py+vy*2))py+=vy;const r=roomAt();if(r)enterRoom(r);$("position").textContent="X "+px.toFixed(1)+" · Y "+py.toFixed(1)}
+function frame(t){if(!running)return;const dt=Math.min(.04,(t-last)/1000||0);last=t;move(dt);draw();requestAnimationFrame(frame)}
+function start(){if(running)return;running=true;$("intro").classList.add("hidden");last=performance.now();requestAnimationFrame(frame);enterRoom(rooms[0]);canvas.focus()}
+$("begin").addEventListener("click",start);$("mobile-use").addEventListener("click",examine);$("journal").addEventListener("click",()=>{const r=active||rooms[0];$("chapter").textContent="FIELD JOURNAL · "+discovered.size+" ENTRIES FOUND";$("room-title").textContent="The expedition record";$("story").innerHTML="<p>You have discovered "+discovered.size+" of 6 chambers and examined "+examined.size+".</p><p>"+rooms.filter(r=>discovered.has(r.id)).map(r=>"• "+r.name+(examined.has(r.id)?" — recorded":" — visited")).join("<br>")+"</p><p>Every room is a chapter in the same lesson: place, cause, history, state, and consequence belong together.</p>";$("room-status").textContent="Return to a chamber to continue its story."});
+$("restart").addEventListener("click",()=>{px=2.5;py=2.5;angle=0;active=null;discovered.clear();examined.clear();updateMap();$("intro").classList.remove("hidden");$("chapter").textContent="FIELD JOURNAL · ENTRY 00";$("room-title").textContent="The Threshold";$("story").innerHTML="<p>The passage waits beyond the light.</p>";$("progress").style.width="0";$("discoveries").textContent="0 / 6 DISCOVERED";$("depth").textContent="DEPTH 01 · THE THRESHOLD";enterRoom(rooms[0]);});
+window.addEventListener("keydown",e=>{if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," "].includes(e.key))e.preventDefault();keys[e.key]=true;if(e.key.toLowerCase()==="e")examine();if(e.key==="Escape"&&document.pointerLockElement)document.exitPointerLock()});
+window.addEventListener("keyup",e=>keys[e.key]=false);
+canvas.addEventListener("click",()=>{if(running&&canvas.requestPointerLock)canvas.requestPointerLock()});
+document.addEventListener("mousemove",e=>{if(document.pointerLockElement===canvas)angle+=e.movementX*.0025});
+document.querySelectorAll("[data-key]").forEach(b=>{const k=b.dataset.key,down=e=>{e.preventDefault();keys[k]=true},up=e=>{e.preventDefault();keys[k]=false};b.addEventListener("pointerdown",down);b.addEventListener("pointerup",up);b.addEventListener("pointerleave",up);b.addEventListener("pointercancel",up)});
+updateMap();draw();window.addEventListener("blur",()=>keys={});
+})();
+</script>
+</body>
+</html>
