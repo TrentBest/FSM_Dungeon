@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 650" role="img" aria-labelledby="title desc">
+<title id="title">Underground environment: one world, distinct authorities</title>
+<desc id="desc">Physics supplies the physical substrate. FSM Dungeon owns underground spaces, topology, environmental state and history. SURPS supplies inhabitants and behavior. StoryBuilder owns campaign continuity. A host composes authoritative changes; Renderer and Visualization present observer-appropriate views.</desc>
+<defs>
+  <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#14283a"/><stop offset="1" stop-color="#09131e"/></linearGradient>
+  <linearGradient id="dungeon" x2="1" y2="1"><stop stop-color="#29465a"/><stop offset="1" stop-color="#1b3042"/></linearGradient>
+  <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0 0L9 3L0 6Z" fill="#c69b63"/></marker>
+  <style>
+  .h{font:700 28px system-ui;fill:#f0f5fa}.sub{font:16px system-ui;fill:#b8c9d8}.node{stroke:#567087;stroke-width:2;rx:18}.nt{font:700 21px system-ui;fill:#f0f5fa}.body{font:15px system-ui;fill:#c6d4df}.small{font:13px system-ui;fill:#a9bdce}.line{fill:none;stroke:#c69b63;stroke-width:3;marker-end:url(#arrow)}.hint{font:13px system-ui;fill:#e6bd88}
+  </style>
+</defs>
+<rect width="1200" height="650" rx="24" fill="url(#bg)"/>
+<text x="54" y="58" class="h">A living underground environment</text>
+<text x="54" y="88" class="sub">One coherent world · explicit ownership · evidence before claims</text>
+<rect x="54" y="145" width="245" height="132" class="node" fill="#253849"/>
+<text x="78" y="184" class="nt">Physics</text><text x="78" y="215" class="body">Terrain · solid volume</text><text x="78" y="240" class="body">Materials · physical models</text><text x="78" y="261" class="small">Authoritative substrate</text>
+<rect x="350" y="125" width="500" height="345" class="node" fill="url(#dungeon)" stroke="#c69b63" stroke-width="3"/>
+<text x="382" y="168" class="nt">FSM_Dungeon</text><text x="382" y="196" class="body">Underground world and environmental truth</text>
+<rect x="382" y="222" width="202" height="82" rx="12" fill="#142536" stroke="#567087"/><text x="400" y="253" class="body">Spaces &amp; voids</text><text x="400" y="278" class="small">Natural · excavated · built</text>
+<rect x="610" y="222" width="208" height="82" rx="12" fill="#142536" stroke="#567087"/><text x="628" y="253" class="body">3D topology</text><text x="628" y="278" class="small">Routes · barriers · shafts</text>
+<rect x="382" y="326" width="202" height="82" rx="12" fill="#142536" stroke="#567087"/><text x="400" y="357" class="body">Environment</text><text x="400" y="382" class="small">Water · air · hazards</text>
+<rect x="610" y="326" width="208" height="82" rx="12" fill="#142536" stroke="#567087"/><text x="628" y="357" class="body">Provenance</text><text x="628" y="382" class="small">Formation · use · change</text>
+<text x="382" y="444" class="hint">Dungeon references the substrate; it does not replace it.</text>
+<rect x="905" y="145" width="245" height="132" class="node" fill="#263d36"/>
+<text x="930" y="184" class="nt">SURPS</text><text x="930" y="215" class="body">Inhabitants · capabilities</text><text x="930" y="240" class="body">Needs · behavior · society</text><text x="930" y="261" class="small">Actor ontology and behavior</text>
+<rect x="54" y="365" width="245" height="105" class="node" fill="#3a3040"/>
+<text x="78" y="405" class="nt">StoryBuilder</text><text x="78" y="436" class="body">Campaign · quests · continuity</text><text x="78" y="457" class="small">Authored narrative history</text>
+<rect x="905" y="365" width="245" height="105" class="node" fill="#3b3540"/>
+<text x="930" y="405" class="nt">Presentation</text><text x="930" y="436" class="body">Renderer · Visualization</text><text x="930" y="457" class="small">Observer and budget aware</text>
+<path d="M299 211H345" class="line"/><text x="307" y="195" class="small">substrate</text>
+<path d="M850 211H900" class="line"/><text x="855" y="195" class="small">composition</text>
+<path d="M475 470V520H175V475" class="line"/>
+<path d="M725 470V520H1025V475" class="line"/>
+<rect x="350" y="548" width="500" height="62" rx="14" fill="#172838" stroke="#567087"/>
+<text x="600" y="574" text-anchor="middle" class="body">Host validates and records authoritative transitions</text>
+<text x="600" y="596" text-anchor="middle" class="small">Input and AI proposals are not direct world mutation</text>
+</svg>
