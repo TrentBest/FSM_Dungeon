@@ -1,0 +1,60 @@
+# Renderer and Visualize integration
+
+## Ownership
+
+The Descent must consume the Workshop rendering stack. It must not grow into a second renderer.
+
+| Layer | Owns | Must not own |
+| --- | --- | --- |
+| FSM_Dungeon | Stable region, feature, connection, material-context, provenance, and environmental-state identities | Camera, draw calls, render scheduling, GPU resources, browser presentation |
+| Renderer | Observer-relative representation decisions, Event Horizon selection, render-frame command ordering, computational detail | Dungeon truth, story pacing, browser input, device-specific drawing |
+| Visualize | Visualizer frame/resource contracts, scene manifestation, backend execution | Dungeon simulation or experience progression |
+| Descent host | First-person input, camera/observer context, audio, discovery, narrative, journal, resource mapping | A parallel rendering policy or authoritative world model |
+
+The core Dungeon assembly remains engine-independent. Composition belongs in a host/integration project.
+
+## Existing public contracts
+
+The Workshop already has a source-level integration proof:
+
+- [Renderer](https://github.com/TrentBest/TheSingularityWorkshop.Renderer) provides RenderView, RenderFrame, RenderDrawCommand, RendererComputationContext, RendererComputationMachine, EventHorizon, and ObserverDistance.
+- [Visualize](https://github.com/TrentBest/TheSingularityWorkshop.Visualize) provides Visualizer, VisualizerResourceCatalog, VisualizerGeometry, VisualizerMaterial, VisualizerFrame, and backend contracts.
+- [RendererFrameAdapter](https://github.com/TrentBest/TheSingularityWorkshop.Visualize/tree/development/integrations/RendererAdapter) is the integration boundary. It maps Renderer commands and representation choices into Visualize frames while preserving entity identity and command ordering.
+- [Renderer → Visualize → GUI.SVG proof](https://github.com/TrentBest/TheSingularityWorkshop.Visualize/tree/development/integrations/RendererAdapter/Proof) demonstrates the contracts together.
+- [EnvironmentSceneProof](https://github.com/TrentBest/TheSingularityWorkshop.Visualize/tree/development/samples/EnvironmentSceneProof) demonstrates stable scene/entity identity, revisions, deterministic SVG output, and changed output after a scene mutation.
+
+The adapter intentionally lives outside both core packages. Renderer does not depend on Visualize, and Visualize does not require a specific Renderer version.
+
+## Dungeon composition target
+
+The first Dungeon integration fixture should be derived from SpatialTopology, not from the Descent HTML map:
+
+1. Preserve each SpatialRegion.Id, SpatialFeature.Id, and SpatialConnection.Id as semantic identity.
+2. Derive simple world-space geometry from each region's Origin and Extent; derive separate geometry for features such as the Great Fissure, bridge, ladder, and waterline.
+3. Supply the current observer position and view/projection matrices as a RenderView.
+4. Use Renderer Event Horizon policy and RendererComputationMachine to select an appropriate representation for each observed entity.
+5. Emit RenderDrawCommand values with stable RenderEntityId values. Geometry/material resource IDs are separate from semantic entity IDs.
+6. Adapt the complete RenderFrame with RendererFrameAdapter.
+7. Submit the resulting VisualizerFrame and resource catalog to a supported Visualize backend.
+
+The experience host owns camera motion and input. Moving the observer changes the frame and may change representation detail; it must not change the Dungeon's region or feature identities.
+
+## What is and is not connected today
+
+**Connected in the Workshop:** Renderer → RendererFrameAdapter → Visualize → GUI.SVG has an executable integration proof. Visualize also has a deterministic environment-scene proof.
+
+**Not yet connected in FSM_Dungeon:** its current Pages first-person prototype (docs/delve.html) still owns a JavaScript ray-caster, depth buffer, station drawing, and Cathedral overlay. It does not currently create a Renderer RenderFrame or submit a Visualize frame. The HTML map is an authored teaching layout, not a projection generated from the C# SpatialTopology.
+
+**Backend boundary:** GUI.SVG is a CPU-side SVG manifestation path. It is useful for deterministic frame inspection and Pages evidence, but it is not a live GPU/WebGPU first-person viewport. A browser/WebGPU host is a separate backend milestone and must use Visualize's supported contracts rather than copy its GPU work into Dungeon.
+
+## Migration gates
+
+- [ ] Generate a deterministic Dungeon scene fixture from real SpatialTopology data with stable semantic IDs.
+- [ ] Exercise Renderer observer policy and FSM-backed representation selection against that fixture.
+- [ ] Adapt the resulting frame through the existing RendererFrameAdapter.
+- [ ] Render through an existing Visualize backend and verify deterministic output.
+- [ ] Move the Descent host to consume the shared scene/frame contract; keep its camera, controls, story, and journal.
+- [ ] Replace the standalone ray-caster only after the replacement viewport is proven and usable.
+- [ ] Add a real-time browser/GPU backend only when Visualize exposes and validates the required host contract.
+
+No stage may claim production lighting, depth testing, calibrated physical geometry, GPU execution, or live GPU timing without corresponding evidence.
