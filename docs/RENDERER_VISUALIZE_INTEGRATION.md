@@ -53,7 +53,7 @@ The experience host owns camera motion and input. Moving the observer changes th
 
 - [ ] Establish the supported downstream adapter composition route (tracked in [Visualize issue #53](https://github.com/TrentBest/TheSingularityWorkshop.Visualize/issues/53)).
 - [x] Generate a deterministic renderer-neutral scene fixture from real SpatialTopology data with stable semantic IDs (`docs/data/render-scene.json`).
-- [ ] Map authored region geometry into Renderer resources and stable `RenderEntityId` values.
+- [ ] Map region-envelope meshes into Renderer resources and stable `RenderEntityId` values; author separate feature geometry only when Dungeon data supplies placement.
 - [ ] Exercise Renderer observer policy and FSM-backed representation selection against that fixture.
 - [ ] Adapt the resulting frame through the existing RendererFrameAdapter.
 - [ ] Render through an existing Visualize backend and verify deterministic output.
