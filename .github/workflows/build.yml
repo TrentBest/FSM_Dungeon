@@ -26,6 +26,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Checkout Renderer development source for the executable frame proof
+        uses: actions/checkout@v4
+        with:
+          repository: TrentBest/TheSingularityWorkshop.Renderer
+          ref: development
+          path: _dependencies/TheSingularityWorkshop.Renderer
       - name: Checkout MicroBundleDomain development dependency
         uses: actions/checkout@v4
         with:
