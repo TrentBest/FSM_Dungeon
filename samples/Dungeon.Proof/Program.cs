@@ -183,6 +183,62 @@ var cavernProof = new
     }
 };
 
+// A renderer-neutral scene description derived from the domain topology. This is input
+// for a downstream Renderer/Visualize host, not a RenderFrame or a second scene authority.
+var renderScene = new
+{
+    schemaVersion = "1.0",
+    source = "TheSingularityWorkshop.FSM_Dungeon.SpatialTopology",
+    worldId = "great-fissure",
+    regions = intactCavern.Regions.Select(region => new
+    {
+        entityId = region.Id,
+        region.Name,
+        origin = region.Origin,
+        extent = region.Extent,
+        center = new SpatialPoint3(
+            region.Origin.X + region.Extent.Width / 2,
+            region.Origin.Y + region.Extent.Height / 2,
+            region.Origin.Z + region.Extent.Depth / 2),
+        region.FloorElevation,
+        region.FormationReason
+    }),
+    features = intactCavern.Features.Select(feature => new
+    {
+        entityId = feature.Id,
+        feature.Kind,
+        feature.Name,
+        feature.RegionId,
+        feature.IsOperational,
+        feature.FormationReason,
+        geometryStatus = "not-authored"
+    }),
+    connections = intactCavern.Connections.Select(connection => new
+    {
+        entityId = connection.Id,
+        connection.FromRegionId,
+        connection.ToRegionId,
+        connection.TraversalMode,
+        connection.RequiredFeatureId,
+        isTraversable = intactCavern.CanTraverse(connection.Id)
+    }),
+    stateVariants = new[]
+    {
+        new
+        {
+            id = "bridge-intact",
+            isTraversable = intactCavern.Connections.ToDictionary(
+                connection => connection.Id, connection => intactCavern.CanTraverse(connection.Id))
+        },
+        new
+        {
+            id = "bridge-destroyed",
+            isTraversable = collapsedCavern.Connections.ToDictionary(
+                connection => connection.Id, connection => collapsedCavern.CanTraverse(connection.Id))
+        }
+    }
+};
+
 var hydraulicSimulation = new HydraulicSimulation(new HydraulicNetworkDefinition(sewer,
     [
         new HydraulicChamber(0, 3.0, 2.0, 2.0, 4.0),
@@ -208,6 +264,8 @@ await File.WriteAllTextAsync(Path.Combine(outputDirectory, "hydraulic.json"),
     JsonSerializer.Serialize(hydraulicSnapshots, jsonOptions));
 await File.WriteAllTextAsync(Path.Combine(outputDirectory, "spatial.json"),
     JsonSerializer.Serialize(cavernProof, jsonOptions));
+await File.WriteAllTextAsync(Path.Combine(outputDirectory, "render-scene.json"),
+    JsonSerializer.Serialize(renderScene, jsonOptions));
 await File.WriteAllTextAsync(Path.Combine(outputDirectory, "geology.json"),
     JsonSerializer.Serialize(geology, jsonOptions));
 
