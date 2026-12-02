@@ -39,6 +39,7 @@ jobs:
           test -s docs/data/dungeon.json
           test -s docs/data/worlds.json
           test -s docs/data/spatial.json
+          test -s docs/data/render-scene.json
           test -s docs/data/hydraulic.json
           test -s docs/data/geology.json
           test -s docs/data/scenario-replay.json
