@@ -270,9 +270,9 @@ var renderScene = new
 // Renderer is a build-time contract dependency here; runtime capability delivery remains
 // the FSM_COS/MicroBundle responsibility described in docs/RENDERER_VISUALIZE_INTEGRATION.md.
 var observer = new System.Numerics.Vector3(
-    (float)(intactCavern.Regions[0].Origin.X + intactCavern.Regions[0].Extent.Width / 2),
-    (float)(intactCavern.Regions[0].Origin.Y + intactCavern.Regions[0].Extent.Height / 2),
-    (float)(intactCavern.Regions[0].Origin.Z + intactCavern.Regions[0].Extent.Depth / 2));
+    (float)(intactCavern.Regions.First().Origin.X + intactCavern.Regions.First().Extent.Width / 2),
+    (float)(intactCavern.Regions.First().Origin.Y + intactCavern.Regions.First().Extent.Height / 2),
+    (float)(intactCavern.Regions.First().Origin.Z + intactCavern.Regions.First().Extent.Depth / 2));
 var renderView = new RenderView(observer, System.Numerics.Matrix4x4.Identity, System.Numerics.Matrix4x4.Identity);
 var renderHorizons = new[]
 {
