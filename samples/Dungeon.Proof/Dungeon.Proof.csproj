@@ -11,4 +11,8 @@
   <ItemGroup>
     <ProjectReference Include="..\\..\\src\\TheSingularityWorkshop.FSM_Dungeon\\TheSingularityWorkshop.FSM_Dungeon.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- Build-time public RenderFrame contracts; not a claim of runtime NuGet capability delivery. -->
+    <PackageReference Include="TheSingularityWorkshop.Renderer" Version="0.1.0-alpha.2" />
+  </ItemGroup>
 </Project>
