@@ -135,34 +135,12 @@ AI-generated worlds must pass the same deterministic validation and invariant ch
 
 ## Renderer and Visualization
 
-Renderer owns observer-aware computational representation: what needs to be evaluated, at what fidelity, update rate, and semantic depth for a particular observer and budget.
+The domain remains independent of rendering. FSM_Dungeon supplies stable world identities, spatial topology, provenance, and environmental observations. Renderer selects observer-relative computational representation; Visualize manifests the resulting frame through a supported backend; the Descent host owns camera/input, discovery, audio, and narrative.
 
-Dungeon should provide structured world facts and observation queries; it should not duplicate Renderer scheduling or Event Horizon policy.
+The Workshop's existing public integration proof is [Renderer → RendererFrameAdapter → Visualize → GUI.SVG](https://github.com/TrentBest/TheSingularityWorkshop.Visualize/tree/development/integrations/RendererAdapter/Proof). The detailed ownership map, public contracts, current limitations, and migration gates are in [Renderer and Visualize integration](RENDERER_VISUALIZE_INTEGRATION.md).
 
-Visualization turns selected representation into pixels and richer sensory output. It is a downstream presentation capability, not a dependency of the dungeon domain.
+**Important current boundary:** this stack is proven independently in Visualize, but FSM_Dungeon's docs/delve.html has not yet been wired into it. The Descent still uses its own JavaScript ray-caster. GUI.SVG is a CPU-side SVG backend, not a live GPU/WebGPU first-person viewport. We must prove the Dungeon scene-to-frame handoff before replacing the current host.
 
-The intended pipeline is:
-
-```text
-Dungeon world + provenance
-          |
-          v
-Observer / intent / budget
-          |
-          v
-Renderer representation policy
-          |
-          v
-Selected world representation
-          |
-          v
-Visualization / host adapter
-          |
-          v
-Browser, desktop, VR, or other display
-```
-
-A low-cost representation might show room outlines, labels, faction presence, and routes. A higher-cost representation can add geometry, materials, lighting, animation, and effects. The world remains the same; only the observer's representation budget changes.
 
 ## First proof sequence
 
