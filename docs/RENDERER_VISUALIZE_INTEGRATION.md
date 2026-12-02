@@ -33,9 +33,9 @@ The downstream scene composition target is:
 
 1. Preserve each SpatialRegion.Id, SpatialFeature.Id, and SpatialConnection.Id as semantic identity.
 2. Derive simple world-space geometry from each region's Origin and Extent; derive separate geometry for features such as the Great Fissure, bridge, ladder, and waterline.
-3. Supply the current observer position and view/projection matrices as a RenderView.
-4. Use Renderer Event Horizon policy and RendererComputationMachine to select an appropriate representation for each observed entity.
-5. Emit RenderDrawCommand values with stable RenderEntityId values. Geometry/material resource IDs are separate from semantic entity IDs.
+3. Supply the observer position and view/projection matrices as a RenderView. **Done in the proof using a fixed deterministic observer and identity matrices.**
+4. Use Renderer Event Horizon policy to select a representation. **Distance-based selection is now exercised; FSM-backed RendererComputationMachine promotion remains outstanding.**
+5. Emit RenderDrawCommand values with stable RenderEntityId values and separate geometry/material resource IDs. **Done for region-envelope geometry.**
 6. Adapt the complete RenderFrame with RendererFrameAdapter.
 7. Submit the resulting VisualizerFrame and resource catalog to a supported Visualize backend.
 
@@ -45,7 +45,7 @@ The experience host owns camera motion and input. Moving the observer changes th
 
 **Connected in the Workshop:** Renderer → RendererFrameAdapter → Visualize → GUI.SVG has an executable integration proof. Visualize also has a deterministic environment-scene proof.
 
-**Not yet connected in FSM_Dungeon:** its current Pages first-person prototype (docs/delve.html) still owns a JavaScript ray-caster, depth buffer, station drawing, and Cathedral overlay. It does not currently create a Renderer RenderFrame or submit a Visualize frame. The HTML map is an authored teaching layout, not a projection generated from the C# SpatialTopology.
+**Partially connected in FSM_Dungeon:** the deterministic C# proof now creates a real Renderer `RenderFrame` and emits its command/resource manifest. The current Pages first-person prototype (`docs/delve.html`) still owns a JavaScript ray-caster, depth buffer, station drawing, and Cathedral overlay. It does not yet submit a Visualize frame, and the browser viewport is not consuming the C# frame. The HTML map is an authored teaching layout, not a projection generated from the C# SpatialTopology.
 
 **Backend boundary:** GUI.SVG is a CPU-side SVG manifestation path. It is useful for deterministic frame inspection and Pages evidence, but it is not a live GPU/WebGPU first-person viewport. A browser/WebGPU host is a separate backend milestone and must use Visualize's supported contracts rather than copy its GPU work into Dungeon.
 
@@ -53,7 +53,9 @@ The experience host owns camera motion and input. Moving the observer changes th
 
 - [ ] Establish the supported downstream adapter composition route (tracked in [Visualize issue #53](https://github.com/TrentBest/TheSingularityWorkshop.Visualize/issues/53)).
 - [x] Generate a deterministic renderer-neutral scene fixture from real SpatialTopology data with stable semantic IDs (`docs/data/render-scene.json`).
-- [ ] Map region-envelope meshes into Renderer resources and stable `RenderEntityId` values; author separate feature geometry only when Dungeon data supplies placement.
+- [x] Map region-envelope meshes into a real Renderer `RenderFrame` with stable `RenderEntityId` and separate resource IDs (`docs/data/render-frame.json`).
+- [ ] Add FSM-backed Renderer computation promotion and verify representation transitions against observer changes.
+- [ ] Register geometry/material payloads in a Visualize resource catalog through the supported adapter; author separate feature geometry only when Dungeon data supplies placement.
 - [ ] Exercise Renderer observer policy and FSM-backed representation selection against that fixture.
 - [ ] Adapt the resulting frame through the existing RendererFrameAdapter.
 - [ ] Render through an existing Visualize backend and verify deterministic output.
