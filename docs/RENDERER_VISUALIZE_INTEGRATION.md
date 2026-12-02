@@ -27,7 +27,9 @@ The adapter intentionally lives outside both core packages. Renderer does not de
 
 ## Dungeon composition target
 
-The first Dungeon integration fixture should be derived from SpatialTopology, not from the Descent HTML map:
+The first Dungeon integration fixture is now generated as `docs/data/render-scene.json` by `samples/Dungeon.Proof`. It is derived from the same `SpatialTopology` instance that produces the Great Fissure spatial proof, not from the Descent HTML map. It preserves region, feature, and connection IDs; includes region origin/extent/center and provenance; records feature operational state; and records intact/collapsed traversal variants. Features explicitly carry `geometryStatus: not-authored` because the domain currently has no feature placement geometry. The JSON is renderer-neutral source data, **not** a `RenderFrame`, Visualize frame, or completed renderer integration.
+
+The downstream scene composition target is:
 
 1. Preserve each SpatialRegion.Id, SpatialFeature.Id, and SpatialConnection.Id as semantic identity.
 2. Derive simple world-space geometry from each region's Origin and Extent; derive separate geometry for features such as the Great Fissure, bridge, ladder, and waterline.
@@ -50,7 +52,8 @@ The experience host owns camera motion and input. Moving the observer changes th
 ## Migration gates
 
 - [ ] Establish the supported downstream adapter composition route (tracked in [Visualize issue #53](https://github.com/TrentBest/TheSingularityWorkshop.Visualize/issues/53)).
-- [ ] Generate a deterministic Dungeon scene fixture from real SpatialTopology data with stable semantic IDs.
+- [x] Generate a deterministic renderer-neutral scene fixture from real SpatialTopology data with stable semantic IDs (`docs/data/render-scene.json`).
+- [ ] Map authored region geometry into Renderer resources and stable `RenderEntityId` values.
 - [ ] Exercise Renderer observer policy and FSM-backed representation selection against that fixture.
 - [ ] Adapt the resulting frame through the existing RendererFrameAdapter.
 - [ ] Render through an existing Visualize backend and verify deterministic output.
