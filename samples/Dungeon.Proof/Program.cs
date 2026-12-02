@@ -265,6 +265,88 @@ var renderScene = new
     }
 };
 
+// Compose an actual Renderer RenderFrame from Dungeon-owned region envelopes.
+// Renderer is a build-time contract dependency here; runtime capability delivery remains
+// the FSM_COS/MicroBundle responsibility described in docs/RENDERER_VISUALIZE_INTEGRATION.md.
+var observer = new System.Numerics.Vector3(
+    (float)(intactCavern.Regions[0].Origin.X + intactCavern.Regions[0].Extent.Width / 2),
+    (float)(intactCavern.Regions[0].Origin.Y + intactCavern.Regions[0].Extent.Height / 2),
+    (float)(intactCavern.Regions[0].Origin.Z + intactCavern.Regions[0].Extent.Depth / 2));
+var renderView = new RenderView(observer, System.Numerics.Matrix4x4.Identity, System.Numerics.Matrix4x4.Identity);
+var renderHorizons = new[]
+{
+    new EventHorizon("interactive", 4, 60),
+    new EventHorizon("near", 12, 20),
+    new EventHorizon("distant", 30, 2)
+};
+var renderResources = new Dictionary<ulong, object>();
+var renderCommands = new List<RenderDrawCommand>();
+foreach (var region in intactCavern.Regions.OrderBy(region => region.Id, StringComparer.Ordinal))
+{
+    var center = new System.Numerics.Vector3(
+        (float)(region.Origin.X + region.Extent.Width / 2),
+        (float)(region.Origin.Y + region.Extent.Height / 2),
+        (float)(region.Origin.Z + region.Extent.Depth / 2));
+    var distance = System.Numerics.Vector3.Distance(observer, center);
+    var horizon = ObserverDistance.Select(distance, renderHorizons);
+    var representation = horizon.Name switch
+    {
+        "interactive" => RendererRepresentation.Interactive,
+        "near" => RendererRepresentation.Near,
+        _ => RendererRepresentation.Distant
+    };
+    var entityId = StableRenderId("region:" + region.Id);
+    var geometryId = StableRenderId("geometry:" + region.Id + ":bounds");
+    var materialId = StableRenderId("material:limestone-envelope");
+    var vertices = new[]
+    {
+        new SpatialPoint3(region.Origin.X, region.Origin.Y, region.Origin.Z),
+        new SpatialPoint3(region.Origin.X + region.Extent.Width, region.Origin.Y, region.Origin.Z),
+        new SpatialPoint3(region.Origin.X + region.Extent.Width, region.Origin.Y + region.Extent.Height, region.Origin.Z),
+        new SpatialPoint3(region.Origin.X, region.Origin.Y + region.Extent.Height, region.Origin.Z),
+        new SpatialPoint3(region.Origin.X, region.Origin.Y, region.Origin.Z + region.Extent.Depth),
+        new SpatialPoint3(region.Origin.X + region.Extent.Width, region.Origin.Y, region.Origin.Z + region.Extent.Depth),
+        new SpatialPoint3(region.Origin.X + region.Extent.Width, region.Origin.Y + region.Extent.Height, region.Origin.Z + region.Extent.Depth),
+        new SpatialPoint3(region.Origin.X, region.Origin.Y + region.Extent.Height, region.Origin.Z + region.Extent.Depth)
+    };
+    var indices = new uint[]
+    {
+        0, 2, 1, 0, 3, 2, 4, 5, 6, 4, 6, 7,
+        0, 1, 5, 0, 5, 4, 3, 7, 6, 3, 6, 2,
+        0, 4, 7, 0, 7, 3, 1, 2, 6, 1, 6, 5
+    };
+    renderResources[geometryId] = new { regionId = region.Id, vertices, triangleIndices = indices };
+    renderCommands.Add(new RenderDrawCommand(
+        new RenderResourceId(geometryId),
+        new RenderResourceId(materialId),
+        System.Numerics.Matrix4x4.Identity,
+        indices.Length,
+        0,
+        0,
+        representation,
+        entity: new RenderEntityId(entityId)));
+}
+var dungeonRenderFrame = new RenderFrame(renderView, renderCommands);
+var renderFrameProof = new
+{
+    schemaVersion = "1.0",
+    source = "TheSingularityWorkshop.FSM_Dungeon.SpatialTopology",
+    backendStatus = "renderer-frame-created;visualize-submission-pending",
+    observer = new { x = renderView.ObserverPosition.X, y = renderView.ObserverPosition.Y, z = renderView.ObserverPosition.Z },
+    commands = dungeonRenderFrame.Commands.Select(command => new
+    {
+        entityId = command.Entity.Value,
+        geometryResourceId = command.Geometry.Value,
+        materialResourceId = command.Material.Value,
+        representation = command.Representation.ToString(),
+        command.IndexCount,
+        command.FirstIndex,
+        command.BaseVertex,
+        worldTransform = command.WorldTransform
+    }),
+    geometryResources = renderResources.Select(pair => new { resourceId = pair.Key, payload = pair.Value })
+};
+
 var hydraulicSimulation = new HydraulicSimulation(new HydraulicNetworkDefinition(sewer,
     [
         new HydraulicChamber(0, 3.0, 2.0, 2.0, 4.0),
@@ -292,6 +374,8 @@ await File.WriteAllTextAsync(Path.Combine(outputDirectory, "spatial.json"),
     JsonSerializer.Serialize(cavernProof, jsonOptions));
 await File.WriteAllTextAsync(Path.Combine(outputDirectory, "render-scene.json"),
     JsonSerializer.Serialize(renderScene, jsonOptions));
+await File.WriteAllTextAsync(Path.Combine(outputDirectory, "render-frame.json"),
+    JsonSerializer.Serialize(renderFrameProof, jsonOptions));
 await File.WriteAllTextAsync(Path.Combine(outputDirectory, "geology.json"),
     JsonSerializer.Serialize(geology, jsonOptions));
 
@@ -415,3 +499,17 @@ using (var scenarioDocument = JsonDocument.Parse(await File.ReadAllTextAsync(sce
     Console.WriteLine($"Lantern Vault replay: {scenarioState.CommandLog.Count} commands; state digest: {stateDigest}");
 }
 
+
+static ulong StableRenderId(string value)
+{
+    const ulong offsetBasis = 14695981039346656037;
+    const ulong prime = 1099511628211;
+    var hash = offsetBasis;
+    foreach (var item in System.Text.Encoding.UTF8.GetBytes(value))
+    {
+        hash ^= item;
+        hash *= prime;
+    }
+
+    return hash == 0 ? 1UL : hash;
+}
