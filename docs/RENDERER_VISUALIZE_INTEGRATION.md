@@ -23,7 +23,7 @@ The Workshop already has a source-level integration proof:
 - [Renderer → Visualize → GUI.SVG proof](https://github.com/TrentBest/TheSingularityWorkshop.Visualize/tree/development/integrations/RendererAdapter/Proof) demonstrates the contracts together.
 - [EnvironmentSceneProof](https://github.com/TrentBest/TheSingularityWorkshop.Visualize/tree/development/samples/EnvironmentSceneProof) demonstrates stable scene/entity identity, revisions, deterministic SVG output, and changed output after a scene mutation.
 
-The adapter intentionally lives outside both core packages. Renderer does not depend on Visualize, and Visualize does not require a specific Renderer version.
+The adapter intentionally lives outside both core packages. Renderer does not depend on Visualize, and Visualize does not require a specific Renderer version. **Downstream reuse is not yet a clean package dependency:** `integrations/RendererAdapter/TheSingularityWorkshop.Renderer.VisualizeAdapter.csproj` is currently `IsPackable=false`; it resolves Renderer from a sibling/source checkout when available and otherwise uses Renderer package `0.1.0-alpha.2`. Therefore FSM_Dungeon must not claim that it can simply consume a published adapter package. A supported reusable composition route is being tracked in [Visualize issue #53](https://github.com/TrentBest/TheSingularityWorkshop.Visualize/issues/53).
 
 ## Dungeon composition target
 
@@ -49,6 +49,7 @@ The experience host owns camera motion and input. Moving the observer changes th
 
 ## Migration gates
 
+- [ ] Establish the supported downstream adapter composition route (tracked in [Visualize issue #53](https://github.com/TrentBest/TheSingularityWorkshop.Visualize/issues/53)).
 - [ ] Generate a deterministic Dungeon scene fixture from real SpatialTopology data with stable semantic IDs.
 - [ ] Exercise Renderer observer policy and FSM-backed representation selection against that fixture.
 - [ ] Adapt the resulting frame through the existing RendererFrameAdapter.
