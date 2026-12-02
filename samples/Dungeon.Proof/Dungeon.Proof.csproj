@@ -4,15 +4,17 @@
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+    <RendererProjectPath Condition="'$(RendererProjectPath)' == '' and Exists('$(MSBuildThisFileDirectory)..\..\_dependencies\TheSingularityWorkshop.Renderer\TheSingularityWorkshop.Renderer.csproj')">$(MSBuildThisFileDirectory)..\..\_dependencies\TheSingularityWorkshop.Renderer\TheSingularityWorkshop.Renderer.csproj</RendererProjectPath>
   </PropertyGroup>
   <ItemGroup>
     <Content Include="Scenarios/*.json" CopyToOutputDirectory="PreserveNewest" />
+    <ProjectReference Include="..\..\src\TheSingularityWorkshop.FSM_Dungeon\TheSingularityWorkshop.FSM_Dungeon.csproj" />
   </ItemGroup>
-  <ItemGroup>
-    <ProjectReference Include="..\\..\\src\\TheSingularityWorkshop.FSM_Dungeon\\TheSingularityWorkshop.FSM_Dungeon.csproj" />
+  <ItemGroup Condition="'$(RendererProjectPath)' != ''">
+    <ProjectReference Include="$(RendererProjectPath)" />
   </ItemGroup>
-  <ItemGroup>
-    <!-- Build-time public RenderFrame contracts; not a claim of runtime NuGet capability delivery. -->
+  <ItemGroup Condition="'$(RendererProjectPath)' == ''">
+    <!-- Fallback contract package for local builds without the sibling source checkout. -->
     <PackageReference Include="TheSingularityWorkshop.Renderer" Version="0.1.0-alpha.2" />
   </ItemGroup>
 </Project>
