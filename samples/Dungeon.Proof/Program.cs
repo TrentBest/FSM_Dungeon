@@ -200,6 +200,32 @@ var renderScene = new
             region.Origin.X + region.Extent.Width / 2,
             region.Origin.Y + region.Extent.Height / 2,
             region.Origin.Z + region.Extent.Depth / 2),
+        // Axis-aligned region bounds are real domain geometry, represented as a closed box mesh.
+        // They are a spatial envelope, not a claim about detailed cave-wall surfaces.
+        geometry = new
+        {
+            primitive = "axis-aligned-region-bounds",
+            vertices = new[]
+            {
+                new SpatialPoint3(region.Origin.X, region.Origin.Y, region.Origin.Z),
+                new SpatialPoint3(region.Origin.X + region.Extent.Width, region.Origin.Y, region.Origin.Z),
+                new SpatialPoint3(region.Origin.X + region.Extent.Width, region.Origin.Y + region.Extent.Height, region.Origin.Z),
+                new SpatialPoint3(region.Origin.X, region.Origin.Y + region.Extent.Height, region.Origin.Z),
+                new SpatialPoint3(region.Origin.X, region.Origin.Y, region.Origin.Z + region.Extent.Depth),
+                new SpatialPoint3(region.Origin.X + region.Extent.Width, region.Origin.Y, region.Origin.Z + region.Extent.Depth),
+                new SpatialPoint3(region.Origin.X + region.Extent.Width, region.Origin.Y + region.Extent.Height, region.Origin.Z + region.Extent.Depth),
+                new SpatialPoint3(region.Origin.X, region.Origin.Y + region.Extent.Height, region.Origin.Z + region.Extent.Depth)
+            },
+            triangleIndices = new uint[]
+            {
+                0, 2, 1, 0, 3, 2,
+                4, 5, 6, 4, 6, 7,
+                0, 1, 5, 0, 5, 4,
+                3, 7, 6, 3, 6, 2,
+                0, 4, 7, 0, 7, 3,
+                1, 2, 6, 1, 6, 5
+            }
+        },
         region.FloorElevation,
         region.FormationReason
     }),
