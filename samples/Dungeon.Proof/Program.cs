@@ -369,6 +369,66 @@ var renderFrameProof = new
     geometryResources = renderResources.Select(pair => new { resourceId = pair.Key, payload = pair.Value })
 };
 
+// Move the observer without mutating Dungeon topology. Representation may change;
+// semantic entity identity must not. The same FSM/API path is exercised at each view.
+var observerPositions = new[]
+{
+    new { id = "west-ledge-observer", position = observer },
+    new { id = "remote-observer", position = new System.Numerics.Vector3(1000, 1000, 1000) }
+};
+var observerFrames = observerPositions.Select(view =>
+{
+    var entities = new List<object>();
+    var representations = new Dictionary<string, string>(StringComparer.Ordinal);
+    foreach (var region in intactCavern.Regions.OrderBy(region => region.Id, StringComparer.Ordinal))
+    {
+        var center = new System.Numerics.Vector3(
+            (float)(region.Origin.X + region.Extent.Width / 2),
+            (float)(region.Origin.Y + region.Extent.Height / 2),
+            (float)(region.Origin.Z + region.Extent.Depth / 2));
+        var distance = System.Numerics.Vector3.Distance(view.position, center);
+        var horizon = ObserverDistance.Select(distance, renderHorizons);
+        var desired = horizon.Name switch
+        {
+            "interactive" => RepresentationTarget.Interactive,
+            "near" => RepresentationTarget.Near,
+            "distant" => RepresentationTarget.Distant,
+            _ => RepresentationTarget.Aggregate
+        };
+        var context = new RendererComputationContext($"dungeon-region:{region.Id}", desired);
+        using var machine = new RendererComputationMachine(context);
+        var active = machine.Advance();
+        if (active != desired)
+            throw new InvalidOperationException($"Observer '{view.id}' selected {active} for '{region.Id}', expected {desired}.");
+
+        var stableId = StableRenderId("region:" + region.Id);
+        representations.Add(region.Id, active.ToString());
+        entities.Add(new { regionId = region.Id, entityId = stableId, representation = active.ToString(), distance });
+    }
+
+    return new { observerId = view.id, entities, representations };
+}).ToArray();
+
+var stableIdentityAcrossObservers = observerFrames[0].entities
+    .Zip(observerFrames[1].entities)
+    .All(pair => pair.First.GetType().GetProperty("entityId")!.GetValue(pair.First)!.Equals(
+        pair.Second.GetType().GetProperty("entityId")!.GetValue(pair.Second)));
+var representationChangedAcrossObservers = observerFrames[0].representations
+    .Any(pair => observerFrames[1].representations[pair.Key] != pair.Value);
+if (!stableIdentityAcrossObservers)
+    throw new InvalidOperationException("Renderer entity identity changed when only the observer moved.");
+if (!representationChangedAcrossObservers)
+    throw new InvalidOperationException("The observer positions did not produce a representation transition.");
+
+var observerTransitionProof = new
+{
+    schemaVersion = "1.0",
+    source = "Renderer.ObserverDistance + RendererComputationMachine/FSM_API",
+    stableIdentityAcrossObservers,
+    representationChangedAcrossObservers,
+    observers = observerFrames
+};
+
 var hydraulicSimulation = new HydraulicSimulation(new HydraulicNetworkDefinition(sewer,
     [
         new HydraulicChamber(0, 3.0, 2.0, 2.0, 4.0),
