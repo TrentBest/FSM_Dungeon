@@ -55,6 +55,13 @@ jobs:
           proof = json.loads(open("docs/data/observer-transitions.json").read())
           assert proof["stableIdentityAcrossObservers"]
           assert proof["representationChangedAcrossObservers"]
+          assert len(proof["observers"]) == 2
+          for observer in proof["observers"]:
+              assert observer["renderFrame"]["commandCount"] == len(observer["entities"])
+              assert observer["renderFrame"]["commandCount"] > 0
+              frame_ids = [command["entityId"] for command in observer["renderFrame"]["commands"]]
+              entity_ids = [entity["entityId"] for entity in observer["entities"]]
+              assert frame_ids == entity_ids
           PY
           test -s docs/data/hydraulic.json
           test -s docs/data/geology.json
