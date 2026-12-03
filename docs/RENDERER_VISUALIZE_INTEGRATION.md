@@ -45,7 +45,7 @@ The experience host owns camera motion and input. Moving the observer changes th
 
 **Connected in the Workshop:** Renderer → RendererFrameAdapter → Visualize → GUI.SVG has an executable integration proof. Visualize also has a deterministic environment-scene proof.
 
-**Partially connected in FSM_Dungeon:** the deterministic C# proof now creates a real Renderer `RenderFrame` and emits its command/resource manifest. The current Pages first-person prototype (`docs/delve.html`) still owns a JavaScript ray-caster, depth buffer, station drawing, and Cathedral overlay. It does not yet submit a Visualize frame, and the browser viewport is not consuming the C# frame. The HTML map is an authored teaching layout, not a projection generated from the C# SpatialTopology.
+**Partially connected in FSM_Dungeon:** the deterministic C# proof now creates a real Renderer `RenderFrame`, emits its command/resource manifest, and runs the same regions through FSM-backed representation selection from near and remote observer positions. The generated `observer-transitions.json` asserts that representation changes while stable region entity IDs remain unchanged. The current Pages first-person prototype (`docs/delve.html`) still owns a JavaScript ray-caster, depth buffer, station drawing, and Cathedral overlay. It does not yet submit a Visualize frame, and the browser viewport is not consuming the C# frame. The HTML map is an authored teaching layout, not a projection generated from the C# SpatialTopology.
 
 **Backend boundary:** GUI.SVG is a CPU-side SVG manifestation path. It is useful for deterministic frame inspection and Pages evidence, but it is not a live GPU/WebGPU first-person viewport. A browser/WebGPU host is a separate backend milestone and must use Visualize's supported contracts rather than copy its GPU work into Dungeon.
 
@@ -55,7 +55,7 @@ The experience host owns camera motion and input. Moving the observer changes th
 - [x] Generate a deterministic renderer-neutral scene fixture from real SpatialTopology data with stable semantic IDs (`docs/data/render-scene.json`).
 - [x] Map region-envelope meshes into a real Renderer `RenderFrame` with stable `RenderEntityId` and separate resource IDs (`docs/data/render-frame.json`).
 - [x] Drive each region's representation target through RendererComputationMachine / FSM_API and verify the selected state before command emission.
-- [ ] Verify transitions and stable identity across multiple observer positions in one proof run.
+- [x] Verify transitions and stable identity across multiple observer positions in one proof run (`docs/data/observer-transitions.json`); Build and Pages now fail if identities drift or representation does not change.
 - [ ] Register geometry/material payloads in a Visualize resource catalog through the supported adapter; author separate feature geometry only when Dungeon data supplies placement.
 - [ ] Exercise Renderer observer policy and FSM-backed representation selection against that fixture.
 - [ ] Adapt the resulting frame through the existing RendererFrameAdapter.
