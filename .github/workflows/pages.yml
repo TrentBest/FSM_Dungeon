@@ -49,6 +49,13 @@ jobs:
           test -s docs/data/render-scene.json
           test -s docs/data/render-frame.json
           python3 -m json.tool docs/data/render-frame.json > /dev/null
+          test -s docs/data/observer-transitions.json
+          python3 - <<'PY'
+          import json
+          proof = json.loads(open("docs/data/observer-transitions.json").read())
+          assert proof["stableIdentityAcrossObservers"]
+          assert proof["representationChangedAcrossObservers"]
+          PY
           test -s docs/data/hydraulic.json
           test -s docs/data/geology.json
           test -s docs/data/scenario-replay.json
