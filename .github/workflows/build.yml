@@ -65,6 +65,13 @@ jobs:
           dotnet run --project samples/Dungeon.Proof/Dungeon.Proof.csproj --configuration Release --no-build -- "$RUNNER_TEMP/dungeon-proof/dungeon.json"
           test -s "$RUNNER_TEMP/dungeon-proof/render-frame.json"
           python3 -m json.tool "$RUNNER_TEMP/dungeon-proof/render-frame.json" > /dev/null
+          test -s "$RUNNER_TEMP/dungeon-proof/observer-transitions.json"
+          python3 - <<'PY'
+          import json, os
+          proof = json.load(open(os.path.join(os.environ["RUNNER_TEMP"], "dungeon-proof", "observer-transitions.json")))
+          assert proof["stableIdentityAcrossObservers"], "Renderer entity identity changed with observer position"
+          assert proof["representationChangedAcrossObservers"], "Observer movement did not change representation"
+          PY
       - name: Execute interactive host smoke test
         run: printf '%s\n' look status quit | dotnet run --project samples/Dungeon.Play/Dungeon.Play.csproj --configuration Release --no-build
       - name: Pack MicroBundle artifact (no publication)
