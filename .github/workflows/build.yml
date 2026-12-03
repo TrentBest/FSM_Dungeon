@@ -71,6 +71,13 @@ jobs:
           proof = json.load(open(os.path.join(os.environ["RUNNER_TEMP"], "dungeon-proof", "observer-transitions.json")))
           assert proof["stableIdentityAcrossObservers"], "Renderer entity identity changed with observer position"
           assert proof["representationChangedAcrossObservers"], "Observer movement did not change representation"
+          assert len(proof["observers"]) == 2, "Expected near and remote observer frames"
+          for observer in proof["observers"]:
+              assert observer["renderFrame"]["commandCount"] == len(observer["entities"]), f"{observer['observerId']} frame command count does not match its regions"
+              assert observer["renderFrame"]["commandCount"] > 0, f"{observer['observerId']} produced an empty RenderFrame"
+              frame_ids = [command["entityId"] for command in observer["renderFrame"]["commands"]]
+              entity_ids = [entity["entityId"] for entity in observer["entities"]]
+              assert frame_ids == entity_ids, f"{observer['observerId']} RenderFrame entity identities differ from the observer proof"
           PY
       - name: Execute interactive host smoke test
         run: printf '%s\n' look status quit | dotnet run --project samples/Dungeon.Play/Dungeon.Play.csproj --configuration Release --no-build
