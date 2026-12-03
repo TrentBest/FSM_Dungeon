@@ -103,8 +103,12 @@ def main() -> int:
             fail(path, "lodBadge.asset must match the committed descriptor artwork")
         if not isinstance(badge.get("source"), str) or not badge["source"].startswith("https://"):
             fail(path, "lodBadge.source must reference the canonical external LOD artwork")
-        if badge.get("label") != f"LOD {data['lod']} — Domain Detail":
-            fail(path, "lodBadge.label must match the descriptor LOD and domain-detail label")
+        expected_badge_labels = {1: "LOD 1 — Place Framework", 2: "LOD 2 — Domain Detail"}
+        expected_badge_label = expected_badge_labels.get(data["lod"])
+        if expected_badge_label is None:
+            fail(path, f"no canonical badge label is defined for LOD {data['lod']}")
+        if badge.get("label") != expected_badge_label:
+            fail(path, f"lodBadge.label must be '{expected_badge_label}' for LOD {data['lod']}")
 
         print(f"OK: {source_id} (LOD {data['lod']}, edition {data['edition']})")
 
