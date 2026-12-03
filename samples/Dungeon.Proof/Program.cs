@@ -458,6 +458,8 @@ await File.WriteAllTextAsync(Path.Combine(outputDirectory, "render-scene.json"),
     JsonSerializer.Serialize(renderScene, jsonOptions));
 await File.WriteAllTextAsync(Path.Combine(outputDirectory, "render-frame.json"),
     JsonSerializer.Serialize(renderFrameProof, jsonOptions));
+await File.WriteAllTextAsync(Path.Combine(outputDirectory, "observer-transitions.json"),
+    JsonSerializer.Serialize(observerTransitionProof, jsonOptions));
 await File.WriteAllTextAsync(Path.Combine(outputDirectory, "geology.json"),
     JsonSerializer.Serialize(geology, jsonOptions));
 
