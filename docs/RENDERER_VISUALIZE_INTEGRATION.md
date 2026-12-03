@@ -57,9 +57,9 @@ The experience host owns camera motion and input. Moving the observer changes th
 - [x] Drive each region's representation target through RendererComputationMachine / FSM_API and verify the selected state before command emission.
 - [x] Create a Renderer `RenderFrame` at each observer position and verify transitions/stable identity (`docs/data/observer-transitions.json`); Build and Pages validate that each frame has one command per region and that identities remain stable while representation changes.
 - [ ] Register geometry/material payloads in a Visualize resource catalog through the supported adapter; author separate feature geometry only when Dungeon data supplies placement.
-- [ ] Exercise Renderer observer policy and FSM-backed representation selection against that fixture.
-- [ ] Adapt the resulting frame through the existing RendererFrameAdapter.
-- [ ] Render through an existing Visualize backend and verify deterministic output.
+- [x] Exercise Renderer observer policy and FSM-backed representation selection at both observer positions; verify the active FSM state before command emission.
+- [ ] Adapt each resulting frame through the existing RendererFrameAdapter once the supported downstream composition route is available.
+- [ ] Register resources, submit the adapted frame, and render through an existing Visualize backend with deterministic output.
 - [ ] Move the Descent host to consume the shared scene/frame contract; keep its camera, controls, story, and journal.
 - [ ] Replace the standalone ray-caster only after the replacement viewport is proven and usable.
 - [ ] Add a real-time browser/GPU backend only when Visualize exposes and validates the required host contract.
