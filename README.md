@@ -78,12 +78,12 @@ The [Dwarven Mountain Fortress scenario](docs/DWARVEN_MOUNTAIN_FORTRESS.md) is t
 
 **Status: Domain foundation, deterministic scenario execution, and an interactive developer playtest harness implemented; the player-facing experience is still in progress.** The host proves a live command loop against the same immutable authoritative state used by replay. It is intentionally not presented as the final GUI, SURPS character flow, encounter system, or campaign save.
 
-- [GitHub Pages explorer](https://trentbest.github.io/FSM_Dungeon/) — includes the generated world inspector, Lantern Vault replay, cavern topology, geology, hydraulics, and [interactive capability atlas](https://trentbest.github.io/FSM_Dungeon/capability-atlas.html). Deployment is pending the environment rule noted below.
+- [GitHub Pages explorer](https://trentbest.github.io/FSM_Dungeon/) — includes the generated world inspector, Lantern Vault replay, cavern topology, geology, hydraulics, and [interactive capability atlas](https://trentbest.github.io/FSM_Dungeon/capability-atlas.html). The development preview has a successful CiAi-managed deployment; see [verified Pages run](https://github.com/TrentBest/FSM_Dungeon/actions/runs/47011574100). This is a development preview, not a release.
 - [Architecture and integration plan](docs/ARCHITECTURE.md)
 - [Open development issues](https://github.com/TrentBest/FSM_Dungeon/issues)
 - [Build workflow](https://github.com/TrentBest/FSM_Dungeon/actions/workflows/build.yml)
 
-The active development branch is development; master remains the release-aligned branch. Keep exactly those two branches.
+The active development branch is `development`; `master` remains the release-aligned branch. Keep exactly those two branches. The branches are currently diverged (development is 379 commits ahead and 31 behind); reconcile deliberately before any merge or release.
 
 ---
 
