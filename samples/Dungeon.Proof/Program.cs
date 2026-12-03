@@ -380,6 +380,7 @@ var observerFrames = observerPositions.Select(view =>
 {
     var entities = new List<object>();
     var representations = new Dictionary<string, string>(StringComparer.Ordinal);
+    var frameCommands = new List<RenderDrawCommand>();
     foreach (var region in intactCavern.Regions.OrderBy(region => region.Id, StringComparer.Ordinal))
     {
         var center = new System.Numerics.Vector3(
@@ -404,9 +405,51 @@ var observerFrames = observerPositions.Select(view =>
         var stableId = StableRenderId("region:" + region.Id);
         representations.Add(region.Id, active.ToString());
         entities.Add(new { regionId = region.Id, entityId = stableId, representation = active.ToString(), distance });
+
+        var geometryId = StableRenderId("geometry:" + region.Id + ":bounds");
+        var materialId = StableRenderId("material:limestone-envelope");
+        frameCommands.Add(new RenderDrawCommand(
+            new RenderResourceId(geometryId),
+            new RenderResourceId(materialId),
+            System.Numerics.Matrix4x4.Identity,
+            36,
+            0,
+            0,
+            active switch
+            {
+                RepresentationTarget.Interactive => RendererRepresentation.Interactive,
+                RepresentationTarget.Near => RendererRepresentation.Near,
+                RepresentationTarget.Distant => RendererRepresentation.Distant,
+                RepresentationTarget.Aggregate => RendererRepresentation.Aggregate,
+                RepresentationTarget.Semantic => RendererRepresentation.Semantic,
+                _ => throw new ArgumentOutOfRangeException(nameof(active))
+            },
+            entity: new RenderEntityId(stableId)));
     }
 
-    return new { observerId = view.id, entities, representations };
+    var observerView = new RenderView(
+        view.position,
+        System.Numerics.Matrix4x4.Identity,
+        System.Numerics.Matrix4x4.Identity);
+    var observerRenderFrame = new RenderFrame(observerView, frameCommands);
+    return new
+    {
+        observerId = view.id,
+        entities,
+        representations,
+        renderFrame = new
+        {
+            commandCount = observerRenderFrame.Commands.Count,
+            commands = observerRenderFrame.Commands.Select(command => new
+            {
+                entityId = command.Entity.Value,
+                geometryResourceId = command.Geometry.Value,
+                materialResourceId = command.Material.Value,
+                representation = command.Representation.ToString(),
+                command.IndexCount
+            })
+        }
+    };
 }).ToArray();
 
 var stableIdentityAcrossObservers = observerFrames[0].entities
