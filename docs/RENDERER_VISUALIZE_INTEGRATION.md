@@ -34,7 +34,7 @@ The downstream scene composition target is:
 1. Preserve each SpatialRegion.Id, SpatialFeature.Id, and SpatialConnection.Id as semantic identity.
 2. Derive simple world-space geometry from each region's Origin and Extent; derive separate geometry for features such as the Great Fissure, bridge, ladder, and waterline.
 3. Supply the observer position and view/projection matrices as a RenderView. **Done in the proof using a fixed deterministic observer and identity matrices.**
-4. Use Renderer Event Horizon policy to select a representation. **Distance-based selection is now exercised; FSM-backed RendererComputationMachine promotion remains outstanding.**
+4. Use Renderer Event Horizon policy to select a representation. **Done:** every region's selected target now passes through a `RendererComputationContext` and `RendererComputationMachine.Advance()` before its draw command is emitted. The active FSM state is checked against the policy target.
 5. Emit RenderDrawCommand values with stable RenderEntityId values and separate geometry/material resource IDs. **Done for region-envelope geometry.**
 6. Adapt the complete RenderFrame with RendererFrameAdapter.
 7. Submit the resulting VisualizerFrame and resource catalog to a supported Visualize backend.
@@ -54,7 +54,8 @@ The experience host owns camera motion and input. Moving the observer changes th
 - [ ] Establish the supported downstream adapter composition route (tracked in [Visualize issue #53](https://github.com/TrentBest/TheSingularityWorkshop.Visualize/issues/53)).
 - [x] Generate a deterministic renderer-neutral scene fixture from real SpatialTopology data with stable semantic IDs (`docs/data/render-scene.json`).
 - [x] Map region-envelope meshes into a real Renderer `RenderFrame` with stable `RenderEntityId` and separate resource IDs (`docs/data/render-frame.json`).
-- [ ] Add FSM-backed Renderer computation promotion and verify representation transitions against observer changes.
+- [x] Drive each region's representation target through RendererComputationMachine / FSM_API and verify the selected state before command emission.
+- [ ] Verify transitions and stable identity across multiple observer positions in one proof run.
 - [ ] Register geometry/material payloads in a Visualize resource catalog through the supported adapter; author separate feature geometry only when Dungeon data supplies placement.
 - [ ] Exercise Renderer observer policy and FSM-backed representation selection against that fixture.
 - [ ] Adapt the resulting frame through the existing RendererFrameAdapter.
