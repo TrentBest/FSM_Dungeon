@@ -290,11 +290,32 @@ foreach (var region in intactCavern.Regions.OrderBy(region => region.Id, StringC
         (float)(region.Origin.Z + region.Extent.Depth / 2));
     var distance = System.Numerics.Vector3.Distance(observer, center);
     var horizon = ObserverDistance.Select(distance, renderHorizons);
-    var representation = horizon.Name switch
+    var desiredRepresentation = horizon.Name switch
     {
-        "interactive" => RendererRepresentation.Interactive,
-        "near" => RendererRepresentation.Near,
-        _ => RendererRepresentation.Distant
+        "interactive" => RepresentationTarget.Interactive,
+        "near" => RepresentationTarget.Near,
+        "distant" => RepresentationTarget.Distant,
+        _ => RepresentationTarget.Aggregate
+    };
+    var computationContext = new RendererComputationContext(
+        $"dungeon-region:{region.Id}",
+        desiredRepresentation);
+    using var computationMachine = new RendererComputationMachine(computationContext);
+    var activeRepresentation = computationMachine.Advance();
+    if (activeRepresentation != desiredRepresentation)
+    {
+        throw new InvalidOperationException(
+            $"Renderer FSM selected {activeRepresentation} for region '{region.Id}', expected {desiredRepresentation}.");
+    }
+
+    var representation = activeRepresentation switch
+    {
+        RepresentationTarget.Interactive => RendererRepresentation.Interactive,
+        RepresentationTarget.Near => RendererRepresentation.Near,
+        RepresentationTarget.Distant => RendererRepresentation.Distant,
+        RepresentationTarget.Aggregate => RendererRepresentation.Aggregate,
+        RepresentationTarget.Semantic => RendererRepresentation.Semantic,
+        _ => throw new ArgumentOutOfRangeException(nameof(activeRepresentation))
     };
     var entityId = StableRenderId("region:" + region.Id);
     var geometryId = StableRenderId("geometry:" + region.Id + ":bounds");
