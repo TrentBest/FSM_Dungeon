@@ -119,3 +119,9 @@ A model may propose code, data, tests, maps, or content. It must not publish NuG
 | Representation and pixels | Renderer / Visualization |
 
 The same Dungeon library must be usable by both experiences without referencing either experience's assembly, manifest, rules, or assets.
+
+## First browser host — The Descent
+
+**The Descent** is the first-person, party-based crawler host for this domain. Its intended interaction model is deliberate grid movement, quarter-turn orientation, a visible party, tactical encounters, meaningful recovery, and scenario completion. It is an original genre-inspired experience, not a recreation of any existing title. Its implementation contract and first vertical slice are defined in [The Descent — first-person party crawler](experiences/the-descent.md).
+
+The host is expected to consume Dungeon-owned topology and scenario facts, SURPS-owned party actors, and the existing Renderer → Visualize path once a supported browser composition route is verified. The current Pages raycaster and authored teaching map are prototypes, not evidence that those integrations or the playable game loop are complete.
