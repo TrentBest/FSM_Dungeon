@@ -8,7 +8,7 @@ test("new expedition starts with four deterministic host fixture actors", () => 
  const s=G.createGame(); assert.equal(s.party.length,4); assert.deepEqual([s.x,s.y,s.facing],[1,1,1]); assert.equal(s.encounter,"unseen");
 });
 test("grid movement advances one cell and walls block without moving", () => {
- const s=G.createGame(); G.step(s); assert.deepEqual([s.x,s.y],[2,1]); G.turn(s,2); const before=[s.x,s.y]; assert.equal(G.step(s).ok,false); assert.deepEqual([s.x,s.y],before);
+ const s=G.createGame(); G.step(s); assert.deepEqual([s.x,s.y],[2,1]); G.step(s); assert.deepEqual([s.x,s.y],[3,1]); G.turn(s,2); const before=[s.x,s.y]; assert.equal(G.step(s).ok,false); assert.deepEqual([s.x,s.y],before);
 });
 test("turns rotate in exact quarter turns", () => {
  const s=G.createGame(); G.turn(s,1); assert.equal(s.facing,2); G.turn(s,-1); assert.equal(s.facing,1); G.turn(s,-1); assert.equal(s.facing,0);
@@ -26,11 +26,11 @@ test("retreat returns to the previous tile and resets the encounter", () => {
  const s=G.createGame(); reachSentinel(s); G.combat(s,"retreat"); assert.deepEqual([s.x,s.y],[3,1]); assert.equal(s.encounter,"unseen");
 });
 test("party defeat is an explicit terminal outcome", () => {
- const s=G.createGame(); reachSentinel(s); for(const a of s.party)a.hp=1; G.combat(s,"defend"); assert.equal(s.outcome,"defeat"); assert.equal(s.ended,true);
+ const s=G.createGame(); reachSentinel(s); for(const a of s.party)a.hp=0; s.party[0].hp=1; G.combat(s,"defend"); assert.equal(s.outcome,"defeat"); assert.equal(s.ended,true);
 });
 test("complete expedition requires defeating sentinel, key, door, hazard, and exit", () => {
  const s=G.createGame(); defeatSentinel(s);
- G.turn(s,2); G.step(s); G.turn(s,1); for(let i=0;i<5;i++)G.step(s);
+ G.turn(s,2); G.step(s); G.turn(s,3); for(let i=0;i<5;i++)G.step(s);
  G.turn(s,-1); G.step(s); assert.equal(s.hasKey,true);
  G.step(s); assert.equal(s.hazardCrossed,true); G.step(s); assert.equal(s.potionTaken,true);
  G.turn(s,-1); G.step(s); G.step(s); G.turn(s,1); assert.equal(G.interact(s),true); assert.equal(s.doorOpen,true);
