@@ -38,6 +38,9 @@
     return t === "#" || (t === "D" && !game.doorOpen);
   }
   function step(game, amount = 1) {
+    if (!Number.isInteger(amount) || Math.abs(amount) !== 1) {
+      return { ok: false, message: "Movement is limited to one grid cell at a time." };
+    }
     if (game.ended || game.encounter === "active") return { ok: false, message: "The party cannot move during an encounter." };
     const d = DIRS[game.facing], nx = game.x + d.x * amount, ny = game.y + d.y * amount;
     const t = tile(game, nx, ny);
@@ -71,6 +74,7 @@
     return { ok: true, tile: t };
   }
   function turn(game, amount) {
+    if (!Number.isInteger(amount)) return false;
     if (game.ended || game.encounter === "active") return false;
     game.facing = (game.facing + amount + 4) % 4;
     return true;
