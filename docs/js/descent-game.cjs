@@ -7,7 +7,7 @@
     "#...#.....##",
     "#...#..D..##",
     "#...#..#..##",
-    "#...K.....X#",
+    "#...K!P...X#",
     "############"
   ];
   const START = { x: 1, y: 1, facing: 1 };
@@ -121,7 +121,7 @@
       say(game, "The party closes ranks and braces for the next blow."); enemyTurn(game, true);
     } else if (command === "item") {
       if (game.potion <= 0) { say(game, "No healing draught remains."); return false; }
-      const target = alive(game).slice().sort((a,b) => (a.maxHp-a.hp)-(b.maxHp-b.hp) || a.hp-b.hp)[0];
+      const target = alive(game).slice().sort((a,b) => (b.maxHp-b.hp)-(a.maxHp-a.hp) || a.hp-b.hp)[0];
       if (!target || target.hp === target.maxHp) { say(game, "No living party member needs healing."); return false; }
       game.potion--; const healed = Math.min(12, target.maxHp-target.hp); target.hp += healed;
       say(game, "A tonic restores " + healed + " health to " + target.name + "."); enemyTurn(game, false);
