@@ -10,8 +10,16 @@ test("new expedition starts with four deterministic host fixture actors", () => 
 test("grid movement advances one cell and walls block without moving", () => {
  const s=G.createGame(); G.step(s); assert.deepEqual([s.x,s.y],[2,1]); const blocked=G.createGame(); G.turn(blocked,2); const before=[blocked.x,blocked.y]; assert.equal(G.step(blocked).ok,false); assert.deepEqual([blocked.x,blocked.y],before);
 });
-test("turns rotate in exact quarter turns", () => {
+test("movement rejects zero, multi-cell, fractional, and non-finite strides", () => {
+ const s=G.createGame(), before={x:s.x,y:s.y,previous:s.previous};
+ for (const amount of [0,2,-2,1.5,NaN,Infinity]) {
+  const result=G.step(s,amount); assert.equal(result.ok,false); assert.deepEqual([s.x,s.y,s.previous],[before.x,before.y,before.previous]);
+ }
+ assert.equal(G.step(s,1).ok,true); assert.deepEqual([s.x,s.y],[2,1]);
+});
+test("turns rotate in exact quarter turns and reject fractional or non-finite input", () => {
  const s=G.createGame(); G.turn(s,1); assert.equal(s.facing,2); G.turn(s,-1); assert.equal(s.facing,1); G.turn(s,-1); assert.equal(s.facing,0);
+ for (const amount of [0.5,NaN,Infinity]) { const facing=s.facing; assert.equal(G.turn(s,amount),false); assert.equal(s.facing,facing); }
 });
 test("sentinel encounter has deterministic attack, retaliation, and victory", () => {
  const s=G.createGame(); reachSentinel(s); assert.equal(s.encounter,"active"); assert.equal(s.enemy.hp,20);
