@@ -48,13 +48,16 @@
       const message = t === "D" ? "A sealed stone door blocks the passage. Find its key and interact beside it." : "Stone fills the way. The party holds its position.";
       say(game, message); return { ok: false, message };
     }
-    game.previous = { x: game.x, y: game.y };
-    game.x = nx; game.y = ny;
     if (t === "E" && game.encounter === "unseen") {
       game.encounter = "active";
       game.enemy = { name: "Vault Sentinel", hp: 20, maxHp: 20, damage: 4 };
       say(game, "A Vault Sentinel tears free of the wall and blocks the arch. Choose the party's response.");
       return { ok: false, encounter: true, tile: t };
+    }
+    game.previous = { x: game.x, y: game.y };
+    game.x = nx; game.y = ny;
+    if (t === "E" && game.encounter === "won") {
+      say(game, "The sentinel's arch is clear. The party advances.");
     } else if (t === "K" && !game.hasKey) {
       game.hasKey = true; say(game, "You recover the brass seal-key from the dust. The sealed crossing can now be opened.");
     } else if (t === "!" && !game.hazardCrossed) {
