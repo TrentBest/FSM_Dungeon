@@ -81,20 +81,20 @@ test("actual Descent page host starts, moves, turns, fights, and restarts throug
 
   actions.find(button => button.dataset.action === "step").click();
   actions.find(button => button.dataset.action === "step").click();
-  assert.equal(elements.combat-panel.hidden, false);
-  assert.match(elements.enemy-status.textContent, /20 \/ 20 vitality/);
+  assert.equal(elements["combat-panel"].hidden, false);
+  assert.match(elements["enemy-status"].textContent, /20 \/ 20 vitality/);
 
   combat.find(button => button.dataset.combat === "attack").click();
   combat.find(button => button.dataset.combat === "attack").click();
   combat.find(button => button.dataset.combat === "attack").click();
-  assert.equal(elements.combat-panel.hidden, true);
+  assert.equal(elements["combat-panel"].hidden, true);
   assert.match(elements.log.innerHTML, /collapses into inert stone/i);
 
   elements.restart.click();
   assert.equal(elements.start.hidden, true);
   assert.equal(elements.facing.textContent, "EAST");
   assert.match(elements.objective.textContent, /defeat the sentinel/i);
-  assert.equal(elements.combat-panel.hidden, true);
+  assert.equal(elements["combat-panel"].hidden, true);
 });
 
 test("actual Descent page host maps keyboard combat and redraws on viewport resize", () => {
