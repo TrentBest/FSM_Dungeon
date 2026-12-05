@@ -26,6 +26,8 @@ test("Descent page exposes the expected accessible viewport and expedition contr
   assert.match(page, /id="restart"/);
   assert.match(page, /id="party"/);
   assert.match(page, /id="log" aria-live="polite"/);
+  assert.match(page, /@media\(max-width:900px\)/, "viewport and sidebar must adapt for tablet widths");
+  assert.match(page, /@media\(max-width:560px\)/, "controls must adapt for narrow mobile widths");
 
   for (const action of ["step", "back", "turn-left", "turn-right", "interact"]) {
     assert.match(page, new RegExp('data-action="' + action + '"'), action + " control must be visible");
