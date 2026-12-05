@@ -160,7 +160,7 @@ async function main() {
       "right turn from south should look west toward the distant corridor wall, not east at the close wall; near=" +
       JSON.stringify(leftWorldView) + "; far=" + JSON.stringify(rightWorldView));
     assert.deepEqual(pageErrors, [], "browser page should not emit uncaught errors");
-    console.log("PASS: real Chromium completed the Descent expedition, verified the visible sentinel, and restarted.");
+    console.log("PASS: Chromium completed the Descent expedition, verified the sentinel, restarted, and confirmed screen-relative left/right world projection.");
   } finally {
     await browser.close();
     await new Promise((resolve, reject) => server.close(error => error ? reject(error) : resolve()));
