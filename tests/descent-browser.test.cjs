@@ -40,9 +40,10 @@ async function main() {
     assert.equal(await page.title(), "The Descent — Lantern Vault");
     assert.equal(await page.locator("#view").count(), 1);
     assert.equal(await page.locator("#start").isVisible(), true);
+    assert.equal(await page.evaluate(() => typeof window.DescentGame), "object", "game module must load before the host script");
 
     await page.locator("#begin").click();
-    assert.equal(await page.locator("#start").isHidden(), true);
+    assert.equal(await page.locator("#start").isHidden(), true, "start overlay should hide after click; page errors: " + pageErrors.join(" | "));
 
     // Exercise the real keyboard listener to reach the sentinel.
     await page.keyboard.press("w");
