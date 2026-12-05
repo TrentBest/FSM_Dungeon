@@ -103,6 +103,15 @@ function cast(a){let d=0,hit=0;while(d<18){d+=.035;const x=px+Math.cos(a)*d,y=py
 function shade(hex,k){return "rgb("+[(hex>>16)&255,(hex>>8)&255,hex&255].map(v=>Math.max(0,Math.floor(v*k))).join(",")+")"}
 function roomAt(){let best=null,dist=99;for(const r of rooms){const d=Math.hypot(px-r.x,py-r.y);if(d<dist){best=r;dist=d}}return dist<3.1?best:null}
 let wallDepth=[];
+function clipBillboardToVisibleColumns(cw,strips,depth){
+ ctx.beginPath();let visible=false;
+ for(let column=0;column<strips;column++){
+  if(wallDepth[column]===undefined||wallDepth[column]>=depth-.18){
+   ctx.rect(column*cw/strips,0,cw/strips+1,canvas.height);visible=true;
+  }
+ }
+ if(visible)ctx.clip();else ctx.rect(0,0,0,0),ctx.clip();
+}
 function draw(){
 const cw=canvas.width,ch=canvas.height;if(!cw||!ch)return;const horizon=ch*.47,near=roomAt();
 ctx.fillStyle="#080b0e";ctx.fillRect(0,0,cw,ch);
@@ -131,8 +140,8 @@ for(let col=-5;col<=5;col++){ctx.strokeStyle="rgba(0,0,0,.22)";ctx.beginPath();c
 function drawLandmarks(cw,ch,h,strips){
 const visible=rooms.map(r=>({r,dx:r.x-px,dy:r.y-py,dist:Math.hypot(r.x-px,r.y-py),ang:Math.atan2(Math.sin(Math.atan2(r.y-py,r.x-px)-angle),Math.cos(Math.atan2(r.y-py,r.x-px)-angle))})).filter(o=>Math.abs(o.ang)<FOV*.58&&o.dist<7).sort((a,b)=>b.dist-a.dist);
 for(const o of visible){const {r,dist,ang}=o,sx=cw*(.5+Math.tan(ang)/Math.tan(FOV/2)*.5),scale=Math.min(ch*.55,ch/(dist*.72)),baseY=h+scale*.5;
-const column=Math.max(0,Math.min(strips-1,Math.floor(sx/cw*strips)));if(wallDepth[column]!==undefined&&wallDepth[column]<dist-.2)continue;
-ctx.save();ctx.globalAlpha=Math.max(.28,1-dist/10);ctx.translate(sx,baseY);ctx.scale(scale,scale);ctx.shadowColor=r.accent;ctx.shadowBlur=dist<2.8?18:5;
+const depth=dist*Math.cos(ang);if(depth<=0)continue;
+ctx.save();clipBillboardToVisibleColumns(cw,strips,depth);ctx.globalAlpha=Math.max(.28,1-dist/10);ctx.translate(sx,baseY);ctx.scale(scale,scale);ctx.shadowColor=r.accent;ctx.shadowBlur=dist<2.8?18:5;
 const stone=(c)=>{ctx.fillStyle=c;};
 // Distinct silhouette per chamber: no generic glowing marker.
 if(r.id==="threshold"){
@@ -154,8 +163,8 @@ ctx.restore();
 function stationAt(){let best=null,dist=99;for(const s of stations){const d=Math.hypot(px-s.x,py-s.y);if(d<dist){best=s;dist=d}}return dist<1.35?best:null}
 function drawStations(cw,ch,h,strips){
  const visible=stations.map(s=>({s,dx:s.x-px,dy:s.y-py,dist:Math.hypot(s.x-px,s.y-py),ang:Math.atan2(Math.sin(Math.atan2(s.y-py,s.x-px)-angle),Math.cos(Math.atan2(s.y-py,s.x-px)-angle))})).filter(o=>Math.abs(o.ang)<FOV*.62&&o.dist<6).sort((a,b)=>b.dist-a.dist);
- for(const o of visible){const {s,dist,ang}=o,sx=cw*(.5+Math.tan(ang)/Math.tan(FOV/2)*.5),scale=Math.min(ch*.32,ch/(dist*.95)),baseY=h+scale*.48,column=Math.max(0,Math.min(strips-1,Math.floor(sx/cw*strips)));if(wallDepth[column]!==undefined&&wallDepth[column]<dist-.18)continue;
-  ctx.save();ctx.translate(sx,baseY);ctx.scale(scale,scale);ctx.globalAlpha=Math.max(.35,1-dist/7);ctx.shadowColor=s.accent;ctx.shadowBlur=dist<2.2?22:9;
+ for(const o of visible){const {s,dist,ang}=o,sx=cw*(.5+Math.tan(ang)/Math.tan(FOV/2)*.5),scale=Math.min(ch*.32,ch/(dist*.95)),baseY=h+scale*.48,depth=dist*Math.cos(ang);if(depth<=0)continue;
+  ctx.save();clipBillboardToVisibleColumns(cw,strips,depth);ctx.translate(sx,baseY);ctx.scale(scale,scale);ctx.globalAlpha=Math.max(.35,1-dist/7);ctx.shadowColor=s.accent;ctx.shadowBlur=dist<2.2?22:9;
   if(s.kind==="inhabitant"){
    // A compact original silhouette: hood, shoulders, cloak, and two ember eyes.
    ctx.fillStyle="#252a2b";ctx.beginPath();ctx.moveTo(-.38,-.08);ctx.lineTo(-.31,-.57);ctx.lineTo(-.2,-.78);ctx.lineTo(0,-.88);ctx.lineTo(.2,-.78);ctx.lineTo(.31,-.57);ctx.lineTo(.38,-.08);ctx.closePath();ctx.fill();
