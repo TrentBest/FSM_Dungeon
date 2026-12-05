@@ -85,7 +85,7 @@ async function main() {
     await page.keyboard.press("w");
     await page.keyboard.press("w");
     assert.equal(await page.locator("#combat-panel").isVisible(), true);
-    assert.match(await page.locator("#enemy-status").textContent(), /20 \/ 20 vitality/);
+    assert.ok((await page.locator("#enemy-status").textContent()).includes("20 / 20 vitality"));
     const enemyPixel = await page.locator("#view").evaluate(canvas => {
       const context = canvas.getContext("2d"), pixels = context.getImageData(0, 0, canvas.width, canvas.height).data;
       let warm = 0;
