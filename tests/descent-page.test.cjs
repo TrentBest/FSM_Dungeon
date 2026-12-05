@@ -8,7 +8,7 @@ const vm = require("node:vm");
 const page = readFileSync("docs/the-descent.html", "utf8");
 
 function inlineScripts(html) {
-  return [...html.matchAll(/<script(?:\\s[^>]*)?>([\\s\\S]*?)<\\/script>/gi)]
+  return [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)]
     .map(match => match[1].trim())
     .filter(Boolean);
 }
