@@ -45,6 +45,14 @@ async function main() {
     await page.locator("#begin").click();
     assert.equal(await page.locator("#start").isHidden(), true, "start overlay should hide after click; page errors: " + pageErrors.join(" | "));
 
+    // The player stands at the center of the starting tile. Side-wall rays must not originate on a grid boundary and fill the upper-left view.
+    const upperLeftPixel = await page.locator("#view").evaluate(canvas => {
+      const context = canvas.getContext("2d");
+      const pixel = context.getImageData(Math.floor(canvas.width * 0.25), Math.floor(canvas.height * 0.05), 1, 1).data;
+      return { red: pixel[0], blue: pixel[2] };
+    });
+    assert.ok(upperLeftPixel.blue > upperLeftPixel.red + 10, "upper-left viewport should retain the blue-lit open ceiling instead of a zero-distance wall hit: " + JSON.stringify(upperLeftPixel));
+
     // Exercise the real keyboard listener to reach the sentinel.
     await page.keyboard.press("w");
     await page.keyboard.press("w");
