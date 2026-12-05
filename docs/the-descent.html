@@ -45,15 +45,40 @@ function draw(){
  const w=canvas.width,h=canvas.height;if(!w||!h)return;
  const sky=ctx.createLinearGradient(0,0,0,h/2);sky.addColorStop(0,"#111c29");sky.addColorStop(1,"#3b3a35");ctx.fillStyle=sky;ctx.fillRect(0,0,w,h/2);
  const floor=ctx.createLinearGradient(0,h/2,0,h);floor.addColorStop(0,"#3c352d");floor.addColorStop(1,"#090c10");ctx.fillStyle=floor;ctx.fillRect(0,h/2,w,h/2);
- const strips=160,dir=G.DIRS[game.facing],plane={x:-dir.y*.577,y:dir.x*.577},px=game.x+.5,py=game.y+.5;
+ const strips=160,dir=G.DIRS[game.facing],plane={x:-dir.y*.577,y:dir.x*.577},px=game.x+.5,py=game.y+.5,zBuffer=new Float64Array(strips);
  for(let i=0;i<strips;i++){
   const camera=2*i/strips-1,rx=dir.x+plane.x*camera,ry=dir.y+plane.y*camera;let mx=Math.floor(px),my=Math.floor(py),ddx=Math.abs(1/(rx||1e-9)),ddy=Math.abs(1/(ry||1e-9)),sx=rx<0?-1:1,sy=ry<0?-1:1,sdx=(rx<0?px-mx:mx+1-px)*ddx,sdy=(ry<0?py-my:my+1-py)*ddy,hit=false,side=0,kind="#";
   for(let n=0;n<32&&!hit;n++){if(sdx<sdy){sdx+=ddx;mx+=sx;side=0}else{sdy+=ddy;my+=sy;side=1}kind=G.tile(game,mx,my);if(kind==="#"||(kind==="D"&&!game.doorOpen))hit=true}
-  let dist=Math.max(.12,side===0?sdx-ddx:sdy-ddy),line=Math.min(h*1.5,h/dist),top=(h-line)/2;
+  let dist=Math.max(.12,side===0?sdx-ddx:sdy-ddy);zBuffer[i]=dist;
+  let line=Math.min(h*1.5,h/dist),top=(h-line)/2;
   let shade=kind==="D"?"#80613b":"#";let base=kind==="D"?[132,91,48]:[104,104,99],factor=Math.max(.18,1-dist/8)*(side?.72:1);
   const r=Math.floor(base[0]*factor),g=Math.floor(base[1]*factor),b=Math.floor(base[2]*factor);
   ctx.fillStyle=shade==="#"?"rgb("+r+","+g+","+b+")":shade;ctx.fillRect(i*w/strips,top,w/strips+1,line);
   if(kind==="D"&&!game.doorOpen){ctx.fillStyle="rgba(28,18,12,.45)";ctx.fillRect(i*w/strips,top,w/strips+1,line)}
+ }
+ // The sentinel is a world-space billboard, depth-tested against the wall columns.
+ // Its authored E tile is the encounter threshold, so it remains one tile ahead until defeated.
+ if(game.enemy&&game.encounter==="active"){
+  const spriteX=4.5-px,spriteY=1.5-py,det=plane.x*dir.y-dir.x*plane.y,invDet=1/det;
+  const transformX=invDet*(dir.y*spriteX-dir.x*spriteY),transformY=invDet*(-plane.y*spriteX+plane.x*spriteY);
+  if(transformY>0.1){
+   const screenX=Math.floor(w*.5*(1+transformX/transformY)),spriteH=Math.min(h*1.35,Math.abs(h/transformY)*.82),spriteW=spriteH*.58;
+   const left=Math.floor(screenX-spriteW/2),right=Math.ceil(screenX+spriteW/2),top=Math.floor(h*.5-spriteH*.5),bottom=Math.ceil(h*.5+spriteH*.5);
+   // Draw a readable, original stone sentinel silhouette, with a bright face and ember core.
+   for(let stripe=0;stripe<strips;stripe++){
+    const sx=Math.floor(stripe*w/strips);
+    if(sx<left||sx>right||transformY>=zBuffer[stripe])continue;
+    const u=(sx-left)/Math.max(1,spriteW),center=Math.abs(u-.5)*2;
+    const edge= Math.sqrt(Math.max(0,1-center*center));
+    const bodyTop=top+spriteH*.22*(1-edge),bodyBottom=bottom-spriteH*.08*(1-edge);
+    ctx.fillStyle="rgba(19,24,27,.96)";ctx.fillRect(sx,bodyTop,Math.max(1,w/strips+1),bodyBottom-bodyTop);
+    if(center<.68){ctx.fillStyle="rgba(111,91,70,.95)";ctx.fillRect(sx,top+spriteH*.28,Math.max(1,w/strips+1),spriteH*.43);}
+    if(center<.35){ctx.fillStyle="rgba(235,150,73,.98)";ctx.fillRect(sx,top+spriteH*.39,Math.max(1,w/strips+1),spriteH*.07);}
+   }
+   // Crown and shoulders establish a distinct silhouette instead of a flat wall texture.
+   ctx.fillStyle="#20282b";ctx.fillRect(left+spriteW*.24,top+spriteH*.08,spriteW*.52,spriteH*.2);
+   ctx.fillStyle="#a98254";ctx.fillRect(left+spriteW*.35,top+spriteH*.17,spriteW*.3,spriteH*.08);
+  }
  }
  // A restrained torch glow keeps the viewport readable without pretending to be a full renderer.
  const glow=ctx.createRadialGradient(w*.5,h*.48,1,w*.5,h*.48,w*.48);glow.addColorStop(0,"rgba(229,167,89,.13)");glow.addColorStop(1,"rgba(0,0,0,.38)");ctx.fillStyle=glow;ctx.fillRect(0,0,w,h);
