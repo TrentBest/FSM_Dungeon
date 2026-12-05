@@ -146,18 +146,19 @@ async function main() {
     await page.locator('[data-action="turn-left"]').click(); // face south
     await page.locator('[data-action="step"]').click(); // y=2
     await page.locator('[data-action="step"]').click(); // y=3
-    const topCenterPixel = () => page.locator("#view").evaluate(canvas => {
+    const centerWallPixel = () => page.locator("#view").evaluate(canvas => {
       const context = canvas.getContext("2d");
-      const pixel = context.getImageData(Math.floor(canvas.width / 2), Math.floor(canvas.height * 0.2), 1, 1).data;
-      return { red: pixel[0], blue: pixel[2] };
+      const pixel = context.getImageData(Math.floor(canvas.width / 2), Math.floor(canvas.height * 0.5), 1, 1).data;
+      return { red: pixel[0], green: pixel[1], blue: pixel[2], brightness: pixel[0] + pixel[1] + pixel[2] };
     });
     await page.locator('[data-action="turn-left"]').click(); // south-left must face east, immediate wall
-    const leftWorldView = await topCenterPixel();
-    assert.ok(leftWorldView.red > leftWorldView.blue, "left turn from south should look east at the immediate wall, not west down the corridor: " + JSON.stringify(leftWorldView));
+    const leftWorldView = await centerWallPixel();
     await page.locator('[data-action="turn-right"]').click(); // return south
-    await page.locator('[data-action="turn-right"]').click(); // south-right must face west, open corridor
-    const rightWorldView = await topCenterPixel();
-    assert.ok(rightWorldView.blue > rightWorldView.red, "right turn from south should look west into the open corridor, not east at the wall: " + JSON.stringify(rightWorldView));
+    await page.locator('[data-action="turn-right"]').click(); // south-right must face west, distant corridor wall
+    const rightWorldView = await centerWallPixel();
+    assert.ok(leftWorldView.brightness > rightWorldView.brightness + 20,
+      "right turn from south should look west toward the distant corridor wall, not east at the close wall; near=" +
+      JSON.stringify(leftWorldView) + "; far=" + JSON.stringify(rightWorldView));
     assert.deepEqual(pageErrors, [], "browser page should not emit uncaught errors");
     console.log("PASS: real Chromium completed the Descent expedition, verified the visible sentinel, and restarted.");
   } finally {
