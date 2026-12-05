@@ -11,7 +11,8 @@ test("Delve presents a stable-identity inhabitant in the first-person environmen
   assert.match(page, /if\(s\.kind==="inhabitant"\)/);
   assert.match(page, /e59a5c/);
   assert.match(page, /drawStations\(cw,ch,horizon,strips\)/);
-  assert.match(page, /wallDepth\[column\]!==undefined&&wallDepth\[column\]<dist-\.18/);
+  assert.match(page, /clipBillboardToVisibleColumns\(cw,strips,depth\)/);
+  assert.match(page, /const depth=dist\*Math\.cos\(ang\)/);
 });
 
 test("Delve states honest authored-fixture provenance and preserves SURPS ownership", () => {
