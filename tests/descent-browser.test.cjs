@@ -59,7 +59,7 @@ async function main() {
     // Return to the side passage, recover the key, cross the hazard, and take the tonic.
     await page.locator('[data-action="turn-left"]').click();
     await page.locator('[data-action="turn-left"]').click();
-    await page.locator('[data-action="back"]').click();
+    await page.locator('[data-action="step"]').click();
     await page.locator('[data-action="turn-left"]').click();
     for (let i = 0; i < 5; i++) await page.locator('[data-action="step"]').click();
     await page.locator('[data-action="turn-left"]').click();
