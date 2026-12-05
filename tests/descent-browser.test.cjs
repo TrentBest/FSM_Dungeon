@@ -53,6 +53,27 @@ async function main() {
     });
     assert.ok(upperLeftPixel.blue > upperLeftPixel.red + 3, "upper-left viewport should retain the blue-lit open ceiling instead of a zero-distance wall hit: " + JSON.stringify(upperLeftPixel));
 
+    // A complete four-way turn must produce four distinct views and return to the exact starting image.
+    const viewFingerprint = () => page.locator("#view").evaluate(canvas => {
+      const context = canvas.getContext("2d");
+      const samples = [];
+      for (let y = 0.1; y <= 0.9; y += 0.2) {
+        for (let x = 0.1; x <= 0.9; x += 0.2) {
+          const pixel = context.getImageData(Math.floor(canvas.width * x), Math.floor(canvas.height * y), 1, 1).data;
+          samples.push(pixel[0], pixel[1], pixel[2]);
+        }
+      }
+      return samples.join(",");
+    });
+    const initialView = await viewFingerprint();
+    const cardinalViews = new Set([initialView]);
+    for (let turn = 0; turn < 4; turn++) {
+      await page.locator('[data-action="turn-left"]').click();
+      cardinalViews.add(await viewFingerprint());
+    }
+    assert.equal(cardinalViews.size, 4, "each cardinal orientation should render a distinct spatial view");
+    assert.equal(await viewFingerprint(), initialView, "four quarter-turns should return to the exact starting view");
+
     // Exercise the real keyboard listener to reach the sentinel.
     await page.keyboard.press("w");
     await page.keyboard.press("w");
