@@ -34,6 +34,17 @@ jobs:
           ref: development
           path: _dependencies/TheSingularityWorkshop.Renderer
 
+      - name: Setup Node for real-browser acceptance
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Install pinned Playwright browser runner
+        run: npm install --prefix /tmp/descent-browser --no-save --no-package-lock playwright@1.57.0
+
+      - name: Install Chromium and system dependencies
+        run: /tmp/descent-browser/node_modules/.bin/playwright install --with-deps chromium
+
       - name: Setup .NET
         uses: actions/setup-dotnet@v4
         with:
@@ -72,6 +83,7 @@ jobs:
           test -s docs/the-descent.html
           test -s docs/js/descent-game.cjs
           node --test tests/descent-game.test.cjs tests/descent-page.test.cjs tests/descent-host.test.cjs
+          NODE_PATH=/tmp/descent-browser/node_modules node tests/descent-browser.test.cjs
           grep -F 'The Descent' docs/the-descent.html
           grep -F 'The Descent' docs/delve.html
           grep -F 'The Great Fissure' docs/delve.html
