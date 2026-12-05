@@ -21,6 +21,7 @@ test("Descent page host script is present and valid JavaScript", () => {
 
 test("Descent page exposes the expected accessible viewport and expedition controls", () => {
   assert.match(page, /<canvas id="view" aria-label="First-person dungeon view"/);
+  assert.match(page, /\\[hidden\\]\\{display:none!important\\}/, "hidden overlays and panels must remain hidden despite author display rules");
   assert.match(page, /<section class="viewport" aria-label="First-person view of the Lantern Vault"/);
   assert.match(page, /id="begin"/);
   assert.match(page, /id="restart"/);
