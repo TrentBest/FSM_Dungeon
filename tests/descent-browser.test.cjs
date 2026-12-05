@@ -41,6 +41,30 @@ async function main() {
     assert.equal(await page.locator("#view").count(), 1);
     assert.equal(await page.locator("#start").isVisible(), true);
     assert.equal(await page.evaluate(() => typeof window.DescentGame), "object", "game module must load before the host script");
+    await page.evaluate(() => {
+      const gameApi = window.DescentGame;
+      window.__descentTrace = [];
+      for (const name of ["step", "turn", "interact", "combat"]) {
+        const original = gameApi[name];
+        gameApi[name] = (...args) => {
+          const result = original(...args);
+          const state = args[0];
+          window.__descentTrace.push({
+            action: name,
+            argument: args[1],
+            x: state.x,
+            y: state.y,
+            facing: state.facing,
+            encounter: state.encounter,
+            hasKey: state.hasKey,
+            doorOpen: state.doorOpen,
+            ended: state.ended,
+            outcome: state.outcome
+          });
+          return result;
+        };
+      }
+    });
 
     await page.locator("#begin").click();
     assert.equal(await page.locator("#start").isHidden(), true, "start overlay should hide after click; page errors: " + pageErrors.join(" | "));
@@ -83,6 +107,7 @@ async function main() {
     await page.locator('[data-action="turn-right"]').click();
     await page.locator('[data-action="step"]').click();
     await page.locator('[data-action="step"]').click();
+    console.log("BROWSER ROUTE TRACE " + JSON.stringify(await page.evaluate(() => window.__descentTrace)));
     assert.match(await page.locator("#depth").textContent(), /EXPEDITION COMPLETE/);
     assert.match(await page.locator("#status").textContent(), /completed the expedition/i);
 
