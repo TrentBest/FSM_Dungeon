@@ -148,7 +148,7 @@ async function main() {
     await page.locator('[data-action="step"]').click(); // y=3
     const topCenterPixel = () => page.locator("#view").evaluate(canvas => {
       const context = canvas.getContext("2d");
-      const pixel = context.getImageData(Math.floor(canvas.width / 2), Math.floor(canvas.height * 0.05), 1, 1).data;
+      const pixel = context.getImageData(Math.floor(canvas.width / 2), Math.floor(canvas.height * 0.2), 1, 1).data;
       return { red: pixel[0], blue: pixel[2] };
     });
     await page.locator('[data-action="turn-left"]').click(); // south-left must face east, immediate wall
