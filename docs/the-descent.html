@@ -59,27 +59,30 @@ function draw(){
   if(kind==="D"&&!game.doorOpen){ctx.fillStyle="rgba(28,18,12,.45)";ctx.fillRect(i*w/strips,top,w/strips+1,line)}
  }
  // The sentinel is a world-space billboard, depth-tested against the wall columns.
- // Its authored E tile is the encounter threshold, so it remains one tile ahead until defeated.
+ // Resolve its world position from the authored encounter tile instead of duplicating map coordinates.
  if(game.enemy&&game.encounter==="active"){
-  const spriteX=4.5-px,spriteY=1.5-py,det=plane.x*dir.y-dir.x*plane.y,invDet=1/det;
-  const transformX=invDet*(dir.y*spriteX-dir.x*spriteY),transformY=invDet*(-plane.y*spriteX+plane.x*spriteY);
-  if(transformY>0.1){
-   const screenX=Math.floor(w*.5*(1+transformX/transformY)),spriteH=Math.min(h*1.35,Math.abs(h/transformY)*.82),spriteW=spriteH*.58;
-   const left=Math.floor(screenX-spriteW/2),right=Math.ceil(screenX+spriteW/2),top=Math.floor(h*.5-spriteH*.5),bottom=Math.ceil(h*.5+spriteH*.5);
-   // Draw a readable, original stone sentinel silhouette, with a bright face and ember core.
-   for(let stripe=0;stripe<strips;stripe++){
-    const sx=Math.floor(stripe*w/strips);
-    if(sx<left||sx>right||transformY>=zBuffer[stripe])continue;
-    const u=(sx-left)/Math.max(1,spriteW),center=Math.abs(u-.5)*2;
-    const edge= Math.sqrt(Math.max(0,1-center*center));
-    const bodyTop=top+spriteH*.22*(1-edge),bodyBottom=bottom-spriteH*.08*(1-edge);
-    ctx.fillStyle="rgba(19,24,27,.96)";ctx.fillRect(sx,bodyTop,Math.max(1,w/strips+1),bodyBottom-bodyTop);
-    if(center<.68){ctx.fillStyle="rgba(111,91,70,.95)";ctx.fillRect(sx,top+spriteH*.28,Math.max(1,w/strips+1),spriteH*.43);}
-    if(center<.35){ctx.fillStyle="rgba(235,150,73,.98)";ctx.fillRect(sx,top+spriteH*.39,Math.max(1,w/strips+1),spriteH*.07);}
+  const sentinelRow=game.map.findIndex(row=>row.includes("E"));
+  if(sentinelRow>=0){
+   const spriteX=game.map[sentinelRow].indexOf("E")+.5-px,spriteY=sentinelRow+.5-py,det=plane.x*dir.y-dir.x*plane.y,invDet=1/det;
+   const transformX=invDet*(dir.y*spriteX-dir.x*spriteY),transformY=invDet*(-plane.y*spriteX+plane.x*spriteY);
+   if(transformY>0.1){
+    const screenX=Math.floor(w*.5*(1+transformX/transformY)),spriteH=Math.min(h*1.35,Math.abs(h/transformY)*.82),spriteW=spriteH*.58;
+    const left=Math.floor(screenX-spriteW/2),right=Math.ceil(screenX+spriteW/2),top=Math.floor(h*.5-spriteH*.5),bottom=Math.ceil(h*.5+spriteH*.5),stripeWidth=Math.max(1,w/strips+1);
+    // Draw the original stone silhouette one visible stripe at a time so every detail obeys wall occlusion.
+    for(let stripe=0;stripe<strips;stripe++){
+     const sx=Math.floor(stripe*w/strips);
+     if(sx<left||sx>right||transformY>=zBuffer[stripe])continue;
+     const u=(sx-left)/Math.max(1,spriteW),center=Math.abs(u-.5)*2;
+     const edge=Math.sqrt(Math.max(0,1-center*center));
+     const bodyTop=top+spriteH*.22*(1-edge),bodyBottom=bottom-spriteH*.08*(1-edge);
+     ctx.fillStyle="rgba(19,24,27,.96)";ctx.fillRect(sx,bodyTop,stripeWidth,bodyBottom-bodyTop);
+     if(center<.68){ctx.fillStyle="rgba(111,91,70,.95)";ctx.fillRect(sx,top+spriteH*.28,stripeWidth,spriteH*.43);}
+     if(center<.35){ctx.fillStyle="rgba(235,150,73,.98)";ctx.fillRect(sx,top+spriteH*.39,stripeWidth,spriteH*.07);}
+     // Crown and brow are depth-tested too; they can no longer draw through a nearer wall.
+     if(center<.52){ctx.fillStyle="#20282b";ctx.fillRect(sx,top+spriteH*.08,stripeWidth,spriteH*.2);}
+     if(center<.30){ctx.fillStyle="#a98254";ctx.fillRect(sx,top+spriteH*.17,stripeWidth,spriteH*.08);}
+    }
    }
-   // Crown and shoulders establish a distinct silhouette instead of a flat wall texture.
-   ctx.fillStyle="#20282b";ctx.fillRect(left+spriteW*.24,top+spriteH*.08,spriteW*.52,spriteH*.2);
-   ctx.fillStyle="#a98254";ctx.fillRect(left+spriteW*.35,top+spriteH*.17,spriteW*.3,spriteH*.08);
   }
  }
  // A restrained torch glow keeps the viewport readable without pretending to be a full renderer.
