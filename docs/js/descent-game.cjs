@@ -53,7 +53,8 @@
     if (t === "E" && game.encounter === "unseen") {
       game.encounter = "active";
       game.enemy = { name: "Vault Sentinel", hp: 20, maxHp: 20, damage: 4 };
-      say(game, "A Vault Sentinel tears free of the wall. Choose the party's response.");
+      say(game, "A Vault Sentinel tears free of the wall and blocks the arch. Choose the party's response.");
+      return { ok: false, encounter: true, tile: t };
     } else if (t === "K" && !game.hasKey) {
       game.hasKey = true; say(game, "You recover the brass seal-key from the dust. The sealed crossing can now be opened.");
     } else if (t === "!" && !game.hazardCrossed) {
@@ -130,8 +131,7 @@
       game.potion--; const healed = Math.min(12, target.maxHp-target.hp); target.hp += healed;
       say(game, "A tonic restores " + healed + " health to " + target.name + "."); enemyTurn(game, false);
     } else if (command === "retreat") {
-      if (game.previous) { game.x = game.previous.x; game.y = game.previous.y; }
-      game.encounter = "unseen"; game.enemy = null; say(game, "The party withdraws to the previous tile. The sentinel remains behind.");
+      game.encounter = "unseen"; game.enemy = null; say(game, "The party gives ground from the arch. The sentinel remains ahead.");
     } else return false;
     return true;
   }
