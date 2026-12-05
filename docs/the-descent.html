@@ -45,9 +45,9 @@ function draw(){
  const w=canvas.width,h=canvas.height;if(!w||!h)return;
  const sky=ctx.createLinearGradient(0,0,0,h/2);sky.addColorStop(0,"#111c29");sky.addColorStop(1,"#3b3a35");ctx.fillStyle=sky;ctx.fillRect(0,0,w,h/2);
  const floor=ctx.createLinearGradient(0,h/2,0,h);floor.addColorStop(0,"#3c352d");floor.addColorStop(1,"#090c10");ctx.fillStyle=floor;ctx.fillRect(0,h/2,w,h/2);
- const strips=160,dir=G.DIRS[game.facing],plane={x:-dir.y*.577,y:dir.x*.577};
+ const strips=160,dir=G.DIRS[game.facing],plane={x:-dir.y*.577,y:dir.x*.577},px=game.x+.5,py=game.y+.5;
  for(let i=0;i<strips;i++){
-  const camera=2*i/strips-1,rx=dir.x+plane.x*camera,ry=dir.y+plane.y*camera;let mx=game.x,my=game.y,ddx=Math.abs(1/(rx||1e-9)),ddy=Math.abs(1/(ry||1e-9)),sx=rx<0?-1:1,sy=ry<0?-1:1,sdx=(rx<0?game.x-mx:mx+1-game.x)*ddx,sdy=(ry<0?game.y-my:my+1-game.y)*ddy,hit=false,side=0,kind="#";
+  const camera=2*i/strips-1,rx=dir.x+plane.x*camera,ry=dir.y+plane.y*camera;let mx=Math.floor(px),my=Math.floor(py),ddx=Math.abs(1/(rx||1e-9)),ddy=Math.abs(1/(ry||1e-9)),sx=rx<0?-1:1,sy=ry<0?-1:1,sdx=(rx<0?px-mx:mx+1-px)*ddx,sdy=(ry<0?py-my:my+1-py)*ddy,hit=false,side=0,kind="#";
   for(let n=0;n<32&&!hit;n++){if(sdx<sdy){sdx+=ddx;mx+=sx;side=0}else{sdy+=ddy;my+=sy;side=1}kind=G.tile(game,mx,my);if(kind==="#"||(kind==="D"&&!game.doorOpen))hit=true}
   let dist=Math.max(.12,side===0?sdx-ddx:sdy-ddy),line=Math.min(h*1.5,h/dist),top=(h-line)/2;
   let shade=kind==="D"?"#80613b":"#";let base=kind==="D"?[132,91,48]:[104,104,99],factor=Math.max(.18,1-dist/8)*(side?.72:1);
