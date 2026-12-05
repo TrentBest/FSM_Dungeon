@@ -57,9 +57,9 @@ async function main() {
     const viewFingerprint = () => page.locator("#view").evaluate(canvas => {
       const context = canvas.getContext("2d");
       const samples = [];
-      for (let y = 0.1; y <= 0.9; y += 0.2) {
-        for (let x = 0.1; x <= 0.9; x += 0.2) {
-          const pixel = context.getImageData(Math.floor(canvas.width * x), Math.floor(canvas.height * y), 1, 1).data;
+      for (let y = 0; y < 48; y++) {
+        for (let x = 0; x < 64; x++) {
+          const pixel = context.getImageData(Math.floor(canvas.width * (x + 0.5) / 64), Math.floor(canvas.height * (y + 0.5) / 48), 1, 1).data;
           samples.push(pixel[0], pixel[1], pixel[2]);
         }
       }
