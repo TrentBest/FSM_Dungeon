@@ -36,6 +36,8 @@ footer{padding:28px 0 42px;border-top:1px solid var(--line);text-align:center;co
 @media(max-width:520px){.nodes{grid-template-columns:1fr}.wrap{width:min(100% - 24px,var(--max))}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
 </style>
+
+<style id="singularity-jazz-hands-style">#singularity-jazz-hands{position:fixed;left:12px;bottom:12px;z-index:2147483000;display:flex;align-items:center;gap:8px;padding:7px 11px;border:1px solid #f4cf78;border-radius:999px;background:rgba(10,14,25,.94);color:#ffe6a3;text-decoration:none;box-shadow:0 0 22px #f4cf7833;font:800 10px/1.2 ui-monospace,Consolas,monospace;letter-spacing:.14em}#singularity-jazz-hands .hands{display:inline-block;font:normal 22px/1 system-ui,sans-serif;transform-origin:50% 70%;animation:singularity-jazz 1.8s ease-in-out infinite}@keyframes singularity-jazz{0%,100%{transform:rotate(-9deg) scale(1)}50%{transform:rotate(9deg) scale(1.12)}}@media(prefers-reduced-motion:reduce){#singularity-jazz-hands .hands{animation:none}}@media(max-width:520px){#singularity-jazz-hands{left:7px;bottom:7px}}</style>
 </head>
 <body>
 <header>
@@ -84,5 +86,7 @@ function renderDetail(x){selected=x.id;document.querySelectorAll(".node").forEac
 function render(){const q=search.value.trim().toLowerCase(),status=filter.value;let shown=0;lanes.replaceChildren();groups.forEach(group=>{const matches=items.filter(x=>x.group===group&&(status==="all"||x.status===status)&&(x.name+" "+x.summary+" "+x.terms+" "+x.exists).toLowerCase().includes(q));if(!matches.length)return;shown+=matches.length;const lane=document.createElement("section");lane.className="lane";const h=document.createElement("h2");h.textContent=group;const grid=document.createElement("div");grid.className="nodes";matches.forEach(x=>{const b=document.createElement("button");b.type="button";b.className="node";b.dataset.id=x.id;b.dataset.status=x.status;b.setAttribute("aria-pressed",String(x.id===selected));const strong=document.createElement("strong");strong.textContent=x.name;const small=document.createElement("small");small.textContent=x.summary;b.append(strong,small);b.addEventListener("click",()=>renderDetail(x));grid.append(b)});lane.append(h,grid);lanes.append(lane)});count.textContent=shown+" of "+items.length+" capabilities";if(!shown){const p=document.createElement("p");p.className="lane";p.textContent="No capabilities match. Try another search or status.";lanes.append(p)}const current=items.find(x=>x.id===selected);if(!current||!(status==="all"||current.status===status)||!(current.name+" "+current.summary+" "+current.terms+" "+current.exists).toLowerCase().includes(q)){const first=items.find(x=>(status==="all"||x.status===status)&&(x.name+" "+x.summary+" "+x.terms+" "+x.exists).toLowerCase().includes(q));if(first)renderDetail(first)}}
 search.addEventListener("input",render);filter.addEventListener("change",render);document.getElementById("reset").addEventListener("click",()=>{search.value="";filter.value="all";render();renderDetail(items[0])});render();renderDetail(items[0]);
 </script>
+
+<a id="singularity-jazz-hands" href="https://github.com/TrentBest/StoryBuilder" aria-label="Jazz hands: explore the connected repository story"><span class="hands" aria-hidden="true">👐</span><span>JAZZ HANDS</span></a>
 </body>
 </html>
