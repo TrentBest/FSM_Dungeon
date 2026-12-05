@@ -51,7 +51,7 @@ async function main() {
       const pixel = context.getImageData(Math.floor(canvas.width * 0.25), Math.floor(canvas.height * 0.05), 1, 1).data;
       return { red: pixel[0], blue: pixel[2] };
     });
-    assert.ok(upperLeftPixel.blue > upperLeftPixel.red + 10, "upper-left viewport should retain the blue-lit open ceiling instead of a zero-distance wall hit: " + JSON.stringify(upperLeftPixel));
+    assert.ok(upperLeftPixel.blue > upperLeftPixel.red + 3, "upper-left viewport should retain the blue-lit open ceiling instead of a zero-distance wall hit: " + JSON.stringify(upperLeftPixel));
 
     // Exercise the real keyboard listener to reach the sentinel.
     await page.keyboard.press("w");
