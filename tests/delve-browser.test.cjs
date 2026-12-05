@@ -1,0 +1,97 @@
+"use strict";
+
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const http = require("node:http");
+const path = require("node:path");
+const { chromium } = require("playwright");
+
+const docsRoot = path.resolve("docs");
+const contentTypes = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".json": "application/json; charset=utf-8" };
+
+async function main() {
+  const server = http.createServer((request, response) => {
+    const pathname = decodeURIComponent(new URL(request.url, "http://127.0.0.1").pathname);
+    const relative = pathname === "/" ? "delve.html" : pathname.replace(/^\/+/, "");
+    const file = path.resolve(docsRoot, relative);
+    if (!file.startsWith(docsRoot + path.sep) || !fs.existsSync(file) || !fs.statSync(file).isFile()) {
+      response.writeHead(404).end("Not found");
+      return;
+    }
+    response.writeHead(200, { "content-type": contentTypes[path.extname(file)] || "application/octet-stream" });
+    fs.createReadStream(file).pipe(response);
+  });
+
+  await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
+  const address = server.address();
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const page = await browser.newPage({ viewport: { width: 1440, height: 1000 }, deviceScaleFactor: 1 });
+    const pageErrors = [];
+    page.on("pageerror", error => pageErrors.push(error.message));
+    const response = await page.goto("http://127.0.0.1:" + address.port + "/delve.html");
+    assert.equal(response.status(), 200, "Delve page should load");
+    assert.equal(await page.locator("#view").count(), 1);
+    await page.locator("#sound-toggle").click();
+    await page.locator("#begin").click();
+    await page.waitForTimeout(120);
+
+    const watcherPixels = await page.locator("#view").evaluate(canvas => {
+      const data = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height).data;
+      let warm = 0;
+      for (let i = 0; i < data.length; i += 4) {
+        if (data[i] > 115 && data[i] > data[i + 2] * 1.25 && data[i + 1] > data[i + 2] * 1.05) warm++;
+      }
+      return warm;
+    });
+    assert.ok(watcherPixels > 4, "the Stonebound Watcher should contribute visible ember pixels from the starting approach: " + watcherPixels);
+
+    const centerWallBrightness = () => page.locator("#view").evaluate(canvas => {
+      const context = canvas.getContext("2d");
+      const x = Math.floor(canvas.width / 2), y = Math.floor(canvas.height * .47);
+      const pixel = context.getImageData(x, y, 1, 1).data;
+      return pixel[0] + pixel[1] + pixel[2];
+    });
+
+    // From the initial east-facing position, north meets a close wall and south
+    // looks farther down an open passage. Verify the rendered projection.
+    await page.locator('[data-key="arrowleft"]').dispatchEvent("pointerdown");
+    await page.waitForTimeout(760);
+    await page.locator('[data-key="arrowleft"]').dispatchEvent("pointerup");
+    await page.waitForTimeout(80);
+    const northView = await centerWallBrightness();
+
+    await page.keyboard.down("ArrowRight");
+    await page.waitForTimeout(1520);
+    await page.keyboard.up("ArrowRight");
+    await page.waitForTimeout(80);
+    const southView = await centerWallBrightness();
+    assert.ok(northView > southView + 10,
+      "left should face north toward the close wall while right faces south toward the farther corridor wall; north=" +
+      northView + "; south=" + southView);
+
+    // Restart and approach the inhabitant; E must open its provenance record.
+    await page.locator("#restart").click();
+    await page.locator("#begin").click();
+    await page.keyboard.down("w");
+    await page.waitForTimeout(900);
+    await page.keyboard.up("w");
+    await page.waitForTimeout(100);
+    await page.keyboard.press("e");
+    assert.equal(await page.locator("#room-title").textContent(), "An inhabitant is part of the place");
+    const story = await page.locator("#story").textContent();
+    assert.match(story, /inhabitant\.stonebound-watcher/);
+    assert.match(story, /authored FSM_Dungeon presentation fixture/);
+    assert.match(story, /not a live SURPS-created character/);
+    assert.deepEqual(pageErrors, [], "Delve should not emit uncaught browser errors");
+    console.log("PASS: Chromium verified the visible Stonebound Watcher, screen-relative left/right projection, and close-range provenance inspection.");
+  } finally {
+    await browser.close();
+    await new Promise((resolve, reject) => server.close(error => error ? reject(error) : resolve()));
+  }
+}
+
+main().catch(error => {
+  console.error(error);
+  process.exitCode = 1;
+});
