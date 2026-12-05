@@ -32,6 +32,8 @@ main{width:min(1440px,100%);margin:auto;padding:18px;display:grid;grid-template-
 @media(max-width:560px){.top{align-items:flex-start}.top nav{gap:8px 12px}.stage{height:58vh;min-height:360px}.side{grid-template-columns:1fr}.story{grid-column:auto}.mapwrap{grid-template-columns:110px 1fr}.mobile-controls{display:flex}.footer{flex-direction:column}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 </style>
+
+<style id="singularity-jazz-hands-style">#singularity-jazz-hands{position:fixed;left:12px;bottom:12px;z-index:2147483000;display:flex;align-items:center;gap:8px;padding:7px 11px;border:1px solid #f4cf78;border-radius:999px;background:rgba(10,14,25,.94);color:#ffe6a3;text-decoration:none;box-shadow:0 0 22px #f4cf7833;font:800 10px/1.2 ui-monospace,Consolas,monospace;letter-spacing:.14em}#singularity-jazz-hands .hands{display:inline-block;font:normal 22px/1 system-ui,sans-serif;transform-origin:50% 70%;animation:singularity-jazz 1.8s ease-in-out infinite}@keyframes singularity-jazz{0%,100%{transform:rotate(-9deg) scale(1)}50%{transform:rotate(9deg) scale(1.12)}}@media(prefers-reduced-motion:reduce){#singularity-jazz-hands .hands{animation:none}}@media(max-width:520px){#singularity-jazz-hands{left:7px;bottom:7px}}</style>
 </head>
 <body>
 <div class="shell">
@@ -186,5 +188,7 @@ document.querySelectorAll("[data-key]").forEach(b=>{const k=b.dataset.key,down=e
 updateMap();draw();window.addEventListener("blur",()=>keys={});document.addEventListener("visibilitychange",()=>{if(document.hidden)keys={}});
 })();
 </script>
+
+<a id="singularity-jazz-hands" href="https://github.com/TrentBest/StoryBuilder" aria-label="Jazz hands: explore the connected repository story"><span class="hands" aria-hidden="true">👐</span><span>JAZZ HANDS</span></a>
 </body>
 </html>
