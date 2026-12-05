@@ -71,6 +71,15 @@ async function main() {
     }
     assert.ok(cardinalViews.size >= 3, "the four cardinal orientations should produce multiple distinct spatial views; symmetrical stone corridors may share a projection");
     assert.equal(await viewFingerprint(), initialView, "four quarter-turns should return to the exact starting view");
+    assert.equal(await page.locator("#facing").textContent(), "EAST");
+    await page.locator('[data-action="turn-left"]').click();
+    assert.equal(await page.locator("#facing").textContent(), "NORTH", "turn-left from east must face north");
+    await page.locator('[data-action="turn-right"]').click();
+    assert.equal(await page.locator("#facing").textContent(), "EAST", "turn-right from north must face east");
+    await page.locator('[data-action="turn-right"]').click();
+    assert.equal(await page.locator("#facing").textContent(), "SOUTH", "turn-right from east must face south");
+    await page.locator('[data-action="turn-left"]').click();
+    assert.equal(await page.locator("#facing").textContent(), "EAST", "turn-left from south must face east");
 
     await page.keyboard.press("w");
     await page.keyboard.press("w");
