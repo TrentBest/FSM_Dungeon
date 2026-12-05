@@ -22,6 +22,13 @@ test("Delve states honest authored-fixture provenance and preserves SURPS owners
   assert.doesNotMatch(page, /There are no monsters waiting below/);
 });
 
+test("Delve billboard geometry is clipped against every wall-depth column", () => {
+  assert.match(page, /function clipBillboardToVisibleColumns\(cw,strips,depth\)/);
+  assert.match(page, /wallDepth\[column\]>=depth-\.18/);
+  assert.match(page, /const depth=dist\*Math\.cos\(ang\)/);
+  assert.doesNotMatch(page, /wallDepth\[column\]<dist-\.18\)continue/);
+});
+
 test("Delve keyboard and on-screen turn controls share the documented left/right convention", () => {
   assert.match(page, /if\(keys\.arrowleft\)angle-=turn;if\(keys\.arrowright\)angle\+=turn/);
   assert.match(page, /data-key="arrowleft" aria-label="Turn left"/);
