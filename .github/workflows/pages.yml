@@ -71,7 +71,7 @@ jobs:
           test -s docs/delve.html
           test -s docs/the-descent.html
           test -s docs/js/descent-game.cjs
-          node --test tests/descent-game.test.cjs
+          node --test tests/descent-game.test.cjs tests/descent-page.test.cjs
           grep -F 'The Descent' docs/the-descent.html
           grep -F 'The Descent' docs/delve.html
           grep -F 'The Great Fissure' docs/delve.html
