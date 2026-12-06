@@ -6,6 +6,7 @@ on:
     paths:
       - ".surps/participation.json"
       - "docs/books/**"
+      - "docs/stories/**"
       - "docs/assets/sourcebooks/**"
       - "scripts/validate_surps_participation.py"
       - ".github/workflows/surps-sourcebook-validation.yml"
@@ -14,6 +15,7 @@ on:
     paths:
       - ".surps/participation.json"
       - "docs/books/**"
+      - "docs/stories/**"
       - "docs/assets/sourcebooks/**"
       - "scripts/validate_surps_participation.py"
       - ".github/workflows/surps-sourcebook-validation.yml"
