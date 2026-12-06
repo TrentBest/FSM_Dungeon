@@ -83,7 +83,7 @@ The [Dwarven Mountain Fortress scenario](docs/DWARVEN_MOUNTAIN_FORTRESS.md) is t
 - [Open development issues](https://github.com/TrentBest/FSM_Dungeon/issues)
 - [Build workflow](https://github.com/TrentBest/FSM_Dungeon/actions/workflows/build.yml)
 
-The active development branch is `development`; `master` remains the release-aligned branch. Keep exactly those two branches. The branches are currently diverged (development is 379 commits ahead and 31 behind); reconcile deliberately before any merge or release.
+The active development branch is `development`; `master` remains the release-aligned branch. Keep exactly those two branches. They are currently diverged; inspect the live [branch comparison](https://github.com/TrentBest/FSM_Dungeon/compare/master...development) before any reconciliation. Ahead/behind counts are intentionally not copied into this document because they change with every commit.
 
 ---
 
