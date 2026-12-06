@@ -46,6 +46,20 @@ async function main() {
     });
     assert.ok(watcherPixels > 4, "the Stonebound Watcher should contribute visible ember pixels from the starting approach: " + watcherPixels);
 
+    const watcherPose = () => page.locator("#view").evaluate(canvas => {
+      const context = canvas.getContext("2d"), x0 = Math.floor(canvas.width * .42), x1 = Math.floor(canvas.width * .58);
+      const y0 = Math.floor(canvas.height * .38), y1 = Math.floor(canvas.height * .9);
+      return context.getImageData(x0, y0, x1 - x0, y1 - y0).data;
+    });
+    const poseBefore = await watcherPose();
+    await page.waitForTimeout(850);
+    const poseAfter = await watcherPose();
+    let changedPosePixels = 0;
+    for (let i = 0; i < poseBefore.length; i += 4) {
+      if (poseBefore[i] !== poseAfter[i] || poseBefore[i + 1] !== poseAfter[i + 1] || poseBefore[i + 2] !== poseAfter[i + 2]) changedPosePixels++;
+    }
+    assert.ok(changedPosePixels > 8, "the Watcher should have restrained presentation-only idle motion; changed pixels: " + changedPosePixels);
+
     const centerWallBrightness = () => page.locator("#view").evaluate(canvas => {
       const context = canvas.getContext("2d");
       const x = Math.floor(canvas.width / 2), y = Math.floor(canvas.height * .47);
