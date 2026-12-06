@@ -1,0 +1,118 @@
+{
+  "schemaVersion": 1,
+  "catalogueId": "fsm-dungeon.sourcebook-catalogue",
+  "repository": "TrentBest/FSM_Dungeon",
+  "revisionPolicy": "Consumers pin the repository commit SHA and each book's exact version. Entry IDs are stable across compatible edits; changed anchors are updated here without changing the entry ID.",
+  "books": [
+    {
+      "id": "fsm-dungeon.fantasy.fantasy-foundations",
+      "title": "Fantasy Foundations",
+      "version": "0.1.0",
+      "lod": 1,
+      "status": "draft",
+      "source": "docs/books/fantasy-foundations.md",
+      "descriptor": "docs/books/fantasy-foundations.book.json",
+      "entries": [],
+      "entryIndexStatus": "not-indexed"
+    },
+    {
+      "id": "fsm-dungeon.fantasy.elves",
+      "title": "Elves: Peoples of the Long Memory",
+      "version": "0.1.0",
+      "lod": 1,
+      "status": "draft",
+      "source": "docs/books/elves.md",
+      "descriptor": "docs/books/elves.book.json",
+      "entryIndexStatus": "partial",
+      "entries": [
+        {
+          "id": "fsm-dungeon.fantasy.elves.community.aelvarin-greenward",
+          "title": "The Aelvarin of the Greenward",
+          "anchor": "the-aelvarin-of-the-greenward",
+          "kind": "community"
+        },
+        {
+          "id": "fsm-dungeon.fantasy.elves.community.thalen-river-glass",
+          "title": "The Thalen of the River Glass",
+          "anchor": "the-thalen-of-the-river-glass",
+          "kind": "community"
+        },
+        {
+          "id": "fsm-dungeon.fantasy.elves.community.vael-turog-high-quiet",
+          "title": "The Vael Turog of the High Quiet",
+          "anchor": "the-vael-turog-of-the-high-quiet",
+          "kind": "community"
+        },
+        {
+          "id": "fsm-dungeon.fantasy.elves.story.archive-beneath-the-roots",
+          "title": "Storyline seed: The Archive Beneath the Roots",
+          "anchor": "5-storyline-seed-the-archive-beneath-the-roots",
+          "kind": "story-seed"
+        }
+      ]
+    },
+    {
+      "id": "fsm-dungeon.fantasy.bestiary",
+      "title": "The Living Bestiary",
+      "version": "0.1.0",
+      "lod": 1,
+      "status": "draft",
+      "source": "docs/books/bestiary.md",
+      "descriptor": "docs/books/living-bestiary.book.json",
+      "entryIndexStatus": "partial",
+      "entries": [
+        {
+          "id": "fsm-dungeon.fantasy.bestiary.creature.gloamback",
+          "title": "Gloamback",
+          "anchor": "gloamback",
+          "kind": "creature"
+        },
+        {
+          "id": "fsm-dungeon.fantasy.bestiary.creature.glasswing-skirrer",
+          "title": "Glasswing Skirrer",
+          "anchor": "glasswing-skirrer",
+          "kind": "creature"
+        },
+        {
+          "id": "fsm-dungeon.fantasy.bestiary.creature.embermole",
+          "title": "Embermole",
+          "anchor": "embermole",
+          "kind": "creature"
+        }
+      ]
+    },
+    {
+      "id": "fsm-dungeon.fantasy.dragons-and-wyrms",
+      "title": "Dragons and Wyrms: Ecology of the Elder Sky",
+      "version": "0.1.0",
+      "lod": 1,
+      "status": "draft",
+      "source": "docs/books/dragons-and-wyrms.md",
+      "descriptor": "docs/books/dragons-and-wyrms.book.json",
+      "entries": [],
+      "entryIndexStatus": "not-indexed"
+    },
+    {
+      "id": "fsm-dungeon.fantasy.ruins-and-lost-places",
+      "title": "Ruins and Lost Places: Reading the Layers of a World",
+      "version": "0.1.0",
+      "lod": 1,
+      "status": "draft",
+      "source": "docs/books/ruins-and-lost-places.md",
+      "descriptor": "docs/books/ruins-and-lost-places.book.json",
+      "entries": [],
+      "entryIndexStatus": "not-indexed"
+    },
+    {
+      "id": "fsm-dungeon.domain.underground-environments",
+      "title": "Underground Environments: Formation, Space, and Consequence",
+      "version": "0.1.0",
+      "lod": 2,
+      "status": "draft",
+      "source": "docs/books/underground-environments.md",
+      "descriptor": "docs/books/underground-environments.book.json",
+      "entries": [],
+      "entryIndexStatus": "not-indexed"
+    }
+  ]
+}
