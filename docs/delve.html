@@ -172,8 +172,10 @@ function drawStations(cw,ch,h,strips){
    // A compact original silhouette: hood, shoulders, cloak, and two ember eyes.
    ctx.fillStyle="#252a2b";ctx.beginPath();ctx.moveTo(-.38,-.08);ctx.lineTo(-.31,-.57);ctx.lineTo(-.2,-.78);ctx.lineTo(0,-.88);ctx.lineTo(.2,-.78);ctx.lineTo(.31,-.57);ctx.lineTo(.38,-.08);ctx.closePath();ctx.fill();
    ctx.fillStyle="#75604b";ctx.beginPath();ctx.arc(0,-.73,.2,0,Math.PI*2);ctx.fill();
-   ctx.fillStyle="#e59a5c";ctx.shadowColor="#e59a5c";ctx.shadowBlur=.22;ctx.fillRect(-.105,-.75,.055,.035);ctx.fillRect(.05,-.75,.055,.035);
-   ctx.shadowBlur=0;ctx.fillStyle="#111719";ctx.beginPath();ctx.moveTo(-.31,-.08);ctx.lineTo(-.2,-.43);ctx.lineTo(0,-.35);ctx.lineTo(.2,-.43);ctx.lineTo(.31,-.08);ctx.closePath();ctx.fill();
+   // The ember eyes breathe softly; this is lighting, not perception or agency.
+   const pulse=(Math.sin(performance.now()*.0031)+1)*.5;
+   ctx.globalAlpha=.78+pulse*.22;ctx.fillStyle="#e59a5c";ctx.shadowColor="#e59a5c";ctx.shadowBlur=.12+pulse*.2;ctx.fillRect(-.105,-.75,.055,.035);ctx.fillRect(.05,-.75,.055,.035);
+   ctx.globalAlpha=1;ctx.shadowBlur=0;ctx.fillStyle="#111719";ctx.beginPath();ctx.moveTo(-.31,-.08);ctx.lineTo(-.2,-.43);ctx.lineTo(0,-.35);ctx.lineTo(.2,-.43);ctx.lineTo(.31,-.08);ctx.closePath();ctx.fill();
   }
   else if(s.kind==="crystal"){ctx.fillStyle="#527c8c";ctx.beginPath();ctx.moveTo(-.34,0);ctx.lineTo(-.2,-.72);ctx.lineTo(-.04,-1.08);ctx.lineTo(.12,-.58);ctx.lineTo(.32,0);ctx.closePath();ctx.fill();ctx.fillStyle="#d8f5ff";ctx.beginPath();ctx.moveTo(-.04,-1.08);ctx.lineTo(.12,-.58);ctx.lineTo(.02,-.18);ctx.closePath();ctx.fill()}
   else if(s.kind==="tablet"){ctx.fillStyle="#514536";ctx.fillRect(-.34,-.62,.68,.62);ctx.fillStyle="#d4b58b";ctx.fillRect(-.25,-.52,.5,.035);ctx.fillRect(-.25,-.38,.36,.025);ctx.fillRect(-.25,-.25,.43,.025);ctx.fillStyle="#9b805d";ctx.fillRect(-.4,-.05,.8,.08)}
