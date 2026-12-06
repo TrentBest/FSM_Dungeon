@@ -166,6 +166,9 @@ function drawStations(cw,ch,h,strips){
  for(const o of visible){const {s,dist,ang}=o,sx=cw*(.5+Math.tan(ang)/Math.tan(FOV/2)*.5),scale=Math.min(ch*.32,ch/(dist*.95)),baseY=h+scale*.48,depth=dist*Math.cos(ang);if(depth<=0)continue;
   ctx.save();clipBillboardToVisibleColumns(cw,strips,depth);ctx.translate(sx,baseY);ctx.scale(scale,scale);ctx.globalAlpha=Math.max(.35,1-dist/7);ctx.shadowColor=s.accent;ctx.shadowBlur=dist<2.2?22:9;
   if(s.kind==="inhabitant"){
+   // Presentation-only idle motion: a restrained sway, not simulated actor behavior.
+   const idle=Math.sin(performance.now()*.00135);
+   ctx.translate(idle*.018,0);ctx.rotate(idle*.012);
    // A compact original silhouette: hood, shoulders, cloak, and two ember eyes.
    ctx.fillStyle="#252a2b";ctx.beginPath();ctx.moveTo(-.38,-.08);ctx.lineTo(-.31,-.57);ctx.lineTo(-.2,-.78);ctx.lineTo(0,-.88);ctx.lineTo(.2,-.78);ctx.lineTo(.31,-.57);ctx.lineTo(.38,-.08);ctx.closePath();ctx.fill();
    ctx.fillStyle="#75604b";ctx.beginPath();ctx.arc(0,-.73,.2,0,Math.PI*2);ctx.fill();
