@@ -13,6 +13,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / ".surps" / "participation.json"
+CATALOG = ROOT / "docs" / "books" / "catalog.json"
 REQUIRED_DESCRIPTOR_FIELDS = {
     "schemaVersion", "id", "category", "lod", "title", "version",
     "cover", "lodBadge", "publisher", "publisherMoniker",
@@ -64,10 +65,111 @@ def main() -> int:
     }:
         fail(errors, "participation.json: invalid participationStatus")
 
+    catalog = read_json(CATALOG, errors)
+    if catalog is not None:
+        if catalog.get("schemaVersion") != 1:
+            fail(errors, "docs/books/catalog.json: schemaVersion must be 1")
+        if catalog.get("catalogueId") != "fsm-dungeon.sourcebook-catalogue":
+            fail(errors, "docs/books/catalog.json: catalogueId is invalid")
+        if catalog.get("repository") != manifest.get("repository"):
+            fail(errors, "docs/books/catalog.json: repository identity differs from participation manifest")
+        catalog_books = catalog.get("books")
+        if not isinstance(catalog_books, list):
+            fail(errors, "docs/books/catalog.json: books must be an array")
+            catalog_books = []
+    else:
+        catalog_books = []
+
     books = manifest.get("books")
     if not isinstance(books, list) or not books:
         fail(errors, "participation.json: books must be a non-empty array")
         books = []
+
+    manifest_by_id = {
+        item.get("id"): item for item in books if isinstance(item, dict)
+    }
+    catalog_ids: set[str] = set()
+    entry_ids: set[str] = set()
+    for index, item in enumerate(catalog_books):
+        label = f"docs/books/catalog.json: books[{index}]"
+        if not isinstance(item, dict):
+            fail(errors, f"{label}: expected an object")
+            continue
+        book_id = item.get("id")
+        if not isinstance(book_id, str) or not book_id.strip() or book_id in catalog_ids:
+            fail(errors, f"{label}.id: must be a unique non-empty string")
+            continue
+        catalog_ids.add(book_id)
+        source_path = safe_file(item.get("source"), f"{label}.source", errors)
+        descriptor_path = safe_file(item.get("descriptor"), f"{label}.descriptor", errors)
+        manifest_book = manifest_by_id.get(book_id)
+        if manifest_book is None:
+            fail(errors, f"{label}: book ID is absent from participation manifest")
+        else:
+            for field in ("title", "version", "lod", "status"):
+                if item.get(field) != manifest_book.get(field):
+                    fail(errors, f"{label}.{field}: differs from participation manifest")
+            if item.get("source") != manifest_book.get("bookPath"):
+                fail(errors, f"{label}.source: differs from participation manifest bookPath")
+            if item.get("descriptor") != manifest_book.get("descriptorPath"):
+                fail(errors, f"{label}.descriptor: differs from participation manifest descriptorPath")
+        if descriptor_path is not None:
+            descriptor = read_json(descriptor_path, errors)
+            if descriptor is not None:
+                for field in ("id", "title", "version", "lod"):
+                    if item.get(field) != descriptor.get(field):
+                        fail(errors, f"{label}.{field}: differs from sourcebook descriptor")
+        entries = item.get("entries")
+        if not isinstance(entries, list):
+            fail(errors, f"{label}.entries: must be an array")
+            entries = []
+        index_status = item.get("entryIndexStatus")
+        expected_status = "partial" if entries else "not-indexed"
+        if index_status not in {"indexed", "partial", "not-indexed"}:
+            fail(errors, f"{label}.entryIndexStatus: invalid status")
+        elif index_status == "not-indexed" and entries:
+            fail(errors, f"{label}: not-indexed book cannot contain entries")
+        elif index_status == "indexed" and not entries:
+            fail(errors, f"{label}: indexed book must contain entries")
+        elif index_status == "partial" and not entries:
+            fail(errors, f"{label}: partial book must contain at least one entry")
+        if source_path is None:
+            continue
+        source = source_path.read_text(encoding="utf-8")
+        headings = {}
+        for match in re.finditer(r"^#{2,6}\\s+(.+?)\\s*#*\\s*$", source, re.MULTILINE):
+            heading = match.group(1).strip()
+            slug = re.sub(r"[^\\w\\- ]", "", heading.lower())
+            slug = re.sub(r"\\s+", "-", slug)
+            slug = re.sub(r"-+", "-", slug).strip("-")
+            headings[slug] = heading
+        for entry_index, entry in enumerate(entries):
+            entry_label = f"{label}.entries[{entry_index}]"
+            if not isinstance(entry, dict):
+                fail(errors, f"{entry_label}: expected an object")
+                continue
+            entry_id = entry.get("id")
+            if not isinstance(entry_id, str) or not entry_id.strip() or entry_id in entry_ids:
+                fail(errors, f"{entry_label}.id: must be a globally unique non-empty string")
+            else:
+                entry_ids.add(entry_id)
+            for field in ("title", "anchor", "kind"):
+                if not isinstance(entry.get(field), str) or not entry[field].strip():
+                    fail(errors, f"{entry_label}.{field}: must be a non-empty string")
+            if isinstance(entry.get("anchor"), str) and entry["anchor"] not in headings:
+                fail(errors, f"{entry_label}.anchor: no matching Markdown heading in {item.get('source')}")
+            if isinstance(entry.get("anchor"), str) and isinstance(entry.get("title"), str):
+                actual_heading = headings.get(entry["anchor"])
+                if actual_heading is not None and actual_heading != entry["title"]:
+                    fail(errors, f"{entry_label}.title: does not match its Markdown heading")
+
+    if catalog is not None and catalog_ids != set(manifest_by_id):
+        missing = sorted(set(manifest_by_id) - catalog_ids)
+        extra = sorted(catalog_ids - set(manifest_by_id))
+        if missing:
+            fail(errors, f"docs/books/catalog.json: missing book IDs: {', '.join(missing)}")
+        if extra:
+            fail(errors, f"docs/books/catalog.json: unknown book IDs: {', '.join(extra)}")
 
     seen_ids: set[str] = set()
     seen_covers: set[str] = set()
