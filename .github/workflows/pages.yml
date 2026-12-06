@@ -85,12 +85,16 @@ jobs:
           test -s docs/data/geology.json
           test -s docs/data/scenario-replay.json
           test -s docs/index.html
+          test -s docs/books/index.html
+          test -s docs/books/catalog.json
+          python3 -m json.tool docs/books/catalog.json > /dev/null
           test -s docs/delve.html
           test -s docs/the-descent.html
           test -s docs/js/descent-game.cjs
           node --test tests/descent-game.test.cjs tests/descent-page.test.cjs tests/descent-host.test.cjs tests/delve-inhabitant.test.cjs
           NODE_PATH=/tmp/descent-browser/node_modules node tests/descent-browser.test.cjs
           NODE_PATH=/tmp/descent-browser/node_modules node tests/delve-browser.test.cjs
+          NODE_PATH=/tmp/descent-browser/node_modules node tests/library-browser.test.cjs
           grep -F 'The Descent' docs/the-descent.html
           grep -F 'The Descent' docs/delve.html
           grep -F 'The Great Fissure' docs/delve.html
