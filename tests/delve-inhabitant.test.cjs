@@ -10,6 +10,8 @@ test("Delve presents a stable-identity inhabitant in the first-person environmen
   assert.match(page, /name:"The Stonebound Watcher",kind:"inhabitant",x:5\.55,y:2\.5/);
   assert.match(page, /if\(s\.kind==="inhabitant"\)/);
   assert.match(page, /e59a5c/);
+  assert.match(page, /const idle=Math\\.sin\\(performance\\.now\\(\\)\\*\\.00135\\)/);
+  assert.match(page, /presentation-only idle motion/);
   assert.match(page, /drawStations\(cw,ch,horizon,strips\)/);
   assert.match(page, /clipBillboardToVisibleColumns\(cw,strips,depth\)/);
   assert.match(page, /const depth=dist\*Math\.cos\(ang\)/);
