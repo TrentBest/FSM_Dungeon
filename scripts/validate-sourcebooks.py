@@ -32,7 +32,8 @@ def fail(path: Path, message: str) -> None:
 
 
 def main() -> int:
-    descriptors = sorted(BOOKS.glob("*.json"))
+    # The catalogue is a separate index, not a sourcebook descriptor.
+    descriptors = sorted(BOOKS.glob("*.book.json"))
     if not descriptors:
         print("ERROR: no sourcebook descriptors found", file=sys.stderr)
         return 1
