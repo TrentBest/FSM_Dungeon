@@ -114,5 +114,22 @@
       "entries": [],
       "entryIndexStatus": "not-indexed"
     }
+  ],
+  "storySeeds": [
+    {
+      "id": "fsm-dungeon.story.the-broken-star",
+      "title": "The Broken Star",
+      "kind": "campaign-seed",
+      "status": "proposal",
+      "source": "docs/stories/the-broken-star.md"
+    },
+    {
+      "id": "fsm-dungeon.adventure.the-pass-that-went-quiet",
+      "title": "The Pass That Went Quiet",
+      "kind": "adventure-packet",
+      "status": "prepared-possibilities",
+      "domainId": "adventure.broken-star.pass-that-went-quiet",
+      "source": "docs/stories/the-pass-that-went-quiet.md"
+    }
   ]
 }

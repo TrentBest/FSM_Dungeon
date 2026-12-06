@@ -60,6 +60,8 @@ Higher LOD adds detail; it does not retroactively make every lower-LOD observer 
 
 ## Machine-readable sourcebook catalogue
 
+The same catalogue keeps campaign seeds and adventure packets in a separate `storySeeds` collection. These are not sourcebooks: **The Broken Star** is a campaign seed, while **The Pass That Went Quiet** is an adventure packet with its own provisional adventure ID. StoryBuilder can reference these assets without misclassifying them as reusable sourcebook editions.
+
 The [canonical sourcebook catalogue](catalog.json) publishes stable book identities and versioned metadata for all six books. It currently indexes selected named entries from **Elves: Peoples of the Long Memory** and **The Living Bestiary**; the other books are explicitly marked `not-indexed` until their entry references are authored and validated. Each entry ID is stable independently of its Markdown heading anchor. Consumers should pin the exact repository commit and book version; do not treat a mutable `development` URL as an immutable edition.
 
 ## Validation

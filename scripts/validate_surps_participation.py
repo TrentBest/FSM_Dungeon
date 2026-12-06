@@ -162,6 +162,31 @@ def main() -> int:
                 if actual_heading is not None and actual_heading != entry["title"]:
                     fail(errors, f"{entry_label}.title: does not match its Markdown heading")
 
+    story_seeds = catalog.get("storySeeds") if catalog is not None else []
+    if not isinstance(story_seeds, list):
+        fail(errors, "docs/books/catalog.json: storySeeds must be an array")
+        story_seeds = []
+    for seed_index, seed in enumerate(story_seeds):
+        label = f"docs/books/catalog.json: storySeeds[{seed_index}]"
+        if not isinstance(seed, dict):
+            fail(errors, f"{label}: expected an object")
+            continue
+        seed_id = seed.get("id")
+        if not isinstance(seed_id, str) or not seed_id.strip() or seed_id in entry_ids or seed_id in catalog_ids:
+            fail(errors, f"{label}.id: must be globally unique across books, entries, and story seeds")
+        else:
+            entry_ids.add(seed_id)
+        for field in ("title", "kind", "status"):
+            if not isinstance(seed.get(field), str) or not seed[field].strip():
+                fail(errors, f"{label}.{field}: must be a non-empty string")
+        source_path = safe_file(seed.get("source"), f"{label}.source", errors)
+        if source_path is not None and isinstance(seed.get("title"), str):
+            heading = re.search(r"^# (.+)$", source_path.read_text(encoding="utf-8"), re.MULTILINE)
+            if not heading or heading.group(1).strip() != seed["title"]:
+                fail(errors, f"{label}.title: must match the story asset's canonical H1")
+        if "domainId" in seed and (not isinstance(seed["domainId"], str) or not seed["domainId"].strip()):
+            fail(errors, f"{label}.domainId: must be a non-empty string when supplied")
+
     if catalog is not None and catalog_ids != set(manifest_by_id):
         missing = sorted(set(manifest_by_id) - catalog_ids)
         extra = sorted(catalog_ids - set(manifest_by_id))

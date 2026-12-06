@@ -34,7 +34,7 @@ h2{font-size:1.22rem;line-height:1.2;margin:0 0 8px;letter-spacing:-.02em}.book-
 .entry-link small{color:var(--mint);font:700 .62rem ui-monospace,Consolas,monospace;text-transform:uppercase}
 .empty{color:#8fa2b5;font-size:.84rem;font-style:italic}
 .actions{display:flex;gap:14px;flex-wrap:wrap;margin-top:auto;padding-top:18px;font-size:.84rem}
-.notice{padding:16px 18px;border:1px solid #806a4955;background:#171c23;border-radius:12px;color:var(--muted);margin-top:22px}
+.seeds{margin-top:28px}.seeds h2{color:var(--gold);font-size:1.45rem;margin:0 0 12px}.seed-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.seed-card{padding:16px;border:1px solid var(--line);border-radius:12px;background:#101c2a}.seed-card strong{display:block;margin-bottom:5px}.seed-card p{color:var(--muted);font-size:.86rem;margin:0 0 9px}.seed-card small{color:var(--mint);font:700 .66rem ui-monospace,Consolas,monospace;text-transform:uppercase}@media(max-width:580px){.seed-grid{grid-template-columns:1fr}}\n.notice{padding:16px 18px;border:1px solid #806a4955;background:#171c23;border-radius:12px;color:var(--muted);margin-top:22px}
 .notice strong{color:var(--gold)}footer{padding:25px 0 44px;border-top:1px solid #30445b99;color:#91a4b7;text-align:center;font-size:.82rem}
 [hidden]{display:none!important}
 @media(max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{grid-template-columns:1fr}.controls{grid-template-columns:1fr 1fr}}
@@ -57,7 +57,7 @@ h2{font-size:1.22rem;line-height:1.2;margin:0 0 8px;letter-spacing:-.02em}.book-
 </div>
 <div class="statusline"><span id="result-count" aria-live="polite">Loading sourcebooks…</span><span>Book version + repository revision are the reproducible reference.</span></div>
 <section id="book-grid" class="grid" aria-label="Sourcebook catalogue"></section>
-<div class="notice"><strong>Canon and implementation are separate.</strong> A sourcebook entry is authored knowledge, not automatically accepted campaign canon. StoryBuilder owns campaign continuity and participant choices; SURPS owns roleplaying ontology and behavior; FSM_Dungeon owns this library's environmental domain and original sourcebook material. <a href="https://github.com/TrentBest/StoryBuilder/issues/15">See the version-pinning handoff.</a></div>
+<section class="seeds" aria-labelledby="seed-heading"><h2 id="seed-heading">Story seeds &amp; adventure packets</h2><div id="seed-list" class="seed-grid"></div></section>\n<div class="notice"><strong>Canon and implementation are separate.</strong> A sourcebook entry is authored knowledge, not automatically accepted campaign canon. StoryBuilder owns campaign continuity and participant choices; SURPS owns roleplaying ontology and behavior; FSM_Dungeon owns this library's environmental domain and original sourcebook material. <a href="https://github.com/TrentBest/StoryBuilder/issues/15">See the version-pinning handoff.</a></div>
 </main>
 <footer><div class="shell">FSM_Dungeon · Catalogue schema 1 · Sourcebook versions remain drafts until their owning review and publication gates are satisfied.</div></footer>
 <script>
@@ -69,6 +69,10 @@ const grid=document.querySelector("#book-grid");
 const search=document.querySelector("#search");
 const statusFilter=document.querySelector("#status-filter");
 const lodFilter=document.querySelector("#lod-filter");
+function renderStorySeeds(items){
+ const list=document.querySelector("#seed-list");
+ list.innerHTML=items.map(seed=>'<article class="seed-card"><small>'+escapeHtml(seed.kind)+' · '+escapeHtml(seed.status)+'</small><strong>'+escapeHtml(seed.title)+'</strong><p>'+escapeHtml(seed.id)+(seed.domainId?' · '+escapeHtml(seed.domainId):'')+'</p><a href="'+REPOSITORY+escapeHtml(seed.source)+'">Open authored material</a></article>').join("");
+}
 function render(){
  const query=search.value.trim().toLowerCase();
  const status=statusFilter.value;
@@ -90,10 +94,11 @@ document.querySelector("#reset").addEventListener("click",()=>{search.value="";s
 fetch("./catalog.json").then(response=>{if(!response.ok)throw new Error("Catalogue request failed: "+response.status);return response.json();}).then(data=>{
  if(data.schemaVersion!==1||data.catalogueId!=="fsm-dungeon.sourcebook-catalogue"||!Array.isArray(data.books))throw new Error("Unsupported catalogue contract");
  books=data.books;
+ renderStorySeeds(Array.isArray(data.storySeeds)?data.storySeeds:[]);
  const indexed=books.reduce((count,book)=>count+book.entries.length,0);
  document.querySelector("#catalogue-status").textContent="Archive online · "+books.length+" books";
  document.querySelector("#catalogue-status").dataset.state="ready";
- document.querySelector("#catalogue-summary").textContent=indexed+" stable entry references are currently indexed. Unindexed books remain visible without invented entry identities.";
+ document.querySelector("#catalogue-summary").textContent=indexed+" stable entry references are indexed across "+books.length+" sourcebooks; "+(Array.isArray(data.storySeeds)?data.storySeeds.length:0)+" separate story assets are catalogued.";
  render();
 }).catch(error=>{
  document.querySelector("#catalogue-status").textContent="Archive unavailable";
