@@ -33,7 +33,7 @@ async function main() {
     assert.equal(response.status(), 200, "archive page should load");
     await page.waitForFunction(() => document.querySelector("#catalogue-status")?.dataset.state === "ready");
     assert.equal(await page.locator(".book-card").count(), 6, "all six sourcebooks should appear");
-    assert.match(await page.locator("#catalogue-summary").textContent(), /7 stable entry references/);
+    assert.match(await page.locator("#catalogue-summary").textContent(), /49 stable entry references/);
     assert.equal(await page.locator(".seed-card").count(), 2, "campaign seeds and adventure packets should be catalogued separately");
     assert.match(await page.locator("#seed-list").textContent(), /The Broken Star/);
     assert.match(await page.locator("#seed-list").textContent(), /The Pass That Went Quiet/);
