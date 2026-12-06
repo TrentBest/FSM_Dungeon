@@ -12,8 +12,63 @@
       "status": "draft",
       "source": "docs/books/fantasy-foundations.md",
       "descriptor": "docs/books/fantasy-foundations.book.json",
-      "entries": [],
-      "entryIndexStatus": "not-indexed"
+      "entries": [
+        {
+          "id": "fsm-dungeon.fantasy.fantasy-foundations.chapter.1-build-from-a-world-not-a-monster-list",
+          "title": "1. Build from a world, not a monster list",
+          "anchor": "1-build-from-a-world-not-a-monster-list",
+          "kind": "chapter"
+        },
+        {
+          "id": "fsm-dungeon.fantasy.fantasy-foundations.chapter.2-peoples-are-populations-not-character-classes",
+          "title": "2. Peoples are populations, not character classes",
+          "anchor": "2-peoples-are-populations-not-character-classes",
+          "kind": "chapter"
+        },
+        {
+          "id": "fsm-dungeon.fantasy.fantasy-foundations.chapter.3-creatures-belong-to-ecologies",
+          "title": "3. Creatures belong to ecologies",
+          "anchor": "3-creatures-belong-to-ecologies",
+          "kind": "chapter"
+        },
+        {
+          "id": "fsm-dungeon.fantasy.fantasy-foundations.chapter.4-magic-and-the-extraordinary",
+          "title": "4. Magic and the extraordinary",
+          "anchor": "4-magic-and-the-extraordinary",
+          "kind": "chapter"
+        },
+        {
+          "id": "fsm-dungeon.fantasy.fantasy-foundations.chapter.5-places-have-histories",
+          "title": "5. Places have histories",
+          "anchor": "5-places-have-histories",
+          "kind": "chapter"
+        },
+        {
+          "id": "fsm-dungeon.fantasy.fantasy-foundations.chapter.6-conflict-and-consequence",
+          "title": "6. Conflict and consequence",
+          "anchor": "6-conflict-and-consequence",
+          "kind": "chapter"
+        },
+        {
+          "id": "fsm-dungeon.fantasy.fantasy-foundations.chapter.7-story-is-a-changing-world-observed-by-participants",
+          "title": "7. Story is a changing world observed by participants",
+          "anchor": "7-story-is-a-changing-world-observed-by-participants",
+          "kind": "chapter"
+        },
+        {
+          "id": "fsm-dungeon.fantasy.fantasy-foundations.chapter.8-evidence-and-knowledge",
+          "title": "8. Evidence and knowledge",
+          "anchor": "8-evidence-and-knowledge",
+          "kind": "chapter"
+        },
+        {
+          "id": "fsm-dungeon.fantasy.fantasy-foundations.chapter.9-a-practical-setting-worksheet",
+          "title": "9. A practical setting worksheet",
+          "anchor": "9-a-practical-setting-worksheet",
+          "kind": "chapter"
+        }
+      ],
+      "entryIndexStatus": "indexed"
     },
     {
       "id": "fsm-dungeon.fantasy.elves",
@@ -89,8 +144,69 @@
       "status": "draft",
       "source": "docs/books/dragons-and-wyrms.md",
       "descriptor": "docs/books/dragons-and-wyrms.book.json",
-      "entries": [],
-      "entryIndexStatus": "not-indexed"
+      "entries": [
+        {
+          "id": "fsm-dungeon.fantasy.dragons-and-wyrms.chapter.1-a-family-not-a-stat-block",
+          "title": "1. A family, not a stat block",
+          "anchor": "1-a-family-not-a-stat-block",
+          "kind": "chapter"
+        },
+        {
+          "id": "fsm-dungeon.fantasy.dragons-and-wyrms.chapter.2-body-plans-and-adaptations",
+          "title": "2. Body plans and adaptations",
+          "anchor": "2-body-plans-and-adaptations",
+          "kind": "chapter"
+        },
+        {
+          "id": "fsm-dungeon.fantasy.dragons-and-wyrms.chapter.3-habitat-and-range",
+          "title": "3. Habitat and range",
+          "anchor": "3-habitat-and-range",
+          "kind": "chapter"
+        },
+        {
+          "id": "fsm-dungeon.fantasy.dragons-and-wyrms.chapter.4-feeding-hoards-and-resource-concentration",
+          "title": "4. Feeding, hoards, and resource concentration",
+          "anchor": "4-feeding-hoards-and-resource-concentration",
+          "kind": "chapter"
+        },
+        {
+          "id": "fsm-dungeon.fantasy.dragons-and-wyrms.chapter.5-intelligence-and-society",
+          "title": "5. Intelligence and society",
+          "anchor": "5-intelligence-and-society",
+          "kind": "chapter"
+        },
+        {
+          "id": "fsm-dungeon.fantasy.dragons-and-wyrms.chapter.6-signs-and-field-evidence",
+          "title": "6. Signs and field evidence",
+          "anchor": "6-signs-and-field-evidence",
+          "kind": "chapter"
+        },
+        {
+          "id": "fsm-dungeon.fantasy.dragons-and-wyrms.chapter.7-relationships-with-peoples",
+          "title": "7. Relationships with peoples",
+          "anchor": "7-relationships-with-peoples",
+          "kind": "chapter"
+        },
+        {
+          "id": "fsm-dungeon.fantasy.dragons-and-wyrms.chapter.8-story-situations-not-mandatory-encounters",
+          "title": "8. Story situations, not mandatory encounters",
+          "anchor": "8-story-situations-not-mandatory-encounters",
+          "kind": "chapter"
+        },
+        {
+          "id": "fsm-dungeon.fantasy.dragons-and-wyrms.chapter.9-lod-progression",
+          "title": "9. LOD progression",
+          "anchor": "9-lod-progression",
+          "kind": "chapter"
+        },
+        {
+          "id": "fsm-dungeon.fantasy.dragons-and-wyrms.chapter.10-entry-authoring-worksheet",
+          "title": "10. Entry authoring worksheet",
+          "anchor": "10-entry-authoring-worksheet",
+          "kind": "chapter"
+        }
+      ],
+      "entryIndexStatus": "indexed"
     },
     {
       "id": "fsm-dungeon.fantasy.ruins-and-lost-places",
@@ -100,8 +216,69 @@
       "status": "draft",
       "source": "docs/books/ruins-and-lost-places.md",
       "descriptor": "docs/books/ruins-and-lost-places.book.json",
-      "entries": [],
-      "entryIndexStatus": "not-indexed"
+      "entries": [
+        {
+          "id": "fsm-dungeon.fantasy.ruins-and-lost-places.chapter.1-the-life-of-a-place",
+          "title": "1. The life of a place",
+          "anchor": "1-the-life-of-a-place",
+          "kind": "chapter"
+        },
+        {
+          "id": "fsm-dungeon.fantasy.ruins-and-lost-places.chapter.2-purpose-leaves-a-spatial-signature",
+          "title": "2. Purpose leaves a spatial signature",
+          "anchor": "2-purpose-leaves-a-spatial-signature",
+          "kind": "chapter"
+        },
+        {
+          "id": "fsm-dungeon.fantasy.ruins-and-lost-places.chapter.3-materials-and-construction-evidence",
+          "title": "3. Materials and construction evidence",
+          "anchor": "3-materials-and-construction-evidence",
+          "kind": "chapter"
+        },
+        {
+          "id": "fsm-dungeon.fantasy.ruins-and-lost-places.chapter.4-abandonment-is-an-explanation-to-investigate",
+          "title": "4. Abandonment is an explanation to investigate",
+          "anchor": "4-abandonment-is-an-explanation-to-investigate",
+          "kind": "chapter"
+        },
+        {
+          "id": "fsm-dungeon.fantasy.ruins-and-lost-places.chapter.5-the-present-ecosystem",
+          "title": "5. The present ecosystem",
+          "anchor": "5-the-present-ecosystem",
+          "kind": "chapter"
+        },
+        {
+          "id": "fsm-dungeon.fantasy.ruins-and-lost-places.chapter.6-evidence-interpretation-and-hidden-truth",
+          "title": "6. Evidence, interpretation, and hidden truth",
+          "anchor": "6-evidence-interpretation-and-hidden-truth",
+          "kind": "chapter"
+        },
+        {
+          "id": "fsm-dungeon.fantasy.ruins-and-lost-places.chapter.7-access-hazards-and-choices",
+          "title": "7. Access, hazards, and choices",
+          "anchor": "7-access-hazards-and-choices",
+          "kind": "chapter"
+        },
+        {
+          "id": "fsm-dungeon.fantasy.ruins-and-lost-places.chapter.8-ruins-and-stories",
+          "title": "8. Ruins and stories",
+          "anchor": "8-ruins-and-stories",
+          "kind": "chapter"
+        },
+        {
+          "id": "fsm-dungeon.fantasy.ruins-and-lost-places.chapter.9-lod-progression",
+          "title": "9. LOD progression",
+          "anchor": "9-lod-progression",
+          "kind": "chapter"
+        },
+        {
+          "id": "fsm-dungeon.fantasy.ruins-and-lost-places.chapter.10-site-authoring-worksheet",
+          "title": "10. Site authoring worksheet",
+          "anchor": "10-site-authoring-worksheet",
+          "kind": "chapter"
+        }
+      ],
+      "entryIndexStatus": "indexed"
     },
     {
       "id": "fsm-dungeon.domain.underground-environments",
@@ -111,8 +288,87 @@
       "status": "draft",
       "source": "docs/books/underground-environments.md",
       "descriptor": "docs/books/underground-environments.book.json",
-      "entries": [],
-      "entryIndexStatus": "not-indexed"
+      "entries": [
+        {
+          "id": "fsm-dungeon.domain.underground-environments.chapter.1-environmental-identity-and-origin",
+          "title": "1. Environmental identity and origin",
+          "anchor": "1-environmental-identity-and-origin",
+          "kind": "chapter"
+        },
+        {
+          "id": "fsm-dungeon.domain.underground-environments.chapter.2-space-is-continuous-and-three-dimensional",
+          "title": "2. Space is continuous and three-dimensional",
+          "anchor": "2-space-is-continuous-and-three-dimensional",
+          "kind": "chapter"
+        },
+        {
+          "id": "fsm-dungeon.domain.underground-environments.chapter.3-substrate-handoff-and-coordinate-truth",
+          "title": "3. Substrate handoff and coordinate truth",
+          "anchor": "3-substrate-handoff-and-coordinate-truth",
+          "kind": "chapter"
+        },
+        {
+          "id": "fsm-dungeon.domain.underground-environments.chapter.4-provenance-natural-excavated-and-constructed",
+          "title": "4. Provenance: natural, excavated, and constructed",
+          "anchor": "4-provenance-natural-excavated-and-constructed",
+          "kind": "chapter"
+        },
+        {
+          "id": "fsm-dungeon.domain.underground-environments.chapter.5-environmental-state",
+          "title": "5. Environmental state",
+          "anchor": "5-environmental-state",
+          "kind": "chapter"
+        },
+        {
+          "id": "fsm-dungeon.domain.underground-environments.chapter.6-connectivity-and-validation-invariants",
+          "title": "6. Connectivity and validation invariants",
+          "anchor": "6-connectivity-and-validation-invariants",
+          "kind": "chapter"
+        },
+        {
+          "id": "fsm-dungeon.domain.underground-environments.chapter.7-environmental-processes-and-fidelity",
+          "title": "7. Environmental processes and fidelity",
+          "anchor": "7-environmental-processes-and-fidelity",
+          "kind": "chapter"
+        },
+        {
+          "id": "fsm-dungeon.domain.underground-environments.chapter.8-observer-visibility-and-illumination",
+          "title": "8. Observer, visibility, and illumination",
+          "anchor": "8-observer-visibility-and-illumination",
+          "kind": "chapter"
+        },
+        {
+          "id": "fsm-dungeon.domain.underground-environments.chapter.9-materials-and-environmental-evidence",
+          "title": "9. Materials and environmental evidence",
+          "anchor": "9-materials-and-environmental-evidence",
+          "kind": "chapter"
+        },
+        {
+          "id": "fsm-dungeon.domain.underground-environments.chapter.10-hazards-and-resource-context",
+          "title": "10. Hazards and resource context",
+          "anchor": "10-hazards-and-resource-context",
+          "kind": "chapter"
+        },
+        {
+          "id": "fsm-dungeon.domain.underground-environments.chapter.11-sourcebook-to-implementation-map",
+          "title": "11. Sourcebook-to-implementation map",
+          "anchor": "11-sourcebook-to-implementation-map",
+          "kind": "chapter"
+        },
+        {
+          "id": "fsm-dungeon.domain.underground-environments.chapter.12-first-proving-scenario-dwarven-mountain-fortress",
+          "title": "12. First proving scenario: Dwarven Mountain Fortress",
+          "anchor": "12-first-proving-scenario-dwarven-mountain-fortress",
+          "kind": "chapter"
+        },
+        {
+          "id": "fsm-dungeon.domain.underground-environments.chapter.13-non-goals-and-ownership-guardrails",
+          "title": "13. Non-goals and ownership guardrails",
+          "anchor": "13-non-goals-and-ownership-guardrails",
+          "kind": "chapter"
+        }
+      ],
+      "entryIndexStatus": "indexed"
     }
   ],
   "storySeeds": [
