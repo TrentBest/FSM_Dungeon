@@ -40,8 +40,9 @@ async function main() {
 
     await page.locator("#search").fill("Gloamback");
     assert.equal(await page.locator(".book-card").count(), 1, "search should isolate the bestiary");
-    const gloamback = page.locator(".entry-link");
-    assert.equal(await gloamback.count(), 1);
+    assert.equal(await page.locator(".entry-link").count(), 3, "the bestiary should expose all three indexed creatures");
+    const gloamback = page.locator(".entry-link").filter({ hasText: "Gloamback" });
+    assert.equal(await gloamback.count(), 1, "the Gloamback entry should resolve uniquely");
     assert.match(await gloamback.getAttribute("href"), /docs\/books\/bestiary\.md#gloamback$/);
 
     await page.locator("#search").fill("");
