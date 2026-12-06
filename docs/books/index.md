@@ -58,6 +58,10 @@ Higher LOD adds detail; it does not retroactively make every lower-LOD observer 
 - [The Broken Star](../stories/the-broken-star.md) — an original, system-neutral fantasy campaign seed designed to be expanded in StoryBuilder.
 - [The Pass That Went Quiet](../stories/the-pass-that-went-quiet.md) — a playable opening adventure packet with branching scenes, quests, clues, and optional modules.
 
+## Machine-readable sourcebook catalogue
+
+The [canonical sourcebook catalogue](catalog.json) publishes stable book identities and versioned metadata for all six books. It currently indexes selected named entries from **Elves: Peoples of the Long Memory** and **The Living Bestiary**; the other books are explicitly marked `not-indexed` until their entry references are authored and validated. Each entry ID is stable independently of its Markdown heading anchor. Consumers should pin the exact repository commit and book version; do not treat a mutable `development` URL as an immutable edition.
+
 ## Validation
 
 The canonical declaration is `.surps/participation.json`. Its six book entries bind each stable ID to one Markdown source, one `.book.json` descriptor, and one distinct cover. Descriptors also reference the shared LOD badge asset appropriate to their declared level.
