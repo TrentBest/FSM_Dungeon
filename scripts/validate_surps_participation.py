@@ -124,7 +124,6 @@ def main() -> int:
             fail(errors, f"{label}.entries: must be an array")
             entries = []
         index_status = item.get("entryIndexStatus")
-        expected_status = "partial" if entries else "not-indexed"
         if index_status not in {"indexed", "partial", "not-indexed"}:
             fail(errors, f"{label}.entryIndexStatus: invalid status")
         elif index_status == "not-indexed" and entries:
@@ -137,10 +136,10 @@ def main() -> int:
             continue
         source = source_path.read_text(encoding="utf-8")
         headings = {}
-        for match in re.finditer(r"^#{2,6}\\s+(.+?)\\s*#*\\s*$", source, re.MULTILINE):
+        for match in re.finditer(r"^#{2,6}\s+(.+?)\s*#*\s*$", source, re.MULTILINE):
             heading = match.group(1).strip()
-            slug = re.sub(r"[^\\w\\- ]", "", heading.lower())
-            slug = re.sub(r"\\s+", "-", slug)
+            slug = re.sub(r"[^\w -]", "", heading.lower())
+            slug = re.sub(r"\s+", "-", slug)
             slug = re.sub(r"-+", "-", slug).strip("-")
             headings[slug] = heading
         for entry_index, entry in enumerate(entries):
