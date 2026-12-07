@@ -54,7 +54,15 @@ public sealed class DungeonMechanismState
         ArgumentNullException.ThrowIfNull(topology);
         ArgumentNullException.ThrowIfNull(mechanisms);
         Topology = topology;
-        Mechanisms = Array.AsReadOnly(mechanisms.ToArray());
+        var supplied = mechanisms.ToArray();
+        if (supplied.Any(item => item is null))
+            throw new ArgumentException("Mechanism definitions cannot contain null entries.", nameof(mechanisms));
+        if (supplied.Any(item => item.Effects is null))
+            throw new ArgumentException("Mechanism effect collections cannot be null.", nameof(mechanisms));
+        Mechanisms = Array.AsReadOnly(supplied.Select(item => item with
+        {
+            Effects = Array.AsReadOnly(item.Effects.ToArray())
+        }).ToArray());
         Events = Array.AsReadOnly(Array.Empty<DungeonMechanismEvent>());
         ValidateDefinitions();
         _activationCounts = new Dictionary<string, int>(StringComparer.Ordinal);
@@ -139,6 +147,9 @@ public sealed class DungeonMechanismState
     {
         var canonical = new
         {
+            Regions = Topology.Regions.OrderBy(item => item.Id, StringComparer.Ordinal),
+            Features = Topology.Features.OrderBy(item => item.Id, StringComparer.Ordinal),
+            Connections = Topology.Connections.OrderBy(item => item.Id, StringComparer.Ordinal),
             Mechanisms = Mechanisms.OrderBy(item => item.Id, StringComparer.Ordinal),
             ActivationCounts = _activationCounts.OrderBy(item => item.Key, StringComparer.Ordinal),
             Events
@@ -163,10 +174,10 @@ public sealed class DungeonMechanismState
                 || mechanism.Trigger is null
                 || string.IsNullOrWhiteSpace(mechanism.Trigger.Id)
                 || string.IsNullOrWhiteSpace(mechanism.Trigger.Kind)
-                || string.IsNullOrWhiteSpace(mechanism.Trigger.TargetId)
+                || !string.Equals(mechanism.Trigger.TargetId, mechanism.FeatureId, StringComparison.Ordinal)
                 || mechanism.Effects is null
                 || mechanism.Effects.Count == 0)
-                throw new ArgumentException($"Mechanism '{mechanism.Id}' has incomplete or invalid spatial/trigger/effect references.", nameof(Mechanisms));
+                throw new ArgumentException($"Mechanism '{mechanism.Id}' has incomplete or invalid spatial/trigger/effect references; its trigger target must identify its anchored feature.", nameof(Mechanisms));
 
             var feature = Topology.Features.Single(item => item.Id == mechanism.FeatureId);
             if (feature.RegionId is not null && feature.RegionId != mechanism.RegionId)
