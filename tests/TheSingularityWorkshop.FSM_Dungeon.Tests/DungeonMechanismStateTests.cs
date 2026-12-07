@@ -104,4 +104,55 @@ public sealed class DungeonMechanismStateTests
 
         Assert.Throws<ArgumentException>(() => new DungeonMechanismState(CreateTopology(), [definition]));
     }
+
+    [Fact]
+    public void Trigger_target_must_resolve_to_the_mechanisms_anchored_feature()
+    {
+        var definition = new DungeonMechanismDefinition(
+            "bad-target", "pressure-slab", "gallery",
+            new DungeonMechanismTrigger("trigger", "contact", "missing-feature"), true,
+            [new DungeonMechanismEffect("environment.request", "gallery.air", "change", null, "Test.")]);
+
+        var error = Assert.Throws<ArgumentException>(
+            () => new DungeonMechanismState(CreateTopology(), [definition]));
+        Assert.Contains("trigger target", error.Message);
+    }
+
+    [Fact]
+    public void Mechanism_digest_includes_the_authoritative_topology()
+    {
+        var original = CreateState();
+        var changedTopology = new SpatialTopology(
+            CreateTopology().Regions,
+            [new SpatialFeature("pressure-slab", "mechanism", "Pressure Slab", "gallery", false,
+                "Installed by the original builders.")]);
+        var definition = new DungeonMechanismDefinition(
+            "counterweight-trap", "pressure-slab", "gallery",
+            new DungeonMechanismTrigger("step-on-slab", "contact", "pressure-slab"), true,
+            [
+                new DungeonMechanismEffect("environment.condition.request", "gallery.air-pressure", "increase", "kPa", "A counterweight releases into the ventilation shaft."),
+                new DungeonMechanismEffect("actor.consequence.request", "surps.actor.external", "evaluate-impact", null, "A falling counterweight may affect an occupant.")
+            ]);
+        var changed = new DungeonMechanismState(changedTopology, [definition]);
+
+        Assert.NotEqual(original.ComputeStateDigest(), changed.ComputeStateDigest());
+    }
+
+    [Fact]
+    public void Mechanism_effect_definitions_are_snapshotted_at_construction()
+    {
+        var effects = new List<DungeonMechanismEffect>
+        {
+            new("environment.request", "gallery.air", "change", null, "Initial effect.")
+        };
+        var definition = new DungeonMechanismDefinition(
+            "snapshot-test", "pressure-slab", "gallery",
+            new DungeonMechanismTrigger("snapshot-trigger", "contact", "pressure-slab"), true,
+            effects);
+        var state = new DungeonMechanismState(CreateTopology(), [definition]);
+        effects.Add(new("environment.request", "gallery.water", "change", null, "Mutated after construction."));
+
+        Assert.Single(state.Mechanisms[0].Effects);
+        Assert.Single(state.Trigger("snapshot-trigger", "actor.external", "gallery").Events);
+    }
 }
