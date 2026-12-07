@@ -141,6 +141,14 @@ No model output directly mutates authoritative state. Unknown values remain expl
 
 AI-generated worlds must pass the same deterministic validation and invariant checks as procedurally generated worlds.
 
+## Labyrinths, mazes, and spatial ownership
+
+A labyrinth is an environmental structure, not a rendering primitive. FSM_Dungeon owns the authoritative spatial facts that make it navigable: regions, passages, junctions, barriers, doors, vertical connections, traversability, provenance, and the relationships among them. A maze is one possible topology and may be authored, generated locally, or imported through a validated topology contract.
+
+The maze-generation algorithm is not inherently Dungeon-specific. If it is useful for caves, building plans, outdoor navigation, puzzles, or other domains, a reusable procedural-generation capability may produce a candidate topology. FSM_Dungeon validates and owns the resulting dungeon structure once accepted. The generator must not become a second authority for region identity, connection state, or traversal rules.
+
+Rendering is downstream. Renderer turns the observer and spatial scene into a view; Visualize manifests that view. Neither layer decides whether a passage exists or whether a door is traversable. A 2D maze grid can be one projection or authoring aid, but it is not the complete world model: the domain must retain 3D placement and vertical relationships where the environment requires them.
+
 ## Renderer and Visualization
 
 The domain remains independent of rendering. FSM_Dungeon supplies stable world identities, spatial topology, provenance, and environmental observations. Renderer selects observer-relative computational representation; Visualize manifests the resulting frame through a supported backend; the Descent host owns camera/input, discovery, audio, and narrative.
