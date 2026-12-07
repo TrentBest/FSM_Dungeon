@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#080d13">
-<title>The Descent — FSM_Dungeon</title>
+<title>The Delve — FSM_Dungeon</title>
 <style>
 :root{color-scheme:dark;--ink:#e8e2d7;--muted:#a9a69e;--gold:#d7ad70;--line:#39414a;--panel:#111922;--mint:#9acbb5}
 *{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#080d13;color:var(--ink);font:15px/1.5 system-ui,Segoe UI,sans-serif}body{overflow-x:hidden}
@@ -37,13 +37,13 @@ main{width:min(1440px,100%);margin:auto;padding:18px;display:grid;grid-template-
 </head>
 <body>
 <div class="shell">
-<div class="top"><div class="brand">FSM_Dungeon · Field expedition</div><nav><a href="the-descent.html">PLAY THE DESCENT</a><a href="index.html">Surface</a><a href="capability-atlas.html">Field notes</a><a href="books/underground-environments.md">Sourcebook</a><a href="https://github.com/TrentBest/FSM_Dungeon/tree/development">Source</a></nav><button class="sound-toggle" id="sound-toggle" type="button" aria-pressed="true">SOUND · ON</button></div>
+<div class="top"><div class="brand">FSM_Dungeon · The Delve</div><nav><a href="the-descent.html">PLAY THE DESCENT</a><a href="index.html">Surface</a><a href="capability-atlas.html">Field notes</a><a href="books/underground-environments.md">Sourcebook</a><a href="https://github.com/TrentBest/FSM_Dungeon/tree/development">Source</a></nav><button class="sound-toggle" id="sound-toggle" type="button" aria-pressed="true">SOUND · ON</button></div>
 <main>
 <section class="stage" aria-label="First-person dungeon exploration">
 <canvas id="view" aria-label="First-person view through an explorable underground environment"></canvas><div class="chamber-caption" id="chamber-caption" aria-live="polite">The passage opens…</div><div class="vignette"></div>
 <div class="hud"><div class="hudtop"><span class="chip" id="depth">DEPTH 01 · THE THRESHOLD</span><span class="chip" id="discoveries">0 / 7 DISCOVERED</span></div><div class="crosshair"></div><div class="prompt" id="prompt">E · Examine</div><div class="bottom-hud"><span class="coordinates" id="position">X 2 · Y 2</span><span class="coordinates" id="heading">FACING E · 000°</span><span class="coordinates">W / S MOVE · A / D STRAFE · ← / → TURN</span></div></div>
 <div class="mobile-controls"><div class="pad"><button data-key="w">↑</button><button data-key="a">←</button><button data-key="s">↓</button><button data-key="d">→</button></div><div class="actions"><button id="mobile-use">EXAMINE</button></div></div>
-<div class="cinema" id="cinema" aria-live="polite"><div class="torch-glow" id="torch-glow"></div><div class="guide" id="guide" aria-hidden="true"></div><div class="cinema-copy" id="cinema-copy"><span class="cinema-kicker">Somewhere beneath the surface</span><span id="cinema-words">Listen.</span></div><div class="cinema-subtitle" id="cinema-subtitle"></div></div><div class="intro" id="intro"><div class="intro-inner"><div class="sig">An expedition into FSM_Dungeon</div><h1>The Descent</h1><p>The deep is not empty. A stonebound watcher keeps to the first passage; other traces wait farther below. The place itself is the discovery. Walk its passages. Read the stone. Follow the water—and observe what has made a home here.</p><p><small>Move immediately with W/S (forward/back) and A/D (strafe). Use ←/→ to turn, click the floor to walk there, and press E near a room or landmark to examine it. Right-click the view to enable mouse look. Your discoveries stay with you as you descend.</small></p><button id="begin">Begin in darkness</button></div></div>
+<div class="cinema" id="cinema" aria-live="polite"><div class="torch-glow" id="torch-glow"></div><div class="guide" id="guide" aria-hidden="true"></div><div class="cinema-copy" id="cinema-copy"><span class="cinema-kicker">Somewhere beneath the surface</span><span id="cinema-words">Listen.</span></div><div class="cinema-subtitle" id="cinema-subtitle"></div></div><div class="intro" id="intro"><div class="intro-inner"><div class="sig">An expedition into FSM_Dungeon</div><h1>The Delve</h1><p>The deep is not empty. A stonebound watcher keeps to the first passage; other traces wait farther below. The place itself is the discovery. Walk its passages. Read the stone. Follow the water—and observe what has made a home here.</p><p><small>Move immediately with W/S (forward/back) and A/D (strafe). Use ←/→ to turn, click the floor to walk there, and press E near a room or landmark to examine it. Right-click the view to enable mouse look. Your discoveries stay with you as you descend.</small></p><button id="begin">Begin in darkness</button></div></div>
 </section>
 <aside class="side">
 <section class="panel story" aria-live="polite"><div class="kicker" id="chapter">FIELD JOURNAL · ENTRY 00</div><h1 id="room-title">The Threshold</h1><div class="body" id="story"><p>The passage waits beyond the light.</p></div><div class="progress"><span id="progress"></span></div><p class="room-count" id="room-status">The expedition has not begun.</p></section>
@@ -52,7 +52,7 @@ main{width:min(1440px,100%);margin:auto;padding:18px;display:grid;grid-template-
 <section class="panel"><h2>What is this experience?</h2><p style="font-size:.82rem">A first-person exploration layer over documented Dungeon concepts and proofs. Navigation geometry and the visible Stonebound Watcher are authored teaching fixtures—not a generated world or live SURPS simulation. The watcher is a presentation-only observation fixture; it has no combat behavior or duplicate actor ontology.</p><p style="font-size:.82rem"><a href="capability-atlas.html">Inspect what is implemented</a> · <a href="books/underground-environments.md">Read the domain sourcebook</a></p></section>
 </aside>
 </main>
-<div class="footer"><span>THE DESCENT · A WALK THROUGH CAUSE, SPACE, AND CONSEQUENCE</span><span>Original browser experience · authored inhabitants, no combat, no external assets</span></div>
+<div class="footer"><span>THE DELVE · A WALK THROUGH CAUSE, SPACE, AND CONSEQUENCE</span><span>Original browser experience · authored inhabitants, no combat, no external assets</span></div>
 </div>
 <script>
 (()=>{
