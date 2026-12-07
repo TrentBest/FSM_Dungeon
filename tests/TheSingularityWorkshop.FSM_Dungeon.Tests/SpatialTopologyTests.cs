@@ -75,6 +75,31 @@ public sealed class SpatialTopologyTests
     }
 
     [Fact]
+    public void Required_crossing_feature_must_be_anchored_to_an_endpoint_region()
+    {
+        var regions = new[]
+        {
+            new SpatialRegion("west", "West", new(0, 0, 0), new(4, 3, 4), 0, "Natural cavern."),
+            new SpatialRegion("east", "East", new(8, 0, 0), new(4, 3, 4), 0, "Excavated chamber."),
+            new SpatialRegion("remote", "Remote", new(20, 0, 0), new(4, 3, 4), 0, "Constructed room.")
+        };
+        var features = new[]
+        {
+            new SpatialFeature("remote-gate", "gate", "Remote Gate", "remote", true,
+                "Installed in a separate room, not at this crossing.")
+        };
+        var connections = new[]
+        {
+            new SpatialConnection("west-east", "west", "east", "walk", "remote-gate")
+        };
+
+        var error = Assert.Throws<ArgumentException>(() =>
+            new SpatialTopology(regions, features, connections));
+
+        Assert.Contains("endpoint regions", error.Message);
+    }
+
+    [Fact]
     public void Rejects_connections_to_unknown_regions_and_features()
     {
         Assert.Throws<ArgumentException>(() => new SpatialTopology(
