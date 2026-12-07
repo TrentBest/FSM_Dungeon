@@ -108,7 +108,7 @@ The first scenario execution surface is `DungeonScenarioState`. It is an immutab
 - `Interact` can make a local feature or a feature on an adjacent crossing operational, allowing a host to express opening a door without changing spatial geometry.
 - `Recover` records a cache recovery only when the actor occupies the cache's authoritative region.
 - Commands use contiguous, one-based sequence numbers. Each successful command returns a new state; rejected commands leave the prior snapshot unchanged.
-- `ComputeStateDigest` hashes a canonical ordering of topology, actor placement, observer knowledge, recovered caches, and the command log to support deterministic replay comparisons.
+- `ComputeStateDigest` hashes a canonical ordering of the actor-reference definitions, cache definitions, topology, actor placement, observer knowledge, recovered caches, and command log. Changing an external actor identity or a cache's content reference therefore changes the digest even when the current positions are identical.
 
 This is a deliberately bounded execution kernel, not a complete game rules engine. `DungeonScenarioEvaluator` evaluates explicit cache-recovery and connection-traversability predicates without mutating the world snapshot. Outcome candidates require all declared objective predicates; the most specific matching candidate wins, with declaration order as a deterministic tie-breaker. The sample host deserializes the fixture, replays commands, evaluates objectives, selects the outcome, and emits a machine-readable proof. Combat, trap effects, actor decision-making, and a general-purpose scenario schema remain separate future layers. The grid in a scenario remains a presentation projection only.
 
