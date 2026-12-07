@@ -74,12 +74,14 @@ async function main() {
     await page.locator('[data-key="arrowleft"]').dispatchEvent("pointerup");
     await page.waitForTimeout(80);
     const northView = await centerWallBrightness();
+    assert.match(await page.locator("#heading").textContent(), /FACING N ·/, "left turn should rotate the camera from east toward north");
 
     await page.keyboard.down("ArrowRight");
     await page.waitForTimeout(1520);
     await page.keyboard.up("ArrowRight");
     await page.waitForTimeout(80);
     const southView = await centerWallBrightness();
+    assert.match(await page.locator("#heading").textContent(), /FACING S ·/, "right turn should rotate the camera from north toward south");
     assert.ok(northView > southView + 10,
       "left should face north toward the close wall while right faces south toward the farther corridor wall; north=" +
       northView + "; south=" + southView);
