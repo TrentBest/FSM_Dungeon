@@ -226,7 +226,7 @@ Keep illumination, geometric visibility, observer perception, and rendering sepa
 
 ## Continuous spatial topology proof
 
-The new engine-independent spatial primitives represent a region with a 3D origin, extent, floor elevation, and formation reason. Spatial features remain extensible semantic records (for example, a chasm, bridge, ladder, gate, or collapse), while connections separately declare adjacency and a traversal mode. A connection may depend on an operational crossing feature.
+The new engine-independent spatial primitives represent a region with a 3D origin, extent, floor elevation, and formation reason. Spatial features remain extensible semantic records (for example, a chasm, bridge, ladder, gate, or collapse), while connections separately declare adjacency and a traversal mode. A connection may depend on an operational crossing feature. When a connection names a required crossing feature, that feature must exist and must either be unlocated or anchored to one of that connection's endpoint regions; a feature in a remote region cannot silently gate an unrelated crossing. This is enforced by `SpatialTopology` construction and covered by a negative test.
 
 `SpatialTopology.WithFeatureOperationalState` creates a new snapshot rather than mutating the prior one. The initial tests prove that destroying a bridge removes traversal across the fissure but does not remove either ledge, the chasm, or the original snapshot's bridge state. A vertical ladder connection remains independently usable.
 
