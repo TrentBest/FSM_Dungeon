@@ -102,6 +102,16 @@ public sealed class SpatialTopology
         if (Connections.Any(connection => connection.RequiredFeatureId is not null
             && !featureIds.Contains(connection.RequiredFeatureId)))
             throw new ArgumentException("A connection's required crossing feature must exist.", nameof(connections));
+        foreach (var connection in Connections.Where(item => item.RequiredFeatureId is not null))
+        {
+            var feature = Features.Single(item => item.Id == connection.RequiredFeatureId);
+            if (feature.RegionId is not null
+                && feature.RegionId != connection.FromRegionId
+                && feature.RegionId != connection.ToRegionId)
+                throw new ArgumentException(
+                    $"Required crossing feature '{feature.Id}' must be unlocated or anchored to one of connection '{connection.Id}'s endpoint regions.",
+                    nameof(connections));
+        }
     }
 
     public IReadOnlyList<SpatialRegion> Regions { get; }
