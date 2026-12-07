@@ -219,6 +219,8 @@ public sealed class DungeonScenarioState
     {
         var canonicalState = new
         {
+            Actors = Actors.OrderBy(item => item.Id, StringComparer.Ordinal),
+            Caches = Caches.OrderBy(item => item.Id, StringComparer.Ordinal),
             Regions = Topology.Regions.OrderBy(item => item.Id, StringComparer.Ordinal),
             Features = Topology.Features.OrderBy(item => item.Id, StringComparer.Ordinal),
             Connections = Topology.Connections.OrderBy(item => item.Id, StringComparer.Ordinal),
