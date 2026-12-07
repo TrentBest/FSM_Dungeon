@@ -46,8 +46,8 @@ async function main() {
     });
     assert.ok(watcherPixels > 4, "the Stonebound Watcher should contribute visible ember pixels from the starting approach: " + watcherPixels);
 
-    const floorColorCount = await page.locator("#view").evaluate(canvas => { const ctx=canvas.getContext("2d"), y=Math.floor(canvas.height*.88), colors=new Set(); for(let x=0;x<canvas.width;x+=3){const p=ctx.getImageData(x,y,1,1).data;colors.add(p[0]+","+p[1]+","+p[2]);} return colors.size; });
-    assert.ok(floorColorCount > 8, "the floor should show perspective-projected, world-anchored stone variation; unique samples: " + floorColorCount);
+    const floorColorCount = await page.locator("#view").evaluate(canvas => { const ctx=canvas.getContext("2d"), colors=new Set(); for(const fraction of [.62,.7,.78,.86,.94]){const y=Math.floor(canvas.height*fraction);for(let x=0;x<canvas.width;x+=3){const p=ctx.getImageData(x,y,1,1).data;colors.add(p[0]+","+p[1]+","+p[2]);}} return colors.size; });
+    assert.ok(floorColorCount > 20, "the floor should show perspective-projected, world-anchored stone variation; unique samples: " + floorColorCount);
 
     const watcherPose = () => page.locator("#view").evaluate(canvas => {
       const context = canvas.getContext("2d"), x0 = Math.floor(canvas.width * .42), x1 = Math.floor(canvas.width * .58);
