@@ -163,6 +163,29 @@ public sealed class DungeonScenarioStateTests
     }
 
     [Fact]
+    public void State_digest_includes_external_actor_and_cache_definitions()
+    {
+        var original = CreateScenario();
+        var changedActorIdentity = new DungeonScenarioState(
+            original.Topology,
+            [
+                new DungeonScenarioActorReference("party", "surps.party.different-party", "entry"),
+                new DungeonScenarioActorReference("sentinel", "surps.actor.test-sentinel", "vault")
+            ],
+            [new DungeonScenarioCache("survey-ledger", "vault", "content.survey-ledger", "Stored by the original surveyors.")]);
+        var changedCacheContent = new DungeonScenarioState(
+            original.Topology,
+            [
+                new DungeonScenarioActorReference("party", "surps.party.test-party", "entry"),
+                new DungeonScenarioActorReference("sentinel", "surps.actor.test-sentinel", "vault")
+            ],
+            [new DungeonScenarioCache("survey-ledger", "vault", "content.different-ledger", "Stored by the original surveyors.")]);
+
+        Assert.NotEqual(original.ComputeStateDigest(), changedActorIdentity.ComputeStateDigest());
+        Assert.NotEqual(original.ComputeStateDigest(), changedCacheContent.ComputeStateDigest());
+    }
+
+    [Fact]
     public void Different_authoritative_states_produce_different_digests()
     {
         var initial = CreateScenario();
