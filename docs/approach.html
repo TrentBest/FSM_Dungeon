@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080b12">
+<title>The Threshold — An Arrival at FSM_Dungeon</title>
+<meta name="description" content="A first-person approach to the entrance of an original underground world. The visitor chooses whether to enter.">
+<style>
+:root{color-scheme:dark;--gold:#d6b17b;--pale:#e8dfcf;--muted:#a9a9a6;--line:#78654d}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080b12;color:var(--pale);font:15px/1.5 system-ui,Segoe UI,sans-serif}
+button,a{font:inherit}
+#world{position:fixed;inset:0;width:100%;height:100%;display:block;background:#090d15}
+.vignette{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 46%,transparent 28%,#02040a55 78%,#02040aaf 130%),linear-gradient(0deg,#03050b88,transparent 32%,#03050b22)}
+.grain{position:fixed;inset:0;pointer-events:none;opacity:.12;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.92' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.28'/%3E%3C/svg%3E");mix-blend-mode:screen}
+.topline{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:18px 24px;z-index:4;color:#d7c8ae;text-transform:uppercase;letter-spacing:.2em;font-size:.68rem;text-shadow:0 2px 12px #000}
+.topline a{color:inherit;text-decoration:none;border-bottom:1px solid #d7c8ae66;padding-bottom:3px}
+.hud{position:fixed;left:24px;right:24px;bottom:20px;display:flex;align-items:end;justify-content:space-between;gap:16px;z-index:4;text-shadow:0 2px 12px #000}
+.hint{color:#d4c9b8;font-size:.75rem;letter-spacing:.08em}
+.status{color:#c4b69f;font: .68rem ui-monospace,monospace;letter-spacing:.12em}
+.center-mark{position:fixed;left:50%;top:50%;width:5px;height:5px;border-radius:50%;background:#e7d5b5aa;box-shadow:0 0 8px #e7d5b5;transform:translate(-50%,-50%);opacity:.6;z-index:3;pointer-events:none}
+.story{position:fixed;z-index:5;left:50%;top:42%;transform:translate(-50%,-50%);width:min(760px,calc(100% - 36px));text-align:center;pointer-events:none;text-shadow:0 3px 24px #000}
+.story .eyebrow{font-size:.68rem;letter-spacing:.35em;text-transform:uppercase;color:#dfbd8c}
+.story h1{font:400 clamp(2.8rem,8vw,6.6rem)/.94 Georgia,serif;letter-spacing:-.045em;margin:18px 0;color:#f0e7d8}
+.story p{max-width:640px;margin:0 auto;color:#ded4c5;font:clamp(1rem,2vw,1.2rem)/1.75 Georgia,serif}
+.story .sub{margin-top:16px;color:#b8b0a4;font: .72rem/1.5 system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase}
+.story.fade{opacity:0;transition:opacity 2s ease}
+.gate-choice{position:fixed;z-index:6;left:50%;bottom:12%;transform:translateX(-50%);display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;width:min(680px,calc(100% - 30px));opacity:0;pointer-events:none;transition:opacity 1.2s}
+.gate-choice.visible{opacity:1;pointer-events:auto}
+.gate-choice button,.gate-choice a{background:#0a0e16d9;border:1px solid #b99a6c;color:#f0dfc4;padding:12px 18px;text-decoration:none;letter-spacing:.1em;text-transform:uppercase;font-size:.72rem;cursor:pointer;backdrop-filter:blur(8px)}
+.gate-choice button.primary{background:#c19a65;color:#17120c;border-color:#d8b681;font-weight:800}
+.gate-choice button:hover,.gate-choice a:hover{background:#e0c18d;color:#17120c}
+.title-card{position:fixed;z-index:8;inset:0;display:grid;place-items:center;background:linear-gradient(180deg,#070b13e8,#070b13a8 60%,#070b13e8);padding:24px;transition:opacity 1.4s,visibility 1.4s}
+.title-card.hidden{opacity:0;visibility:hidden;pointer-events:none}
+.title-inner{max-width:700px;text-align:center}
+.title-inner .sig{font-size:.66rem;letter-spacing:.34em;color:var(--gold);text-transform:uppercase}
+.title-inner h2{font:400 clamp(2.6rem,8vw,5.7rem)/.96 Georgia,serif;margin:18px 0;color:#f0e7d8}
+.title-inner p{font:1.08rem/1.8 Georgia,serif;color:#c7c0b5}
+.title-inner button{margin-top:18px;background:#c49d69;border:1px solid #e3c18d;color:#19140e;padding:14px 25px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;cursor:pointer}
+.title-inner small{display:block;color:#99958e;margin-top:16px;font-size:.75rem}
+@media(max-width:650px){.topline{padding:13px 14px;font-size:.58rem}.hud{left:14px;right:14px;bottom:12px;align-items:start;flex-direction:column}.story{top:36%}.gate-choice{bottom:13%}.gate-choice button,.gate-choice a{padding:11px 13px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="world" aria-label="First-person view of a mountain pass and the ancient entrance to an underground place"></canvas>
+<div class="vignette"></div><div class="grain"></div>
+<div class="topline"><span>FSM_DUNGEON · FIELD ENTRY 001</span><a href="index.html">Return to the surface record</a></div>
+<div class="center-mark"></div>
+<section class="story" id="story" aria-live="polite">
+<div class="eyebrow" id="chapter">THE LAST ROAD · DUSK</div>
+<h1 id="line">The mountain remembers.</h1>
+<p id="narration">Three days beyond the last settled road, the guide turned back. You continued—not for gold, nor glory, but because the sealed survey carried your family's mark, and the signal beneath the mountain had begun again.</p>
+<div class="sub" id="subtitle">A journey ends here. Something older begins.</div>
+</section>
+<div class="gate-choice" id="choice">
+<button class="primary" id="enter">Cross the threshold</button>
+<button id="remain">Remain outside</button>
+<a href="index.html">Leave the expedition</a>
+</div>
+<div class="hud"><div class="hint" id="controls">W / S · WALK &nbsp; A / D · TURN &nbsp; MOUSE · LOOK &nbsp; E · EXAMINE</div><div class="status" id="status">ARRIVAL SEQUENCE · NO INPUT REQUIRED</div></div>
+<div class="title-card" id="title-card"><div class="title-inner">
+<div class="sig">An original first-person world · FSM_Dungeon</div>
+<h2>The Threshold</h2>
+<p>The road has narrowed to a track of broken stone. Wind moves through the high pass. Far below, the world you know is disappearing into dusk. Ahead, a door cut into the mountain waits in darkness.</p>
+<p>You have come for a reason. The world will not decide what you do next.</p>
+<button id="begin">Begin the approach</button>
+<small>Sound is optional and begins only after your interaction. You may look around, walk the final stretch, or leave at any time.</small>
+</div></div>
+<script>
+(()=>{"use strict";
+const canvas=document.getElementById("world"),ctx=canvas.getContext("2d"),$=id=>document.getElementById(id);
+let w=0,h=0,dpr=1,started=false,choiceShown=false,entered=false,locked=false,last=0,elapsed=0;
+const camera={x:0,y:1.72,z:0,yaw:0,pitch:0};
+const keys=new Set(),rain=[],embers=[];
+function resize(){dpr=Math.min(devicePixelRatio||1,1.8);w=innerWidth;h=innerHeight;canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);seedParticles()}
+function seedParticles(){rain.length=0;embers.length=0;for(let i=0;i<190;i++)rain.push({x:Math.random()*w,y:Math.random()*h,s:2+Math.random()*7,v:240+Math.random()*330,a:.12+Math.random()*.35});for(let i=0;i<24;i++)embers.push({x:Math.random()*w,y:Math.random()*h,s:1+Math.random()*2,v:8+Math.random()*18,p:Math.random()*6.28})}
+function project(x,y,z){const dx=x-camera.x,dz=z-camera.z,cy=Math.cos(camera.yaw),sy=Math.sin(camera.yaw),rx=dx*cy-dz*sy,rz=dx*sy+dz*cy;if(rz<.12)return null;const focal=Math.min(w,h)*.92,scale=focal/rz;return{x:w/2+rx*scale,y:h*.48+(camera.y-y)*scale+camera.pitch*scale,scale,z:rz}}
+function poly(points,fill,stroke,line=1){const p=points.map(v=>project(...v));if(p.some(v=>!v))return;ctx.beginPath();ctx.moveTo(p[0].x,p[0].y);for(let i=1;i<p.length;i++)ctx.lineTo(p[i].x,p[i].y);ctx.closePath();ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=line;ctx.stroke()}}
+function line(a,b,color,width=1){const p=project(...a),q=project(...b);if(!p||!q)return;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke()}
+function ellipse(x,y,z,rx,ry,color){const p=project(x,y,z);if(!p)return;ctx.beginPath();ctx.ellipse(p.x,p.y,Math.max(1,rx*p.scale),Math.max(1,ry*p.scale),0,0,Math.PI*2);ctx.fillStyle=color;ctx.fill()}
+function drawSky(t){const g=ctx.createLinearGradient(0,0,0,h);g.addColorStop(0,"#101a2a");g.addColorStop(.38,"#39404a");g.addColorStop(.58,"#8a6b58");g.addColorStop(.73,"#302b31");g.addColorStop(1,"#080d13");ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
+const sunX=w*(.73-camera.yaw*.12),sunY=h*.37+camera.pitch*40;const glow=ctx.createRadialGradient(sunX,sunY,1,sunX,sunY,h*.23);glow.addColorStop(0,"#e3b27c88");glow.addColorStop(.25,"#bd876344");glow.addColorStop(1,"#bd876300");ctx.fillStyle=glow;ctx.fillRect(0,0,w,h);
+ctx.fillStyle="#d7ad8038";ctx.beginPath();ctx.arc(sunX,sunY,Math.min(w,h)*.035,0,Math.PI*2);ctx.fill();
+}
+function mountainLayer(base,amp,color,phase,rough){ctx.beginPath();ctx.moveTo(0,h);for(let x=0;x<=w;x+=4){const n=x/w;const ridge=Math.sin(n*rough+phase)*amp+Math.sin(n*rough*2.7+phase*1.7)*amp*.32+Math.sin(n*rough*5.1-phase)*amp*.12;ctx.lineTo(x,base+ridge)}ctx.lineTo(w,h);ctx.closePath();ctx.fillStyle=color;ctx.fill()}
+function drawMountains(t){mountainLayer(h*.37,h*.12,"#202a32",1.2+Math.sin(t*.008)*.02,15);mountainLayer(h*.43,h*.1,"#151e27",2.8,21);mountainLayer(h*.51,h*.07,"#101820",.7,28)}
+function drawGround(){const horizon=h*.48;const g=ctx.createLinearGradient(0,horizon,0,h);g.addColorStop(0,"#24272a");g.addColorStop(.45,"#17191b");g.addColorStop(1,"#080b0e");ctx.fillStyle=g;ctx.fillRect(0,horizon,w,h-horizon);
+poly([[-18,0,3],[18,0,3],[34,0,36],[-34,0,36]],"#242322");
+for(let i=0;i<34;i++){const z=2.5+i*i*.11;const spread=1.3+z*.1;const drift=Math.sin(i*12.3)*.6;for(const side of [-1,1]){const x=side*(spread+drift);poly([[x-.3,0,z],[x+.3,0,z],[x+.5,0,z+.13],[x-.5,0,z+.13]],i%3?"#4a4540":"#655b50","#191919",.4)}}
+for(let i=0;i<14;i++){const z=3+i*2.2;line([-1.8,0,z],[-1.8+Math.sin(i)*.12,0,z+.8],"#9a806044",1);line([1.8,0,z],[1.8+Math.cos(i)*.1,0,z+.8],"#9a806044",1)}
+}
+function drawCliffs(t){poly([[-18,-1,3],[-5,-1,4],[-4,9,17],[-16,12,21]],"#303034");poly([[-16,12,21],[-4,9,17],[-6,14,35],[-19,17,34]],"#414044");poly([[5,-1,4],[18,-1,3],[19,17,34],[6,14,35]],"#282a2e");poly([[5,-1,4],[18,-1,3],[9,10,18],[4,9,17]],"#36363a");
+for(let i=0;i<25;i++){const z=4+(i%9)*3.1,x=(i%2?-1:1)*(5+(i%5)*1.8),y=1+(i%6)*1.6;line([x,y,z],[x+.3,y+.5,z+.4],"#9a8c7b35",1)}
+}
+function drawGate(t){const z=19;const flicker=.78+Math.sin(t*.006)*.07+Math.sin(t*.021)*.035;
+poly([[-4,0,z],[4,0,z],[4,8,z],[-4,8,z]],"#19191c","#82745f",2);
+poly([[-4,8,z],[4,8,z],[6,10,z],[ -5,10,z]],"#353034","#766653",1);
+poly([[-4,0,z],[-2.5,0,z],[-2.5,7,z],[-4,7,z]],"#51483e","#a38a67",1);
+poly([[2.5,0,z],[4,0,z],[4,7,z],[2.5,7,z]],"#51483e","#a38a67",1);
+poly([[-2.55,0,z],[2.55,0,z],[2.55,5.8,z],[-2.55,5.8,z]],"#05080d","#62513c",1);
+poly([[-2.55,5.8,z],[-1.9,7.2,z],[1.9,7.2,z],[2.55,5.8,z]],"#242126","#8d785b",1);
+poly([[-1.8,0,z+.08],[1.8,0,z+.08],[1.8,5.5,z+.08],[-1.8,5.5,z+.08]],"#020409");
+for(const x of [-3.3,3.3]){const p=project(x,5.8,z-.25);if(p){const glow=ctx.createRadialGradient(p.x,p.y,1,p.x,p.y,70*p.scale);glow.addColorStop(0,"#f3b768aa");glow.addColorStop(1,"#f3b76800");ctx.fillStyle=glow;ctx.beginPath();ctx.arc(p.x,p.y,70*p.scale,0,Math.PI*2);ctx.fill()}ellipse(x,5.5,z-.2,.12,.2,"#ffc879");}
+for(let i=0;i<7;i++){const y=.7+i*.72;line([-2.48,y,z-.02],[2.48,y,z-.02],"#85715a35",.7)}
+// The lintel inscription is intentionally symbolic, not a fake readable claim.
+for(let i=0;i<9;i++){const x=-1.7+i*.42;line([x,6.4,z-.04],[x+.08,6.85+(i%2)*.12,z-.04],"#b49b7444",1.2)}
+const light=project(0,2.2,z-.2);if(light){const glow=ctx.createRadialGradient(light.x,light.y,0,light.x,light.y,110);glow.addColorStop(0,"#bd865044");glow.addColorStop(1,"#bd865000");ctx.fillStyle=glow;ctx.fillRect(light.x-110,light.y-110,220,220)}
+}
+function drawRuins(t){for(let i=0;i<9;i++){const z=5+i*1.7,x=(i%2?-1:1)*(2.5+i*.23);const height=1.1+(i%4)*.35;poly([[x-.35,0,z],[x+.35,0,z],[x+.3,height,z],[x-.3,height*.9,z]],i%2?"#46413b":"#393a3b","#766b5a",.5)}for(let i=0;i<6;i++){const z=7+i*2.3,x=(i%2?-1:1)*(3.5+i*.3);line([x,0,z],[x+.1,1.8,z],"#8a806e88",1.2);line([x+.1,1.8,z],[x+.7,2,z+.2],"#8a806e55",1)}}
+function drawWeather(dt,t){ctx.save();ctx.strokeStyle="#c9d1d744";for(const r of rain){r.x-=r.v*.22*dt;r.y+=r.v*dt;if(r.y>h+10){r.y=-10;r.x=Math.random()*w}if(r.x<0)r.x=w;ctx.globalAlpha=r.a;ctx.lineWidth=.7;ctx.beginPath();ctx.moveTo(r.x,r.y);ctx.lineTo(r.x-3,r.y+r.s);ctx.stroke()}ctx.restore();
+for(const e of embers){e.p+=dt;const x=w*.5+Math.sin(e.p+e.x)*45+e.x*.08,y=h*.58-Math.abs(Math.sin(e.p*.7+e.y))*h*.2;ctx.fillStyle="#e5a65a"+Math.floor((.18+Math.abs(Math.sin(e.p))*0.42)*255).toString(16).padStart(2,"0");ctx.fillRect(x,y,e.s,e.s)}}
+function render(dt,t){drawSky(t);drawMountains(t);drawGround();drawCliffs(t);drawRuins(t);drawGate(t);drawWeather(dt,t);const fog=ctx.createLinearGradient(0,h*.35,0,h*.78);fog.addColorStop(0,"#6c666000");fog.addColorStop(1,"#a2a09a24");ctx.fillStyle=fog;ctx.fillRect(0,h*.3,w,h*.5);const shade=ctx.createLinearGradient(0,0,0,h);shade.addColorStop(0,"#080d1833");shade.addColorStop(1,"#03050999");ctx.fillStyle=shade;ctx.fillRect(0,0,w,h)}
+function animate(now){const dt=Math.min(.05,(now-last)/1000||0);last=now;elapsed+=dt;if(started&&!entered){const speed=2.2*dt,turn=1.25*dt;if(keys.has("w"))camera.z+=Math.cos(camera.yaw)*speed,camera.x+=Math.sin(camera.yaw)*speed;if(keys.has("s"))camera.z-=Math.cos(camera.yaw)*speed,camera.x-=Math.sin(camera.yaw)*speed;if(keys.has("a"))camera.yaw-=turn;if(keys.has("d"))camera.yaw+=turn;camera.z=Math.max(-2,Math.min(15,camera.z));camera.x=Math.max(-5,Math.min(5,camera.x));if(camera.z>12&&!choiceShown)showChoice()}
+render(dt,now);requestAnimationFrame(animate)}
+function showChoice(){choiceShown=true;$("choice").classList.add("visible");$("status").textContent="THE ENTRANCE IS BEFORE YOU · YOUR CHOICE"}
+function begin(){started=true;$("title-card").classList.add("hidden");$("status").textContent="APPROACHING THE MOUNTAIN · WALK AT YOUR OWN PACE";$("story").classList.add("fade");setTimeout(()=>{if(!choiceShown){$("chapter").textContent="THE MOUNTAIN GATE";$("line").textContent="A light is moving below."; $("narration").textContent="The survey mark matches the cut stone. Somewhere beyond the sealed arch, a bell answers the signal you carried here. The wind falls still at the mouth of the pass."; $("subtitle").textContent="The entrance is no longer a rumor."; $("story").classList.remove("fade")}},3500)}
+function enter(){entered=true;$("choice").classList.remove("visible");$("story").classList.remove("fade");$("chapter").textContent="THE FIRST DESCENT";$("line").textContent="You chose to enter."; $("narration").textContent="The air changes. The mountain closes around the last trace of daylight."; $("subtitle").textContent="The expedition continues below.";setTimeout(()=>location.href="delve.html",3000)}
+$("begin").addEventListener("click",begin);$("enter").addEventListener("click",enter);$("remain").addEventListener("click",()=>{$("choice").classList.remove("visible");$("status").textContent="YOU REMAIN OUTSIDE · THE THRESHOLD WAITS";$("subtitle").textContent="Nothing has been taken from you. You may approach again."});
+addEventListener("resize",resize);addEventListener("keydown",e=>{const k=e.key.toLowerCase();if(["w","s","a","d"].includes(k)){keys.add(k);e.preventDefault()}if(k==="e"&&choiceShown)showChoice();if(k==="escape")keys.clear()});addEventListener("keyup",e=>keys.delete(e.key.toLowerCase()));
+canvas.addEventListener("click",()=>{if(started&&!locked){canvas.requestPointerLock?.().then?.(()=>{locked=true}).catch?.(()=>{});}});document.addEventListener("pointerlockchange",()=>{locked=document.pointerLockElement===canvas});document.addEventListener("mousemove",e=>{if(locked){camera.yaw+=e.movementX*.0022;camera.pitch=Math.max(-.12,Math.min(.12,camera.pitch-e.movementY*.001))}});
+resize();requestAnimationFrame(animate);
+})();
+</script>
+</body>
+</html>
