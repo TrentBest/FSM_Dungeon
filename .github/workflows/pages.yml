@@ -88,6 +88,19 @@ jobs:
           test -s docs/books/index.html
           test -s docs/books/catalog.json
           python3 -m json.tool docs/books/catalog.json > /dev/null
+          test -s docs/approach.html
+          grep -F 'The mountain has been waiting.' docs/index.html
+          grep -F 'Cross the threshold' docs/approach.html
+          grep -F 'Begin the approach' docs/approach.html
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          html = Path("docs/approach.html").read_text()
+          scripts = re.findall(r"<script>(.*?)</script>", html, re.S)
+          assert len(scripts) == 1, "Expected one self-contained arrival scene script"
+          Path("/tmp/dungeon-approach.js").write_text(scripts[0])
+          PY
+          node --check /tmp/dungeon-approach.js
           test -s docs/delve.html
           test -s docs/the-descent.html
           test -s docs/js/descent-game.cjs
