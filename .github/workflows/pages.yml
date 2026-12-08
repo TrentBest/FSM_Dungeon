@@ -85,11 +85,13 @@ jobs:
           test -s docs/data/geology.json
           test -s docs/data/scenario-replay.json
           test -s docs/index.html
+          test -s docs/archive.html
           test -s docs/books/index.html
           test -s docs/books/catalog.json
           python3 -m json.tool docs/books/catalog.json > /dev/null
           test -s docs/approach.html
-          grep -F 'The mountain has been waiting.' docs/index.html
+          grep -F 'approach.html' docs/index.html
+          grep -F 'Lantern Vault objective replay' docs/archive.html
           grep -F 'Cross the threshold' docs/approach.html
           grep -F 'Begin the approach' docs/approach.html
           python3 - <<'PY'
@@ -122,7 +124,6 @@ jobs:
           PY
           node --check /tmp/dungeon-delve.js
           test -s docs/capability-atlas.html
-          grep -F 'Lantern Vault objective replay' docs/index.html
           grep -F 'FSM_Dungeon capability atlas' docs/capability-atlas.html
           touch docs/.nojekyll
 
