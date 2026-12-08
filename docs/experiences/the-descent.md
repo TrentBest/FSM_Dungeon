@@ -2,6 +2,14 @@
 
 **Status:** first playable vertical slice implemented and exercised by deterministic unit, host, and Chromium browser tests. The current build is a bounded authored expedition with fixture actors and a CPU canvas ray-caster—not yet SURPS character composition, generated-topology projection, durable campaign persistence, or Renderer → Visualize presentation.
 
+## Pages arrival — The Threshold
+
+The public Pages journey now begins before the crawler itself. [The Threshold](../approach.html) is a first-person arrival scene: the visitor follows a renewed signal and a survey mark into a remote mountain pass, sees the entrance before entering, and is free to approach, look around, remain outside, or leave. A short camera-led approach establishes the place before direct movement is handed to the visitor. Keyboard and touch controls support walking/turning; pointer lock provides mouse look where available.
+
+The arrival is an authored presentation prototype. Its mountain silhouette, pass, ruins, weather, gate, and torchlight are procedural canvas geometry—not a Physics-authored terrain volume, not generated FSM_Dungeon topology, and not yet Renderer → Visualize output. The family survey mark and signal are a proposed story premise for StoryBuilder review, not established canon. Crossing the threshold continues to the existing Delve first-person exploration prototype; it does not imply that the complete crawler campaign is finished.
+
+The design requirement is that the visitor experiences a place and a reason for arriving before seeing repository navigation or technical explanation. Keep the visitor's choice explicit. Do not claim physically calibrated terrain, live SURPS inhabitants, generated mountain geometry, or full 3D rendering until those integrations are implemented and verified.
+
 ## The game we are building
 
 The Descent is the first browser-hosted adventure built on FSM_Dungeon: an original, first-person, party-based dungeon crawler. Its interaction language is the classic grid crawler: deliberate movement through connected passages, quarter-turn orientation, visible party condition, dangerous encounters, tactical choices, discoveries, and a destination worth reaching.
