@@ -1,6 +1,6 @@
 # The Descent — first-person party crawler
 
-**Status:** game direction and implementation contract. This document is not a claim that the crawler is already playable.
+**Status:** first playable vertical slice implemented and exercised by deterministic unit, host, and Chromium browser tests. The current build is a bounded authored expedition with fixture actors and a CPU canvas ray-caster—not yet SURPS character composition, generated-topology projection, durable campaign persistence, or Renderer → Visualize presentation.
 
 ## The game we are building
 
@@ -17,9 +17,9 @@ The inspiration is the broad genre—not a recreation of any particular title. A
 5. **Complete:** satisfy an objective and reach an explicit outcome. A defeat is also a valid, understandable ending—not a broken page.
 6. **Replay:** restart from a deterministic fixture so the same initial world and command sequence produce the same result.
 
-## First playable expedition
+## Implemented first expedition
 
-The first release target is one compact, authored expedition—not a procedurally enormous dungeon.
+The current Lantern Vault build is one compact, authored expedition—not a procedurally enormous dungeon. The game loop, party fixture, encounter, environmental interactions, objective, victory/defeat outcomes, and deterministic restart are implemented and tested. The following describes the shipped vertical slice and its explicit boundaries.
 
 - One entry hall, a small set of connected corridors and chambers, one locked crossing, one environmental hazard, one recoverable objective item, and one exit.
 - Four party positions in the interface. Until a real SURPS adapter is connected, deterministic host fixtures may stand in for characters, clearly labelled as fixtures.
@@ -54,14 +54,20 @@ Reuse the existing SpatialTopology, DungeonScenarioState, DungeonScenarioEvaluat
 
 The current browser map is an authored presentation fixture; it is not authoritative generated Dungeon geometry. The existing Lantern Vault scenario is a deterministic domain proof, not yet a complete playable adventure. Bridge these deliberately: the host should project verified Dungeon facts into its grid rather than quietly treating a decorative canvas map as domain truth.
 
-## Implementation gates
+## Verified implementation and remaining gates
 
-1. Grid navigation and feature interaction are deterministic and unit-tested.
-2. Party panel and encounter loop work end-to-end with explicit fixture actor provenance.
-3. A player can finish the first expedition, including both victory and defeat paths.
-4. Browser-level tests exercise actual controls and state transitions; JavaScript syntax validation alone is insufficient.
-5. Pages build and publish through the existing CiAi/Actions path. No manual deployment.
-6. SURPS composition and Renderer → Visualize presentation are added only after their real public contracts and source/package routes are verified.
+- [x] One-cell forward/back movement, quarter-turn orientation, blocked movement, inspection, and adjacent feature interaction.
+- [x] Four explicitly labelled deterministic host fixture actors with health and resource display.
+- [x] Original Vault Sentinel encounter with attack, defend, tonic, retreat, deterministic damage, and explicit victory/defeat outcomes.
+- [x] Sealed crossing, recoverable brass key, pressure-plate hazard, tonic cache, objective prerequisites, and explicit expedition ending.
+- [x] Deterministic restart and a complete browser-playable victory route.
+- [x] Unit tests for movement bounds, collision, orientation, encounter transitions, party damage/healing, defeat, and objective completion.
+- [x] Host tests and Chromium browser tests for real controls, visible encounter projection, full expedition completion, restart, and screen-relative turn direction.
+- [ ] Project the authored host layout from authoritative Dungeon topology rather than maintaining a separate map fixture.
+- [ ] Integrate SURPS actor creation/serialization through its verified public contract; fixture actors remain in use until then.
+- [ ] Replace the temporary CPU canvas ray-caster only after the supported Renderer → Visualize adapter route and usable viewport are proven.
+- [ ] Add durable campaign persistence only through an explicit host boundary; current restart is deterministic and browser-session state is not presented as durable.
+- [ ] Keep Pages build validation and CiAi-managed publication as separate gates. A successful artifact build does not mean a deployment occurred.
 
 ## Definition of playable
 
