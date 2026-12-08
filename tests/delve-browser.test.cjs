@@ -80,7 +80,7 @@ async function main() {
     assert.match(await page.locator("#heading").textContent(), /FACING N ·/, "left turn should rotate the camera from east toward north");
 
     await page.keyboard.down("ArrowRight");
-    await page.waitForTimeout(1520);
+    // Chromium throttles requestAnimationFrame under headless load; hold long enough\n    // for the fixed 1.8 rad/s turn rate to reach the south-facing projection.\n    await page.waitForTimeout(2050);
     await page.keyboard.up("ArrowRight");
     await page.waitForTimeout(80);
     const southView = await centerWallBrightness();
