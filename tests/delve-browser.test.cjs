@@ -79,9 +79,11 @@ async function main() {
     const northView = await centerWallBrightness();
     assert.match(await page.locator("#heading").textContent(), /FACING N ·/, "left turn should rotate the camera from east toward north");
 
-    await page.keyboard.down("ArrowRight");
-    // Chromium throttles requestAnimationFrame under headless load; hold long enough\n    // for the fixed 1.8 rad/s turn rate to reach the south-facing projection.\n    await page.waitForTimeout(2050);
-    await page.keyboard.up("ArrowRight");
+    // Exercise the same visible control used for the left-turn proof; the browser
+    // keyboard focus can vary after synthetic pointer events in headless Chromium.
+    await page.locator('[data-key="arrowright"]').dispatchEvent("pointerdown");
+    await page.waitForTimeout(1700);
+    await page.locator('[data-key="arrowright"]').dispatchEvent("pointerup");
     await page.waitForTimeout(80);
     const southView = await centerWallBrightness();
     assert.match(await page.locator("#heading").textContent(), /FACING S ·/, "right turn should rotate the camera from north toward south");
