@@ -155,4 +155,30 @@ public sealed class DungeonMechanismStateTests
         Assert.Single(state.Mechanisms[0].Effects);
         Assert.Single(state.Trigger("snapshot-trigger", "actor.external", "gallery").Events);
     }
+    [Fact]
+    public void Mechanism_digest_includes_semantic_spatial_relationships()
+    {
+        var baseTopology = CreateTopology();
+        var relatedTopology = new SpatialTopology(
+            baseTopology.Regions,
+            baseTopology.Features,
+            relationships:
+            [
+                new SpatialRelationship("slab-conceals-cavity", "conceals", "feature", "pressure-slab",
+                    "region", "gallery", "The slab covers the mechanism recess.")
+            ]);
+        var definition = new DungeonMechanismDefinition(
+            "counterweight-trap", "pressure-slab", "gallery",
+            new DungeonMechanismTrigger("step-on-slab", "contact", "pressure-slab"), true,
+            [
+                new DungeonMechanismEffect("environment.condition.request", "gallery.air-pressure", "increase", "kPa", "A counterweight releases."),
+                new DungeonMechanismEffect("actor.consequence.request", "surps.actor.external", "evaluate-impact", null, "A falling counterweight may affect an occupant.")
+            ]);
+
+        var withoutRelationship = new DungeonMechanismState(baseTopology, [definition]);
+        var withRelationship = new DungeonMechanismState(relatedTopology, [definition]);
+
+        Assert.NotEqual(withoutRelationship.ComputeStateDigest(), withRelationship.ComputeStateDigest());
+    }
+
 }
