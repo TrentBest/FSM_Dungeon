@@ -34,7 +34,7 @@ The state sequence is:
 | 2 | Nested mechanism understood | Pressure plate and trigger relationship are revealed; trap avoided |
 | 3 | Trap sprung | Minor fixture damage and explicit explanation of the causal chain |
 
-This is a host-side educational fixture. It is not yet an authoritative SpatialFeature with a domain-owned trigger graph, a calibrated Physics mechanism, or a persistent campaign event. The two-point health value is a teaching consequence, not a SURPS character state.
+The browser interaction is host-side fixture state and is not yet wired to the domain mechanism ledger. The reusable DungeonMechanismState already provides stable trigger identities, feature/region anchoring, opaque actor references, one-shot or repeatable activation, ordered effect requests, immutable event snapshots, and deterministic state digests. It deliberately requests effects rather than applying actor injury or Physics consequences. The browser's two-point health value is therefore a teaching consequence, not a SURPS character state. Connecting the browser encounter to a generated mechanism proof is the next integration step.
 
 ## The relationships the full domain must represent
 
