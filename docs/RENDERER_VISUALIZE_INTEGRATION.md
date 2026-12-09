@@ -58,7 +58,7 @@ The current Delve host uses a y-down grid convention: +X is east, +Y is south, a
 - [x] Map region-envelope meshes into a real Renderer `RenderFrame` with stable `RenderEntityId` and separate resource IDs (`docs/data/render-frame.json`).
 - [x] Drive each region's representation target through RendererComputationMachine / FSM_API and verify the selected state before command emission.
 - [x] Create a Renderer `RenderFrame` at each observer position and verify transitions/stable identity (`docs/data/observer-transitions.json`); Build and Pages validate that each frame has one command per region and that identities remain stable while representation changes.
-- [ ] Register geometry/material payloads in a Visualize resource catalog through the supported adapter; author separate feature geometry only when Dungeon data supplies placement.
+- [ ] Register geometry/material payloads in a Visualize resource catalog through the supported adapter. Dungeon now supplies coarse placement envelopes for the Great Fissure and West Shaft Ladder; feature meshes, collision surfaces, material payloads, and adapter resource registration remain unauthored.
 - [x] Exercise Renderer observer policy and FSM-backed representation selection at both observer positions; verify the active FSM state before command emission.
 - [ ] Adapt each resulting frame through the existing RendererFrameAdapter once the supported downstream composition route is available.
 - [ ] Register resources, submit the adapted frame, and render through an existing Visualize backend with deterministic output.
