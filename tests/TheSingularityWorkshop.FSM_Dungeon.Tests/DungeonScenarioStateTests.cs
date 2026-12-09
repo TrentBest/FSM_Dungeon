@@ -15,11 +15,19 @@ public sealed class DungeonScenarioStateTests
             ],
             [
                 new SpatialFeature("pressure-slab", "trap", "Pressure Slab", "silt", true, "Installed defensive mechanism."),
-                new SpatialFeature("iron-door", "door", "Iron Door", "vault", false, "Installed vault barrier.")
+                new SpatialFeature("iron-door", "door", "Iron Door", "vault", false, "Installed vault barrier."),
+                new SpatialFeature("mortar-scar", "clue", "Cracked Mortar", "silt", true, "Fresh dust marks a disturbed wall seam."),
+                new SpatialFeature("secret-door", "secret-door", "Concealed Door", "silt", false, "A stone leaf is hidden behind the masonry.")
             ],
             [
                 new SpatialConnection("entry-silt", "entry", "silt", "passage"),
-                new SpatialConnection("silt-vault", "silt", "vault", "doorway", "iron-door")
+                new SpatialConnection("silt-vault", "silt", "vault", "doorway", "iron-door"),
+                new SpatialConnection("secret-passage", "silt", "vault", "concealed-doorway", "secret-door")
+            ],
+            discoveryRules:
+            [
+                new SpatialDiscoveryRule("mortar-scar-reveals-secret-door", "mortar-scar", "inspect",
+                    ["secret-door"], "A close inspection of the disturbed mortar reveals a concealed stone leaf.")
             ]);
 
         return new DungeonScenarioState(
@@ -208,6 +216,44 @@ public sealed class DungeonScenarioStateTests
         var related = new DungeonScenarioState(relatedTopology, original.Actors, original.Caches);
 
         Assert.NotEqual(original.ComputeStateDigest(), related.ComputeStateDigest());
+    }
+
+    [Fact]
+    public void Secret_door_requires_a_clue_and_discovery_is_observer_scoped()
+    {
+        var atSilt = ReachSilt(CreateScenario());
+
+        Assert.False(atSilt.Topology.CanTraverse("secret-passage"));
+        Assert.Throws<InvalidOperationException>(() =>
+            atSilt.Apply(new DungeonScenarioCommand(2, "party", DungeonScenarioCommandKind.Inspect, "secret-door")));
+        Assert.Throws<InvalidOperationException>(() =>
+            atSilt.Apply(new DungeonScenarioCommand(2, "party", DungeonScenarioCommandKind.Interact, "secret-door")));
+
+        var discovered = atSilt.Apply(
+            new DungeonScenarioCommand(2, "party", DungeonScenarioCommandKind.Inspect, "mortar-scar"));
+
+        Assert.True(discovered.KnowsFeature("party", "secret-door"));
+        Assert.False(discovered.KnowsFeature("sentinel", "secret-door"));
+        Assert.False(discovered.Topology.CanTraverse("secret-passage"));
+
+        var opened = discovered.Apply(
+            new DungeonScenarioCommand(3, "party", DungeonScenarioCommandKind.Interact, "secret-door"));
+
+        Assert.True(opened.Topology.CanTraverse("secret-passage"));
+        Assert.False(discovered.Topology.CanTraverse("secret-passage"));
+    }
+
+    [Fact]
+    public void State_digest_includes_spatial_discovery_rules()
+    {
+        var original = CreateScenario();
+        var withoutRules = new SpatialTopology(
+            original.Topology.Regions,
+            original.Topology.Features,
+            original.Topology.Connections);
+        var comparison = new DungeonScenarioState(withoutRules, original.Actors, original.Caches);
+
+        Assert.NotEqual(original.ComputeStateDigest(), comparison.ComputeStateDigest());
     }
 
 }
