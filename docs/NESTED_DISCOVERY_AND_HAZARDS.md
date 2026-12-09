@@ -94,3 +94,8 @@ The Pages browser suite exercises:
 - absence of uncaught browser errors.
 
 A passing browser test validates this authored experience fixture only. It does not establish canon approval, production 3D rendering, or a new Pages deployment.
+
+
+## Relationship-aware deterministic scenario state
+
+The scenario executor's canonical digest includes the ordered `SpatialRelationship` collection as well as regions, features, connections, observer-scoped knowledge, recovered caches, and command history. The mechanism ledger independently includes the same relationship graph. This closes a previous identity gap where semantic nesting could change without changing the scenario replay digest. The two aggregates are still separate; a single unified world/mechanism event journal has not been implemented.
