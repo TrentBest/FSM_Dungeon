@@ -520,6 +520,13 @@ var delveMechanismTopology = new SpatialTopology(
             "feature", "treasure-cache", "The cache is hidden beneath the loose flagstone."),
         new SpatialRelationship("flagstone-conceals-pressure-plate", "conceals", "feature", "loose-flagstone",
             "feature", "flagstone-pressure-plate", "The trigger plate is hidden beneath the same stone.")
+    ],
+    discoveryRules:
+    [
+        new SpatialDiscoveryRule("inspect-flagstone-reveals-cache", "loose-flagstone", "inspect",
+            ["treasure-cache"], "A first inspection lifts the loose stone enough to reveal the cache."),
+        new SpatialDiscoveryRule("inspect-cache-reveals-pressure-plate", "treasure-cache", "inspect",
+            ["flagstone-pressure-plate"], "A closer inspection of the cache reveals the pressure plate beneath it.")
     ]);
 var delveMechanismDefinition = new DungeonMechanismDefinition(
     "flagstone-dart-trap", "loose-flagstone", "threshold-chamber",
@@ -540,6 +547,7 @@ var delveMechanismProof = new
     scenario = "authored-loose-flagstone-teaching-fixture",
     feature = delveMechanismTopology.Features.Single(feature => feature.Id == "loose-flagstone"),
     relationships = delveMechanismTopology.Relationships,
+    discoveryRules = delveMechanismTopology.DiscoveryRules,
     mechanism = delveMechanismState.Mechanisms.Single(),
     activationCount = sprungDelveMechanism.GetActivationCount("flagstone-dart-trap"),
     events = sprungDelveMechanism.Events,
