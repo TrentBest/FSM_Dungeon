@@ -266,3 +266,8 @@ Effect descriptors are requests, not direct mutations. A host may route an envir
 A `SpatialFeature` may carry an optional `SpatialPlacement3` envelope in the same world coordinate system as its region. The envelope is axis-aligned, finite, and positive on all three axes. If a feature names a `RegionId`, its supplied placement must fit wholly within that region's origin/extent bounds. Region maximum coordinates are validated against floating-point overflow. This lets the domain reject a cache, shaft segment, gate, or other located feature that claims an impossible region placement without forcing abstract features to invent coordinates.
 
 This is deliberately a coarse spatial contract. It does not supply meshes, collision hulls, surface topology, physical support, route clearance, line-of-sight, or occlusion. Geological material occurrences keep their separate bounds type because they also carry survey-specific semantics. Semantic `contains` and `conceals` relationships remain explicit and provenance-bearing; geometric placement does not silently convert a semantic relationship into proof of visual concealment.
+
+
+## Scenario state identity and spatial relationships
+
+The host-neutral `DungeonScenarioState` digest includes the complete ordered spatial relationship graph in addition to regions, features, connections, actor knowledge, recovered caches, and the command log. The mechanism ledger and scenario executor therefore agree that containment, concealment, support, and other authored spatial relationships are authoritative world facts. Changes to those relationships invalidate deterministic replay identity. This remains two related immutable state aggregates, not a unified cross-domain event journal.
