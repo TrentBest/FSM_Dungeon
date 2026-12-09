@@ -70,6 +70,10 @@ jobs:
           proof = json.load(open(os.path.join(os.environ["RUNNER_TEMP"], "dungeon-proof", "mechanism-proof.json")))
           assert proof["feature"]["id"] == proof["mechanism"]["featureId"] == "loose-flagstone"
           assert proof["mechanism"]["regionId"] == "threshold-chamber"
+          relations = {(item["kind"], item["subjectId"], item["objectId"]) for item in proof["relationships"]}
+          assert ("contains", "threshold-chamber", "loose-flagstone") in relations
+          assert ("conceals", "loose-flagstone", "treasure-cache") in relations
+          assert ("conceals", "loose-flagstone", "flagstone-pressure-plate") in relations
           assert proof["activationCount"] == 1
           assert [event["effectIndex"] for event in proof["events"]] == [1, 2]
           assert len(proof["stateDigest"]) == 64
