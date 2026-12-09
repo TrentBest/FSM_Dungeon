@@ -33,9 +33,7 @@ public sealed class SpatialTopologyTests
     {
         var intact = CreateCavern();
         Assert.True(intact.CanTraverse("bridge-crossing"));
-
         var destroyed = intact.WithFeatureOperationalState("rope-bridge", false);
-
         Assert.False(destroyed.CanTraverse("bridge-crossing"));
         Assert.Equal(2, destroyed.Regions.Count);
         Assert.Contains(destroyed.Features, feature => feature.Id == "great-chasm" && feature.Kind == "chasm");
@@ -47,7 +45,6 @@ public sealed class SpatialTopologyTests
     public void Spatial_adjacency_can_exist_without_a_traversable_crossing()
     {
         var topology = CreateCavern().WithFeatureOperationalState("rope-bridge", false);
-
         Assert.Single(topology.Connections);
         Assert.False(topology.CanTraverse("bridge-crossing"));
     }
@@ -69,7 +66,6 @@ public sealed class SpatialTopologyTests
             [
                 new SpatialConnection("shaft-route", "upper-cavern", "lower-mine", "ladder", "vertical-shaft")
             ]);
-
         Assert.True(topology.CanTraverse("shaft-route"));
         Assert.Equal(-8, topology.Regions.Single(region => region.Id == "lower-mine").FloorElevation);
     }
@@ -88,14 +84,8 @@ public sealed class SpatialTopologyTests
             new SpatialFeature("remote-gate", "gate", "Remote Gate", "remote", true,
                 "Installed in a separate room, not at this crossing.")
         };
-        var connections = new[]
-        {
-            new SpatialConnection("west-east", "west", "east", "walk", "remote-gate")
-        };
-
-        var error = Assert.Throws<ArgumentException>(() =>
-            new SpatialTopology(regions, features, connections));
-
+        var connections = new[] { new SpatialConnection("west-east", "west", "east", "walk", "remote-gate") };
+        var error = Assert.Throws<ArgumentException>(() => new SpatialTopology(regions, features, connections));
         Assert.Contains("endpoint regions", error.Message);
     }
 
@@ -105,12 +95,61 @@ public sealed class SpatialTopologyTests
         Assert.Throws<ArgumentException>(() => new SpatialTopology(
             [new SpatialRegion("a", "A", new(0, 0, 0), new(1, 1, 1), 0, "Natural formation.")],
             connections: [new SpatialConnection("bad", "a", "missing", "crawl")]));
-
         Assert.Throws<ArgumentException>(() => new SpatialTopology(
             [
                 new SpatialRegion("a", "A", new(0, 0, 0), new(1, 1, 1), 0, "Natural formation."),
                 new SpatialRegion("b", "B", new(2, 0, 0), new(1, 1, 1), 0, "Excavated.")
             ],
             connections: [new SpatialConnection("bad", "a", "b", "walk", "missing")]));
+    }
+
+    [Fact]
+    public void Nested_feature_relationships_are_explicit_and_survive_world_snapshots()
+    {
+        var topology = new SpatialTopology(
+            [new SpatialRegion("threshold", "Threshold", new(0, 0, 0), new(8, 3, 8), 0, "Excavated entrance.")],
+            [
+                new SpatialFeature("loose-flagstone", "stone-cover", "Loose Flagstone", "threshold", true, "A later repair concealed a recess."),
+                new SpatialFeature("treasure-cache", "cache", "Small Cache", "threshold", true, "A former occupant hid supplies."),
+                new SpatialFeature("pressure-plate", "trigger", "Pressure Plate", "threshold", true, "A concealed spring mechanism.")
+            ],
+            relationships:
+            [
+                new SpatialRelationship("flagstone-conceals-cache", "conceals", "feature", "loose-flagstone", "feature", "treasure-cache", "Dust and edge wear show the cache is beneath the stone."),
+                new SpatialRelationship("flagstone-hides-trigger", "conceals", "feature", "loose-flagstone", "feature", "pressure-plate", "The plate is recessed below the cover.")
+            ]);
+
+        var snapshot = topology.WithFeatureOperationalState("pressure-plate", false);
+        Assert.Equal(2, snapshot.Relationships.Count);
+        Assert.Contains(snapshot.Relationships, item => item.Kind == "conceals" && item.ObjectId == "treasure-cache");
+        Assert.Contains(snapshot.Relationships, item => item.ObjectId == "pressure-plate");
+        Assert.True(topology.Features.Single(item => item.Id == "pressure-plate").IsOperational);
+        Assert.False(snapshot.Features.Single(item => item.Id == "pressure-plate").IsOperational);
+    }
+
+    [Fact]
+    public void Relationships_must_resolve_both_endpoints()
+    {
+        var region = new SpatialRegion("room", "Room", new(0, 0, 0), new(4, 3, 4), 0, "Excavated.");
+        var error = Assert.Throws<ArgumentException>(() => new SpatialTopology(
+            [region],
+            relationships: [new SpatialRelationship("bad", "contains", "region", "room", "feature", "missing", "Unknown object.")]));
+        Assert.Contains("existing region or feature", error.Message);
+    }
+
+    [Fact]
+    public void Containment_relationships_cannot_form_cycles()
+    {
+        var regions = new[]
+        {
+            new SpatialRegion("outer", "Outer", new(0, 0, 0), new(8, 4, 8), 0, "Natural cavern."),
+            new SpatialRegion("inner", "Inner", new(1, 1, 1), new(2, 2, 2), 0, "Later excavation.")
+        };
+        var relationships = new[]
+        {
+            new SpatialRelationship("outer-contains-inner", "contains", "region", "outer", "region", "inner", "Nested chamber."),
+            new SpatialRelationship("inner-contains-outer", "contains", "region", "inner", "region", "outer", "Invalid reverse nesting.")
+        };
+        Assert.Throws<ArgumentException>(() => new SpatialTopology(regions, relationships: relationships));
     }
 }
