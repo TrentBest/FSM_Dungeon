@@ -57,7 +57,7 @@ The first deterministic domain slice now generates two contrasting places throug
 - seeded, connected chamber and passage generation with exact authored additional-passage density;
 - a first deterministic hydraulic solver: head-driven transfers, passage capacity, blockage, inflow, and explicit overflow accounting;
 - a six-tick sewer hydraulic proof serialized as `hydraulic.json` alongside the generated worlds;
-- engine-independent 3D spatial regions, chasm/bridge/ladder features, and immutable traversal-state snapshots;
+- engine-independent 3D spatial regions, optional bounded feature-placement envelopes, chasm/bridge/ladder features, and immutable traversal-state snapshots; region-anchored placements are checked against their region bounds;
 - stable, typed `SpatialRelationship` records linking regions and features with open semantic kinds such as `contains` and `conceals`; endpoint validation, acyclic containment, snapshot preservation, and relationship-aware mechanism digests are covered by tests;
 - host-neutral scenario command execution for movement, inspection, feature interaction, cache recovery, observer-scoped knowledge, and deterministic state digests;
 - deterministic objective evaluation for recovered caches and traversable routes, plus most-specific outcome selection with stable declaration-order tie-breaking;
