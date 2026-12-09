@@ -152,4 +152,53 @@ public sealed class SpatialTopologyTests
         };
         Assert.Throws<ArgumentException>(() => new SpatialTopology(regions, relationships: relationships));
     }
+    [Fact]
+    public void Feature_placement_is_validated_against_its_region_envelope()
+    {
+        var region = new SpatialRegion("room", "Room", new(0, 0, 0), new(10, 6, 10), 0,
+            "A chamber excavated into the limestone.");
+        var placement = new SpatialPlacement3(new(2, 0.5, 3), new(4, 1.5, 5));
+        var feature = new SpatialFeature("floor-cache", "cache", "Floor Cache", "room", true,
+            "A cache was placed in a shallow floor recess.", placement);
+
+        var topology = new SpatialTopology([region], [feature]);
+
+        Assert.Equal(placement, topology.Features.Single().Placement);
+        Assert.True(placement.IsContainedBy(region));
+    }
+
+    [Fact]
+    public void Feature_placement_outside_its_anchored_region_is_rejected()
+    {
+        var region = new SpatialRegion("room", "Room", new(0, 0, 0), new(10, 6, 10), 0,
+            "A chamber excavated into the limestone.");
+        var outside = new SpatialPlacement3(new(9, 1, 2), new(11, 2, 4));
+        var feature = new SpatialFeature("wall-cache", "cache", "Wall Cache", "room", true,
+            "A cache is described as embedded in the wall.", outside);
+
+        var error = Assert.Throws<ArgumentException>(() => new SpatialTopology([region], [feature]));
+        Assert.Contains("placement outside its anchored region", error.Message);
+    }
+
+    [Fact]
+    public void Invalid_feature_placement_envelopes_are_rejected()
+    {
+        var region = new SpatialRegion("room", "Room", new(0, 0, 0), new(10, 6, 10), 0,
+            "A chamber excavated into the limestone.");
+        var zeroDepth = new SpatialPlacement3(new(1, 1, 1), new(2, 2, 1));
+        var feature = new SpatialFeature("invalid-cache", "cache", "Invalid Cache", "room", true,
+            "An invalid placement envelope.", zeroDepth);
+
+        Assert.Throws<ArgumentException>(() => new SpatialTopology([region], [feature]));
+    }
+
+    [Fact]
+    public void Region_geometry_rejects_overflowing_world_space_bounds()
+    {
+        var region = new SpatialRegion("overflow", "Overflow", new(double.MaxValue, 0, 0),
+            new(2, 1, 1), 0, "Invalid coordinate envelope.");
+
+        Assert.Throws<ArgumentException>(() => new SpatialTopology([region]));
+    }
+
 }
