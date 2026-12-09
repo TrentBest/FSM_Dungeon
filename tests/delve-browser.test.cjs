@@ -104,8 +104,43 @@ async function main() {
     assert.match(story, /inhabitant\.stonebound-watcher/);
     assert.match(story, /authored FSM_Dungeon presentation fixture/);
     assert.match(story, /not a live SURPS-created character/);
+
+    // The loose flagstone teaches nested discovery: the cache is the first
+    // layer; a second examination reveals the plate-to-trigger relationship.
+    await page.locator("#restart").click();
+    await page.locator("#begin").click();
+    await page.keyboard.down("w");
+    await page.waitForTimeout(700);
+    await page.keyboard.up("w");
+    await page.waitForTimeout(80);
+    await page.keyboard.press("e");
+    assert.equal(await page.locator("#room-title").textContent(), "A little treasure. A little doubt.");
+    assert.match(await page.locator("#story").textContent(), /Something doesn't sit right with me/);
+    await page.keyboard.press("e");
+    assert.equal(await page.locator("#room-title").textContent(), "The treasure was the invitation");
+    assert.match(await page.locator("#story").textContent(), /pressure plate/);
+    assert.match(await page.locator("#story").textContent(), /cache is contained by the flagstone/);
+    assert.match(await page.locator("#room-status").textContent(), /no damage taken/i);
+
+    // On a fresh run, ignoring the warning leaves the mechanism armed. Moving
+    // forward into the trigger zone resolves the relationship as a consequence.
+    await page.locator("#restart").click();
+    await page.locator("#begin").click();
+    await page.keyboard.down("w");
+    await page.waitForTimeout(700);
+    await page.keyboard.up("w");
+    await page.waitForTimeout(80);
+    await page.keyboard.press("e");
+    await page.locator('[data-trap-choice="ignore"]').click();
+    await page.keyboard.down("w");
+    await page.waitForTimeout(320);
+    await page.keyboard.up("w");
+    await page.waitForTimeout(100);
+    assert.equal(await page.locator("#room-title").textContent(), "Owwie. The room had a second layer.");
+    assert.match(await page.locator("#room-status").textContent(), /TRAP SPRUNG · HEALTH 1 \/ 2/);
+    assert.match(await page.locator("#story").textContent(), /cache was never the whole discovery/);
     assert.deepEqual(pageErrors, [], "Delve should not emit uncaught browser errors");
-    console.log("PASS: Chromium verified the visible Stonebound Watcher, screen-relative left/right projection, and close-range provenance inspection.");
+    console.log("PASS: Chromium verified the Watcher, camera orientation, provenance inspection, nested cache/pressure-plate discovery, and ignored-trap consequence.");
   } finally {
     await browser.close();
     await new Promise((resolve, reject) => server.close(error => error ? reject(error) : resolve()));
