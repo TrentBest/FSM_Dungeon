@@ -193,4 +193,21 @@ public sealed class DungeonScenarioStateTests
 
         Assert.NotEqual(initial.ComputeStateDigest(), moved.ComputeStateDigest());
     }
+    [Fact]
+    public void State_digest_includes_semantic_spatial_relationships()
+    {
+        var original = CreateScenario();
+        var relatedTopology = new SpatialTopology(
+            original.Topology.Regions,
+            original.Topology.Features,
+            original.Topology.Connections,
+            [
+                new SpatialRelationship("silt-contains-pressure-slab", "contains", "region", "silt",
+                    "feature", "pressure-slab", "The slab is installed in the silt hall floor.")
+            ]);
+        var related = new DungeonScenarioState(relatedTopology, original.Actors, original.Caches);
+
+        Assert.NotEqual(original.ComputeStateDigest(), related.ComputeStateDigest());
+    }
+
 }
