@@ -541,6 +541,8 @@ await File.WriteAllTextAsync(Path.Combine(outputDirectory, "observer-transitions
     JsonSerializer.Serialize(observerTransitionProof, jsonOptions));
 await File.WriteAllTextAsync(Path.Combine(outputDirectory, "geology.json"),
     JsonSerializer.Serialize(geology, jsonOptions));
+await File.WriteAllTextAsync(Path.Combine(outputDirectory, "mechanism-proof.json"),
+    JsonSerializer.Serialize(delveMechanismProof, jsonOptions));
 
 foreach (var world in worlds)
 {
