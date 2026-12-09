@@ -36,9 +36,13 @@ The state sequence is:
 
 The browser interaction is still host-side fixture state and is not yet wired to the domain mechanism ledger. A new C#-generated `mechanism-proof.json` now exercises the same authored feature identity (`loose-flagstone`), region (`threshold-chamber`), trigger (`flagstone-pressure-plate`), one-shot mechanism, external actor reference, and ordered hazard/consequence requests through `DungeonMechanismState`. Both Build and Pages gates validate the proof's stable references, activation count, event order, actor cause, and SHA-256 digest. This is domain-backed evidence for the mechanism definition and event ledger, but it is not yet a live runtime connection from browser inspection/movement into that ledger. The mechanism deliberately requests effects rather than applying actor injury or Physics consequences. The browser's two-point health value remains a teaching consequence, not a SURPS character state.
 
-## The relationships the full domain must represent
+## Domain relationship contract
 
-The loose-flagstone example is deliberately small. It establishes a pattern for richer relationships:
+`SpatialTopology` now accepts an optional collection of `SpatialRelationship` records. Each relationship has a stable identity, an open relationship kind, typed subject/object references (`region` or `feature`), and provenance. Construction rejects duplicate relationship IDs, unknown endpoints, invalid kinds, and self-links. The `contains` relationship is additionally validated as an acyclic hierarchy. Relationship records survive immutable feature-state snapshots, and the mechanism-state digest now includes them, so a change in nesting or semantic links changes deterministic world identity.
+
+This is a semantic relationship graph, not a geometry solver: it does not yet prove that a feature's coordinates lie inside a region, that a concealed object is physically occluded, or that a creature can navigate a route. The browser trap is still not driven by these C# relationships or by `DungeonMechanismState` at runtime.
+
+The loose-flagstone example remains deliberately small. It establishes a pattern for richer relationships:
 
 - **Containment:** a cache is concealed by a flagstone; a mechanism occupies a recess; a room belongs to a larger region.
 - **Adjacency and connection:** passages connect regions; a secret door changes which connection is traversable.
@@ -67,7 +71,7 @@ The Dungeon owns the environmental place, features, and resource context. SURPS 
 
 Every generated room should carry enough provenance and purpose data for the experience to answer "why is this room here?" Examples include natural formation, water erosion, structural support, resource access, habitation, burial, storage, defense, maintenance, or later reuse. Those purposes are not a closed enum and must not be invented by the narrator when the generated record does not support them.
 
-The browser fixture currently contains authored teaching rooms and explanatory prose. It does not yet derive its map, trap, or creature placement from the generated C# topology. The next domain step is to represent feature placement and stable relationships in the authoritative model, then project those facts into the host.
+The browser fixture currently contains authored teaching rooms and explanatory prose. It does not yet derive its map, trap, or creature placement from the generated C# topology. Stable semantic relationships are now representable in the domain; feature placement geometry, relationship-aware generation, and projection into the browser host remain future steps.
 
 ## Presentation and rendering boundary
 
