@@ -89,11 +89,13 @@ var cavernRegions = new[]
 var cavernFeatures = new[]
 {
     new SpatialFeature("great-fissure", "chasm", "The Great Fissure", null, true,
-        "A deep geological fracture split the original limestone shelf."),
+        "A deep geological fracture split the original limestone shelf.",
+        new SpatialPlacement3(new(18, -4, 0), new(34, 3, 12))),
     new SpatialFeature("rope-bridge", "bridge", "The Suspended Rope Bridge", null, true,
         "Explorers installed a temporary crossing between the separated ledges."),
     new SpatialFeature("west-shaft-ladder", "ladder", "The West Shaft Ladder", "west-ledge", true,
-        "A fixed ladder descends from the upper gallery to the west ledge.")
+        "A fixed ladder descends from the upper gallery to the west ledge.",
+        new SpatialPlacement3(new(2, 0, 2), new(3, 7, 3)))
 };
 var cavernConnections = new[]
 {
