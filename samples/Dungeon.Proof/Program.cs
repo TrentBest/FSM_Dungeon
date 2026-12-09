@@ -486,6 +486,42 @@ var hydraulicSnapshots = Enumerable.Range(0, 6)
     .Select(_ => hydraulicSimulation.Step(10))
     .ToArray();
 
+// A domain-backed mechanism proof for the authored loose-flagstone teaching encounter.
+// This proves the stable feature/region/trigger/effect relationship and deterministic event ledger;
+// the browser encounter remains a separate host fixture until it consumes this proof at runtime.
+var delveMechanismTopology = new SpatialTopology(
+    [new SpatialRegion("threshold-chamber", "Threshold Chamber", new SpatialPoint3(0, 0, 0),
+        new SpatialExtent3(8, 4, 8), 0, "A small chamber cut into the limestone approach.")],
+    [new SpatialFeature("loose-flagstone", "concealed-mechanism", "Loose Flagstone", "threshold-chamber", true,
+        "A later occupant concealed a pressure plate beneath a removable stone.")]);
+var delveMechanismDefinition = new DungeonMechanismDefinition(
+    "flagstone-dart-trap", "loose-flagstone", "threshold-chamber",
+    new DungeonMechanismTrigger("flagstone-pressure-plate", "pressure", "loose-flagstone"), true,
+    [
+        new DungeonMechanismEffect("hazard.activation.request", "dart-channel", "release", null,
+            "The pressure plate releases the spring-loaded dart channel."),
+        new DungeonMechanismEffect("actor.consequence.request", "surps.actor.external", "evaluate-impact", null,
+            "The host must evaluate the dart impact against its authenticated actor state.")
+    ]);
+var delveMechanismState = new DungeonMechanismState(delveMechanismTopology, [delveMechanismDefinition]);
+var sprungDelveMechanism = delveMechanismState.Trigger(
+    "flagstone-pressure-plate", "descent-party.external", "threshold-chamber");
+var delveMechanismProof = new
+{
+    schemaVersion = "1.0",
+    source = "TheSingularityWorkshop.FSM_Dungeon.DungeonMechanismState",
+    scenario = "authored-loose-flagstone-teaching-fixture",
+    feature = delveMechanismTopology.Features.Single(feature => feature.Id == "loose-flagstone"),
+    mechanism = delveMechanismState.Mechanisms.Single(),
+    activationCount = sprungDelveMechanism.GetActivationCount("flagstone-dart-trap"),
+    events = sprungDelveMechanism.Events,
+    stateDigest = sprungDelveMechanism.ComputeStateDigest(),
+    consequenceBoundary = "Effect requests only; the host/SURPS/Physics adapters own actor and physical consequences."
+};
+if (sprungDelveMechanism.Events.Count != delveMechanismDefinition.Effects.Count
+    || sprungDelveMechanism.Events.Where((item, index) => item.EffectIndex != index + 1).Any())
+    throw new InvalidOperationException("The loose-flagstone mechanism proof did not preserve authored effect order.");
+
 var worlds = new[] { catacombs, sewer };
 await File.WriteAllTextAsync(Path.Combine(outputDirectory, "dungeon.json"),
     JsonSerializer.Serialize(catacombs, jsonOptions));
