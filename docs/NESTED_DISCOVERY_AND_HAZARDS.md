@@ -73,7 +73,7 @@ The Dungeon owns the environmental place, features, and resource context. SURPS 
 
 Every generated room should carry enough provenance and purpose data for the experience to answer "why is this room here?" Examples include natural formation, water erosion, structural support, resource access, habitation, burial, storage, defense, maintenance, or later reuse. Those purposes are not a closed enum and must not be invented by the narrator when the generated record does not support them.
 
-The browser fixture currently contains authored teaching rooms and explanatory prose. It does not yet derive its map, trap, or creature placement from the generated C# topology. Stable semantic relationships are now representable in the domain; feature placement geometry, relationship-aware generation, and projection into the browser host remain future steps.
+The browser fixture currently contains authored teaching rooms and explanatory prose. It does not yet derive its map, trap, or creature placement from the generated C# topology. Stable semantic relationships and optional feature placement envelopes are now representable and validated in the domain; relationship-aware generation, detailed feature meshes, and projection into the browser host remain future steps.
 
 ## Presentation and rendering boundary
 
