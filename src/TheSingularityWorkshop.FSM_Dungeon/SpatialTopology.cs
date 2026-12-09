@@ -62,13 +62,15 @@ public sealed class SpatialTopology
         IEnumerable<SpatialRegion> regions,
         IEnumerable<SpatialFeature>? features = null,
         IEnumerable<SpatialConnection>? connections = null,
-        IEnumerable<SpatialRelationship>? relationships = null)
+        IEnumerable<SpatialRelationship>? relationships = null,
+        IEnumerable<SpatialDiscoveryRule>? discoveryRules = null)
     {
         ArgumentNullException.ThrowIfNull(regions);
         Regions = Array.AsReadOnly(regions.ToArray());
         Features = Array.AsReadOnly((features ?? []).ToArray());
         Connections = Array.AsReadOnly((connections ?? []).ToArray());
         Relationships = Array.AsReadOnly((relationships ?? []).ToArray());
+        DiscoveryRules = Array.AsReadOnly((discoveryRules ?? []).ToArray());
 
         if (Regions.Any(region => region is null || !region.IsValid))
             throw new ArgumentException("Every spatial region must have valid identity, geometry, elevation, and provenance.", nameof(regions));
@@ -78,11 +80,14 @@ public sealed class SpatialTopology
             throw new ArgumentException("Every spatial connection must have valid endpoints and a traversal mode.", nameof(connections));
         if (Relationships.Any(relationship => relationship is null || !relationship.IsValid))
             throw new ArgumentException("Every spatial relationship must have valid identity, endpoints, kind, and provenance.", nameof(relationships));
+        if (DiscoveryRules.Any(rule => rule is null))
+            throw new ArgumentException("Spatial discovery rules cannot contain null entries.", nameof(discoveryRules));
 
         EnsureUnique(Regions.Select(item => item.Id), nameof(regions));
         EnsureUnique(Features.Select(item => item.Id), nameof(features));
         EnsureUnique(Connections.Select(item => item.Id), nameof(connections));
         EnsureUnique(Relationships.Select(item => item.Id), nameof(relationships));
+        EnsureUnique(DiscoveryRules.Select(item => item.Id), nameof(discoveryRules));
 
         var regionIds = Regions.Select(item => item.Id).ToHashSet(StringComparer.Ordinal);
         var featureIds = Features.Select(item => item.Id).ToHashSet(StringComparer.Ordinal);
@@ -121,13 +126,23 @@ public sealed class SpatialTopology
                     $"Spatial relationship '{relationship.Id}' must reference existing region or feature identities.",
                     nameof(relationships));
         }
+        foreach (var rule in DiscoveryRules)
+        {
+            if (!featureIds.Contains(rule.TriggerFeatureId)
+                || rule.RevealedFeatureIds.Any(id => !featureIds.Contains(id)))
+                throw new ArgumentException(
+                    $"Spatial discovery rule '{rule.Id}' must reference existing trigger and revealed features.",
+                    nameof(discoveryRules));
+        }
         EnsureAcyclicContainment(Relationships);
+        EnsureAcyclicDiscovery(DiscoveryRules);
     }
 
     public IReadOnlyList<SpatialRegion> Regions { get; }
     public IReadOnlyList<SpatialFeature> Features { get; }
     public IReadOnlyList<SpatialConnection> Connections { get; }
     public IReadOnlyList<SpatialRelationship> Relationships { get; }
+    public IReadOnlyList<SpatialDiscoveryRule> DiscoveryRules { get; }
 
     /// <summary>Returns whether the connection currently permits traversal; spatial adjacency is never removed.</summary>
     public bool CanTraverse(string connectionId)
@@ -149,7 +164,7 @@ public sealed class SpatialTopology
             return feature with { IsOperational = isOperational };
         }).ToArray();
         if (!found) throw new KeyNotFoundException($"Unknown spatial feature '{featureId}'.");
-        return new SpatialTopology(Regions, updated, Connections, Relationships);
+        return new SpatialTopology(Regions, updated, Connections, Relationships, DiscoveryRules);
     }
 
     private static bool Exists(string kind, string id, HashSet<string> regionIds, HashSet<string> featureIds) =>
@@ -178,6 +193,32 @@ public sealed class SpatialTopology
         foreach (var node in edges.Keys)
             if (!Visit(node))
                 throw new ArgumentException("Spatial 'contains' relationships must form an acyclic hierarchy.", nameof(relationships));
+    }
+
+
+    private static void EnsureAcyclicDiscovery(IReadOnlyList<SpatialDiscoveryRule> rules)
+    {
+        var edges = rules.GroupBy(item => item.TriggerFeatureId, StringComparer.Ordinal)
+            .ToDictionary(group => group.Key,
+                group => group.SelectMany(item => item.RevealedFeatureIds).Distinct(StringComparer.Ordinal).ToArray(),
+                StringComparer.Ordinal);
+        var visiting = new HashSet<string>(StringComparer.Ordinal);
+        var visited = new HashSet<string>(StringComparer.Ordinal);
+        bool Visit(string node)
+        {
+            if (visiting.Contains(node)) return false;
+            if (!visited.Add(node)) return true;
+            visiting.Add(node);
+            if (edges.TryGetValue(node, out var children))
+                foreach (var child in children)
+                    if (!Visit(child)) return false;
+            visiting.Remove(node);
+            return true;
+        }
+
+        foreach (var node in edges.Keys)
+            if (!Visit(node))
+                throw new ArgumentException("Spatial discovery rules must not form reveal cycles.", nameof(rules));
     }
 
     private static void EnsureUnique(IEnumerable<string> values, string parameterName)
