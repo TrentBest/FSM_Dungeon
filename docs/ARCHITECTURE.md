@@ -259,3 +259,10 @@ The first mechanism execution slice is represented by `DungeonMechanismState`. A
 Each emitted event preserves the trigger, opaque external actor reference, region, activation number, effect position, and declared effect descriptor. The event stream and activation counts contribute to a canonical SHA-256 digest. Replaying the same definition and trigger sequence therefore produces the same digest, while a different actor cause changes the recorded state.
 
 Effect descriptors are requests, not direct mutations. A host may route an environmental condition request to an environmental simulation, a physical consequence request to Physics, or an actor consequence request to the relevant SURPS/host adapter. FSM_Dungeon does not calculate blast pressure, structural loading, injury, health, or actor behavior. The immutable mechanism snapshot is deliberately separate from `DungeonScenarioState` at this stage; a later integration must define one authoritative combined event journal before claiming a unified scenario digest.
+
+
+## Feature placement geometry
+
+A `SpatialFeature` may carry an optional `SpatialPlacement3` envelope in the same world coordinate system as its region. The envelope is axis-aligned, finite, and positive on all three axes. If a feature names a `RegionId`, its supplied placement must fit wholly within that region's origin/extent bounds. Region maximum coordinates are validated against floating-point overflow. This lets the domain reject a cache, shaft segment, gate, or other located feature that claims an impossible region placement without forcing abstract features to invent coordinates.
+
+This is deliberately a coarse spatial contract. It does not supply meshes, collision hulls, surface topology, physical support, route clearance, line-of-sight, or occlusion. Geological material occurrences keep their separate bounds type because they also carry survey-specific semantics. Semantic `contains` and `conceals` relationships remain explicit and provenance-bearing; geometric placement does not silently convert a semantic relationship into proof of visual concealment.
