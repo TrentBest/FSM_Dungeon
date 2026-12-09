@@ -145,13 +145,12 @@ public sealed class SpatialTopology
     private static void EnsureAcyclicContainment(IReadOnlyList<SpatialRelationship> relationships)
     {
         var edges = relationships.Where(item => item.Kind == "contains")
-            .GroupBy(item => $"{item.SubjectKind}:{item.SubjectId}", StringComparer.Ordinal)
+            .GroupBy(item => (item.SubjectKind, item.SubjectId))
             .ToDictionary(group => group.Key,
-                group => group.Select(item => $"{item.ObjectKind}:{item.ObjectId}").ToArray(),
-                StringComparer.Ordinal);
-        var visiting = new HashSet<string>(StringComparer.Ordinal);
-        var visited = new HashSet<string>(StringComparer.Ordinal);
-        bool Visit(string node)
+                group => group.Select(item => (item.ObjectKind, item.ObjectId)).ToArray());
+        var visiting = new HashSet<(string Kind, string Id)>();
+        var visited = new HashSet<(string Kind, string Id)>();
+        bool Visit((string Kind, string Id) node)
         {
             if (visiting.Contains(node)) return false;
             if (!visited.Add(node)) return true;
