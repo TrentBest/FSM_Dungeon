@@ -38,7 +38,7 @@ async function main() {
     assert.match(await page.locator("#narration").textContent(), /signal beneath the mountain/);
 
     await page.locator("#begin").click();
-    assert.equal(await page.locator("#title-card").isVisible(), false, "begin should reveal the world");
+    assert.equal(await page.locator("#title-card").evaluate(element => element.classList.contains("hidden")), true, "begin should reveal the world");
     await page.keyboard.down("w");
     await page.waitForTimeout(6500);
     await page.keyboard.up("w");
