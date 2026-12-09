@@ -201,4 +201,70 @@ public sealed class SpatialTopologyTests
         Assert.Throws<ArgumentException>(() => new SpatialTopology([region]));
     }
 
+    [Fact]
+    public void Discovery_rules_resolve_features_and_survive_immutable_snapshots()
+    {
+        var region = new SpatialRegion("room", "Room", new(0, 0, 0), new(8, 4, 8), 0,
+            "An excavated chamber.");
+        var features = new[]
+        {
+            new SpatialFeature("mortar-scar", "clue", "Cracked Mortar", "room", true,
+                "Fresh dust reveals a disturbed seam."),
+            new SpatialFeature("secret-door", "secret-door", "Concealed Door", "room", false,
+                "A stone leaf is hidden behind the masonry.")
+        };
+        var rule = new SpatialDiscoveryRule("scar-reveals-door", "mortar-scar", "inspect",
+            ["secret-door"], "A close inspection of the cracked mortar exposes the door outline.");
+        var topology = new SpatialTopology([region], features, discoveryRules: [rule]);
+
+        var snapshot = topology.WithFeatureOperationalState("secret-door", true);
+
+        Assert.Single(snapshot.DiscoveryRules);
+        Assert.Equal("mortar-scar", snapshot.DiscoveryRules[0].TriggerFeatureId);
+        Assert.Contains("secret-door", snapshot.DiscoveryRules[0].RevealedFeatureIds);
+        Assert.False(topology.Features.Single(item => item.Id == "secret-door").IsOperational);
+        Assert.True(snapshot.Features.Single(item => item.Id == "secret-door").IsOperational);
+    }
+
+    [Fact]
+    public void Discovery_rules_must_reference_existing_features()
+    {
+        var region = new SpatialRegion("room", "Room", new(0, 0, 0), new(8, 4, 8), 0,
+            "An excavated chamber.");
+        var feature = new SpatialFeature("clue", "clue", "Clue", "room", true, "A visible clue.");
+        var rule = new SpatialDiscoveryRule("bad-rule", "clue", "inspect", ["missing"], "Missing target.");
+
+        var error = Assert.Throws<ArgumentException>(() =>
+            new SpatialTopology([region], [feature], discoveryRules: [rule]));
+        Assert.Contains("existing trigger and revealed features", error.Message);
+    }
+
+    [Fact]
+    public void Discovery_rules_cannot_form_reveal_cycles()
+    {
+        var region = new SpatialRegion("room", "Room", new(0, 0, 0), new(8, 4, 8), 0,
+            "An excavated chamber.");
+        var features = new[]
+        {
+            new SpatialFeature("clue-a", "clue", "Clue A", "room", true, "First clue."),
+            new SpatialFeature("clue-b", "clue", "Clue B", "room", true, "Second clue.")
+        };
+        var rules = new[]
+        {
+            new SpatialDiscoveryRule("a-reveals-b", "clue-a", "inspect", ["clue-b"], "A reveals B."),
+            new SpatialDiscoveryRule("b-reveals-a", "clue-b", "inspect", ["clue-a"], "B reveals A.")
+        };
+
+        Assert.Throws<ArgumentException>(() => new SpatialTopology([region], features, discoveryRules: rules));
+    }
+
+    [Fact]
+    public void Discovery_rule_rejects_empty_or_self_revealing_targets()
+    {
+        Assert.Throws<ArgumentException>(() =>
+            new SpatialDiscoveryRule("empty", "clue", "inspect", [], "No target."));
+        Assert.Throws<ArgumentException>(() =>
+            new SpatialDiscoveryRule("self", "clue", "inspect", ["clue"], "Self reveal."));
+    }
+
 }
