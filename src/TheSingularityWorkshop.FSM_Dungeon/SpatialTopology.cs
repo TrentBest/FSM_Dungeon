@@ -20,18 +20,23 @@ public sealed record SpatialRegion(
 {
     public bool IsValid => !string.IsNullOrWhiteSpace(Id)
         && !string.IsNullOrWhiteSpace(Name) && Origin.IsFinite && Extent.IsValid
+        && double.IsFinite(Origin.X + Extent.Width)
+        && double.IsFinite(Origin.Y + Extent.Height)
+        && double.IsFinite(Origin.Z + Extent.Depth)
         && double.IsFinite(FloorElevation) && !string.IsNullOrWhiteSpace(FormationReason);
 }
 
 /// <summary>A semantic feature of space, such as a chasm, shaft, ledge, bridge, gate, or collapse.</summary>
 /// <remarks>Feature kinds remain open strings so content can extend the domain without changing an enum.</remarks>
 public sealed record SpatialFeature(
-    string Id, string Kind, string Name, string? RegionId, bool IsOperational, string FormationReason)
+    string Id, string Kind, string Name, string? RegionId, bool IsOperational, string FormationReason,
+    SpatialPlacement3? Placement = null)
 {
     public bool IsValid => !string.IsNullOrWhiteSpace(Id) && !string.IsNullOrWhiteSpace(Kind)
         && !string.IsNullOrWhiteSpace(Name)
         && (RegionId is null || !string.IsNullOrWhiteSpace(RegionId))
-        && !string.IsNullOrWhiteSpace(FormationReason);
+        && !string.IsNullOrWhiteSpace(FormationReason)
+        && (Placement is null || Placement.Value.IsValid);
 }
 
 /// <summary>
@@ -83,6 +88,14 @@ public sealed class SpatialTopology
         var featureIds = Features.Select(item => item.Id).ToHashSet(StringComparer.Ordinal);
         if (Features.Any(feature => feature.RegionId is not null && !regionIds.Contains(feature.RegionId)))
             throw new ArgumentException("A spatial feature must reference an existing region when a region is specified.", nameof(features));
+        foreach (var feature in Features.Where(item => item.RegionId is not null && item.Placement is not null))
+        {
+            var region = Regions.Single(item => item.Id == feature.RegionId);
+            if (!feature.Placement!.Value.IsContainedBy(region))
+                throw new ArgumentException(
+                    $"Spatial feature '{feature.Id}' has a placement outside its anchored region '{region.Id}'.",
+                    nameof(features));
+        }
         if (Connections.Any(connection => !regionIds.Contains(connection.FromRegionId)
             || !regionIds.Contains(connection.ToRegionId)))
             throw new ArgumentException("Every spatial connection must reference existing regions.", nameof(connections));
