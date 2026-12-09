@@ -36,8 +36,19 @@ async function main() {
     assert.equal(await page.title(), "The Threshold — An Arrival at FSM_Dungeon");
     assert.equal(await page.locator("#title-card").isVisible(), true, "visitors should arrive at the scene before entering");
     assert.match(await page.locator("#narration").textContent(), /signal beneath the mountain/);
+    assert.match(await page.locator("#chapter").textContent(), /MOONLESS NIGHT/);
 
     await page.locator("#begin").click();
+    await page.waitForTimeout(180);
+    const fireflyPixels = await page.locator("#world").evaluate(canvas => {
+      const pixels = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height).data;
+      let count = 0;
+      for (let i = 0; i < pixels.length; i += 4) {
+        if (pixels[i + 1] > pixels[i] * 1.2 && pixels[i + 1] > pixels[i + 2] * 1.08 && pixels[i + 1] > 35) count++;
+      }
+      return count;
+    });
+    assert.ok(fireflyPixels > 12, "the night approach should show bioluminescent firefly pixels: " + fireflyPixels);
     assert.equal(await page.locator("#title-card").evaluate(element => element.classList.contains("hidden")), true, "begin should reveal the world");
     await page.keyboard.down("w");
     await page.waitForTimeout(6500);
