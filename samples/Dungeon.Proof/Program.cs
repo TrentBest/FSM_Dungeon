@@ -248,7 +248,8 @@ var renderScene = new
         feature.RegionId,
         feature.IsOperational,
         feature.FormationReason,
-        geometryStatus = "not-authored"
+        feature.Placement,
+        geometryStatus = feature.Placement is null ? "not-authored" : "bounded-envelope"
     }),
     connections = intactCavern.Connections.Select(connection => new
     {
