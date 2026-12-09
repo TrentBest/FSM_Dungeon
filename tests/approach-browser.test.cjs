@@ -12,7 +12,7 @@ const contentTypes = { ".html": "text/html; charset=utf-8", ".js": "text/javascr
 async function main() {
   const server = http.createServer((request, response) => {
     const pathname = decodeURIComponent(new URL(request.url, "http://127.0.0.1").pathname);
-    const relative = pathname === "/" ? "index.html" : pathname.replace(/^\\/+/, "");
+    const relative = pathname === "/" ? "index.html" : pathname.replace(/^\/+/, "");
     const file = path.resolve(docsRoot, relative);
     if (!file.startsWith(docsRoot + path.sep) || !fs.existsSync(file) || !fs.statSync(file).isFile()) {
       response.writeHead(404).end("Not found");
