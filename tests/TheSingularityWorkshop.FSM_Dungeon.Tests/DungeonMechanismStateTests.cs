@@ -164,8 +164,8 @@ public sealed class DungeonMechanismStateTests
             baseTopology.Features,
             relationships:
             [
-                new SpatialRelationship("slab-conceals-cavity", "conceals", "feature", "pressure-slab",
-                    "region", "gallery", "The slab covers the mechanism recess.")
+                new SpatialRelationship("gallery-contains-slab", "contains", "region", "gallery",
+                    "feature", "pressure-slab", "The slab is installed in the gallery floor.")
             ]);
         var definition = new DungeonMechanismDefinition(
             "counterweight-trap", "pressure-slab", "gallery",
