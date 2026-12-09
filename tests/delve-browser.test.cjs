@@ -95,7 +95,15 @@ async function main() {
     await page.locator("#restart").click();
     await page.locator("#begin").click();
     await page.keyboard.down("w");
-    await page.waitForTimeout(900);
+    await page.waitForTimeout(700);
+    await page.keyboard.up("w");
+    await page.waitForTimeout(80);
+    await page.keyboard.press("e");
+    assert.equal(await page.locator("#room-title").textContent(), "A little treasure. A little doubt.");
+    await page.keyboard.press("e");
+    assert.equal(await page.locator("#room-title").textContent(), "The treasure was the invitation");
+    await page.keyboard.down("w");
+    await page.waitForTimeout(500);
     await page.keyboard.up("w");
     await page.waitForTimeout(100);
     await page.keyboard.press("e");
