@@ -271,3 +271,10 @@ This is deliberately a coarse spatial contract. It does not supply meshes, colli
 ## Scenario state identity and spatial relationships
 
 The host-neutral `DungeonScenarioState` digest includes the complete ordered spatial relationship graph in addition to regions, features, connections, actor knowledge, recovered caches, and the command log. The mechanism ledger and scenario executor therefore agree that containment, concealment, support, and other authored spatial relationships are authoritative world facts. Changes to those relationships invalidate deterministic replay identity. This remains two related immutable state aggregates, not a unified cross-domain event journal.
+
+
+## Observer-scoped discovery
+
+`SpatialDiscoveryRule` declares that a specified observation of one feature reveals one or more other feature identities to that observer. Rules have stable IDs, an open observation-kind vocabulary, and provenance. The topology validates all feature references and rejects reveal cycles. Immutable topology snapshots preserve the rules. The scenario executor applies `inspect` and `interact` rules to the acting observer's knowledge only; a feature that is hidden by a discovery rule cannot be inspected or interacted with by an observer who has not discovered it. Discovery rules are included in both scenario and mechanism state digests.
+
+This is knowledge-state modeling, not a visibility renderer or line-of-sight solver. Hosts still decide what evidence is perceptible and map user input to the declared observation kinds. The domain controls which stable feature identities become known after an accepted observation.
