@@ -100,7 +100,14 @@ var cavernConnections = new[]
     new SpatialConnection("ledge-crossing", "west-ledge", "east-ledge", "walk", "rope-bridge"),
     new SpatialConnection("shaft-access", "west-ledge", "upper-gallery", "climb", "west-shaft-ladder")
 };
-var intactCavern = new SpatialTopology(cavernRegions, cavernFeatures, cavernConnections);
+var cavernRelationships = new[]
+{
+    new SpatialRelationship("upper-gallery-contains-shaft-ladder", "contains", "region", "upper-gallery",
+        "feature", "west-shaft-ladder", "The ladder is the maintained access feature for the upper gallery."),
+    new SpatialRelationship("west-ledge-contains-bridge-anchor", "contains", "region", "west-ledge",
+        "feature", "rope-bridge", "The bridge's western anchorage is fixed into the west ledge.")
+};
+var intactCavern = new SpatialTopology(cavernRegions, cavernFeatures, cavernConnections, cavernRelationships);
 var collapsedCavern = intactCavern.WithFeatureOperationalState("rope-bridge", false);
 
 var limestone = new MaterialReference("materials", "rock/limestone");
@@ -165,6 +172,7 @@ var cavernProof = new
     regions = intactCavern.Regions,
     features = intactCavern.Features,
     connections = intactCavern.Connections,
+    relationships = intactCavern.Relationships,
     states = new[]
     {
         new
@@ -249,6 +257,7 @@ var renderScene = new
         connection.RequiredFeatureId,
         isTraversable = intactCavern.CanTraverse(connection.Id)
     }),
+    relationships = intactCavern.Relationships,
     stateVariants = new[]
     {
         new
@@ -492,8 +501,23 @@ var hydraulicSnapshots = Enumerable.Range(0, 6)
 var delveMechanismTopology = new SpatialTopology(
     [new SpatialRegion("threshold-chamber", "Threshold Chamber", new SpatialPoint3(0, 0, 0),
         new SpatialExtent3(8, 4, 8), 0, "A small chamber cut into the limestone approach.")],
-    [new SpatialFeature("loose-flagstone", "concealed-mechanism", "Loose Flagstone", "threshold-chamber", true,
-        "A later occupant concealed a pressure plate beneath a removable stone.")]);
+    [
+        new SpatialFeature("loose-flagstone", "concealed-mechanism", "Loose Flagstone", "threshold-chamber", true,
+            "A later occupant concealed a pressure plate beneath a removable stone."),
+        new SpatialFeature("treasure-cache", "cache", "Small Treasure Cache", "threshold-chamber", true,
+            "A former occupant hid supplies beneath the loose stone."),
+        new SpatialFeature("flagstone-pressure-plate", "pressure-plate", "Pressure Plate", "threshold-chamber", true,
+            "A spring-loaded trigger sits beneath the flagstone.")
+    ],
+    relationships:
+    [
+        new SpatialRelationship("threshold-contains-flagstone", "contains", "region", "threshold-chamber",
+            "feature", "loose-flagstone", "The flagstone is part of the threshold chamber floor."),
+        new SpatialRelationship("flagstone-conceals-cache", "conceals", "feature", "loose-flagstone",
+            "feature", "treasure-cache", "The cache is hidden beneath the loose flagstone."),
+        new SpatialRelationship("flagstone-conceals-pressure-plate", "conceals", "feature", "loose-flagstone",
+            "feature", "flagstone-pressure-plate", "The trigger plate is hidden beneath the same stone.")
+    ]);
 var delveMechanismDefinition = new DungeonMechanismDefinition(
     "flagstone-dart-trap", "loose-flagstone", "threshold-chamber",
     new DungeonMechanismTrigger("flagstone-pressure-plate", "pressure", "loose-flagstone"), true,
@@ -512,6 +536,7 @@ var delveMechanismProof = new
     source = "TheSingularityWorkshop.FSM_Dungeon.DungeonMechanismState",
     scenario = "authored-loose-flagstone-teaching-fixture",
     feature = delveMechanismTopology.Features.Single(feature => feature.Id == "loose-flagstone"),
+    relationships = delveMechanismTopology.Relationships,
     mechanism = delveMechanismState.Mechanisms.Single(),
     activationCount = sprungDelveMechanism.GetActivationCount("flagstone-dart-trap"),
     events = sprungDelveMechanism.Events,
