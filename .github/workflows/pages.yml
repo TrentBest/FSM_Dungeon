@@ -105,6 +105,9 @@ jobs:
           assert ("contains", "threshold-chamber", "loose-flagstone") in relations
           assert ("conceals", "loose-flagstone", "treasure-cache") in relations
           assert ("conceals", "loose-flagstone", "flagstone-pressure-plate") in relations
+          discoveries = {(item["triggerFeatureId"], item["observationKind"], tuple(item["revealedFeatureIds"])) for item in proof["discoveryRules"]}
+          assert ("loose-flagstone", "inspect", ("treasure-cache",)) in discoveries
+          assert ("treasure-cache", "inspect", ("flagstone-pressure-plate",)) in discoveries
           assert proof["activationCount"] == 1
           assert [event["effectIndex"] for event in proof["events"]] == [1, 2]
           assert all(event["actorReferenceId"] == "descent-party.external" for event in proof["events"])
