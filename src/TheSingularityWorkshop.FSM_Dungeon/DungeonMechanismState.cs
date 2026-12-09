@@ -114,6 +114,7 @@ public sealed class DungeonMechanismState
             Features = Topology.Features.OrderBy(item => item.Id, StringComparer.Ordinal),
             Connections = Topology.Connections.OrderBy(item => item.Id, StringComparer.Ordinal),
             Relationships = Topology.Relationships.OrderBy(item => item.Id, StringComparer.Ordinal),
+            DiscoveryRules = Topology.DiscoveryRules.OrderBy(item => item.Id, StringComparer.Ordinal),
             Mechanisms = Mechanisms.OrderBy(item => item.Id, StringComparer.Ordinal),
             ActivationCounts = _activationCounts.OrderBy(item => item.Key, StringComparer.Ordinal),
             Events
