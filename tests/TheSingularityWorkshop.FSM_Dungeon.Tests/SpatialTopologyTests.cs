@@ -196,7 +196,7 @@ public sealed class SpatialTopologyTests
     public void Region_geometry_rejects_overflowing_world_space_bounds()
     {
         var region = new SpatialRegion("overflow", "Overflow", new(double.MaxValue, 0, 0),
-            new(2, 1, 1), 0, "Invalid coordinate envelope.");
+            new(double.MaxValue, 1, 1), 0, "Invalid coordinate envelope.");
 
         Assert.Throws<ArgumentException>(() => new SpatialTopology([region]));
     }
