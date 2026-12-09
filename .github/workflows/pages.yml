@@ -108,6 +108,7 @@ jobs:
           test -s docs/js/descent-game.cjs
           node --test tests/descent-game.test.cjs tests/descent-page.test.cjs tests/descent-host.test.cjs tests/delve-inhabitant.test.cjs
           NODE_PATH=/tmp/descent-browser/node_modules node tests/descent-browser.test.cjs
+          NODE_PATH=/tmp/descent-browser/node_modules node tests/approach-browser.test.cjs
           NODE_PATH=/tmp/descent-browser/node_modules node tests/delve-browser.test.cjs
           NODE_PATH=/tmp/descent-browser/node_modules node tests/library-browser.test.cjs
           grep -F 'The Descent' docs/the-descent.html
