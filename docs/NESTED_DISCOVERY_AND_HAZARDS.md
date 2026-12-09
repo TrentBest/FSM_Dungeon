@@ -99,3 +99,12 @@ A passing browser test validates this authored experience fixture only. It does 
 ## Relationship-aware deterministic scenario state
 
 The scenario executor's canonical digest includes the ordered `SpatialRelationship` collection as well as regions, features, connections, observer-scoped knowledge, recovered caches, and command history. The mechanism ledger independently includes the same relationship graph. This closes a previous identity gap where semantic nesting could change without changing the scenario replay digest. The two aggregates are still separate; a single unified world/mechanism event journal has not been implemented.
+
+
+## Observer-scoped discovery and secret doors
+
+`SpatialDiscoveryRule` makes layered discovery a domain fact. A rule names a trigger feature, an observation kind (for example `inspect`), one or more revealed feature identities, and provenance. The topology validates every reference and rejects cycles in the reveal graph. The rule does not make the revealed feature exist; it controls when an observer gains knowledge of that already-authoritative feature.
+
+The scenario executor now applies those rules per actor. Inspecting a clue can reveal a secret door to one party member without revealing it to another observer. A hidden feature cannot be inspected or interacted with by an observer who has not discovered it. Interacting with the revealed door can then change its operational state and enable its required spatial connection. Tests cover the undiscovered, discovered, and opened states, as well as observer isolation and reveal-cycle rejection.
+
+The C# Descent proof also declares the requested two-layer flagstone sequence: inspecting the loose flagstone reveals the treasure cache; inspecting the cache reveals the pressure plate. This is a domain proof of stable identities and discovery rules. The browser encounter remains a separate authored fixture until it consumes these rules at runtime. Perceptual evidence, line of sight, lighting, and actual visual concealment remain host/rendering responsibilities.
