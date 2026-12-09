@@ -44,7 +44,7 @@ async function main() {
       const pixels = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height).data;
       let count = 0;
       for (let i = 0; i < pixels.length; i += 4) {
-        if (pixels[i + 1] > pixels[i] * 1.2 && pixels[i + 1] > pixels[i + 2] * 1.08 && pixels[i + 1] > 35) count++;
+        if (pixels[i + 1] > pixels[i] * 1.08 && pixels[i + 1] > pixels[i + 2] * 1.05 && pixels[i + 1] > 24) count++;
       }
       return count;
     });
