@@ -42,16 +42,16 @@ async function main() {
     await page.keyboard.down("w");
     await page.waitForTimeout(6500);
     await page.keyboard.up("w");
-    await page.locator("#choice").waitFor({ state: "visible", timeout: 2500 });
+    await page.waitForFunction(() => document.getElementById("choice").classList.contains("visible"), null, { timeout: 2500 });
     assert.equal(await page.locator("#enter").textContent(), "Cross the threshold");
     assert.equal(await page.locator("#remain").textContent(), "Remain outside");
 
     await page.locator("#remain").click();
-    assert.equal(await page.locator("#choice").isVisible(), false, "remaining outside must be a real choice");
+    assert.equal(await page.locator("#choice").evaluate(element => element.classList.contains("visible")), false, "remaining outside must be a real choice");
     assert.match(await page.locator("#status").textContent(), /YOU REMAIN OUTSIDE/);
 
     await page.keyboard.press("e");
-    assert.equal(await page.locator("#choice").isVisible(), true, "the visitor must be able to reconsider");
+    assert.equal(await page.locator("#choice").evaluate(element => element.classList.contains("visible")), true, "the visitor must be able to reconsider");
     await page.locator("#enter").click();
     await page.waitForURL("**/delve.html", { timeout: 5000 });
     assert.deepEqual(pageErrors, [], "the arrival and transition should not emit uncaught browser errors");
