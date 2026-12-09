@@ -66,6 +66,18 @@ jobs:
           test -s docs/data/spatial.json
           test -s docs/data/render-scene.json
           test -s docs/data/render-frame.json
+          python3 - <<'PY'
+          import json
+          spatial = json.load(open("docs/data/spatial.json"))
+          features = {item["id"]: item for item in spatial["features"]}
+          assert features["great-fissure"]["placement"]["minimum"] == {"x": 18, "y": -4, "z": 0}
+          assert features["west-shaft-ladder"]["placement"]["maximum"] == {"x": 3, "y": 7, "z": 3}
+          scene = json.load(open("docs/data/render-scene.json"))
+          rendered = {item["entityId"]: item for item in scene["features"]}
+          assert rendered["great-fissure"]["geometryStatus"] == "bounded-envelope"
+          assert rendered["great-fissure"]["placement"]["minimum"]["x"] == 18
+          assert rendered["west-shaft-ladder"]["geometryStatus"] == "bounded-envelope"
+          PY
           python3 -m json.tool docs/data/render-frame.json > /dev/null
           test -s docs/data/observer-transitions.json
           python3 - <<'PY'
