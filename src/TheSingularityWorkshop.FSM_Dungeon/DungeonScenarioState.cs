@@ -168,14 +168,19 @@ public sealed class DungeonScenarioState
             case DungeonScenarioCommandKind.Inspect:
             {
                 var feature = FindFeature(command.TargetId);
+                if (IsHiddenFromActor(command.ActorReferenceId, feature.Id))
+                    throw new InvalidOperationException($"Feature '{feature.Id}' has not been discovered by this actor.");
                 if (feature.RegionId is not null && feature.RegionId != currentRegion)
                     throw new InvalidOperationException($"Feature '{feature.Id}' is not in the actor's current region.");
                 knownFeatures[command.ActorReferenceId].Add(feature.Id);
+                RevealFeatures(knownFeatures[command.ActorReferenceId], feature.Id, "inspect");
                 break;
             }
             case DungeonScenarioCommandKind.Interact:
             {
                 var feature = FindFeature(command.TargetId);
+                if (IsHiddenFromActor(command.ActorReferenceId, feature.Id))
+                    throw new InvalidOperationException($"Feature '{feature.Id}' has not been discovered by this actor.");
                 var isLocal = feature.RegionId is null || feature.RegionId == currentRegion;
                 var isBoundaryFeature = Topology.Connections.Any(connection =>
                     connection.RequiredFeatureId == feature.Id
@@ -185,6 +190,7 @@ public sealed class DungeonScenarioState
                     throw new InvalidOperationException($"Feature '{feature.Id}' is neither local nor on an adjacent crossing.");
                 topology = Topology.WithFeatureOperationalState(feature.Id, true);
                 knownFeatures[command.ActorReferenceId].Add(feature.Id);
+                RevealFeatures(knownFeatures[command.ActorReferenceId], feature.Id, "interact");
                 break;
             }
             case DungeonScenarioCommandKind.Recover:
@@ -225,6 +231,7 @@ public sealed class DungeonScenarioState
             Features = Topology.Features.OrderBy(item => item.Id, StringComparer.Ordinal),
             Connections = Topology.Connections.OrderBy(item => item.Id, StringComparer.Ordinal),
             Relationships = Topology.Relationships.OrderBy(item => item.Id, StringComparer.Ordinal),
+            DiscoveryRules = Topology.DiscoveryRules.OrderBy(item => item.Id, StringComparer.Ordinal),
             ActorRegions = _actorRegions.OrderBy(item => item.Key, StringComparer.Ordinal),
             KnownRegions = _knownRegions.OrderBy(item => item.Key, StringComparer.Ordinal)
                 .Select(item => new { Actor = item.Key, Values = item.Value.Order(StringComparer.Ordinal) }),
@@ -235,6 +242,19 @@ public sealed class DungeonScenarioState
         };
         var bytes = SHA256.HashData(Encoding.UTF8.GetBytes(JsonSerializer.Serialize(canonicalState)));
         return Convert.ToHexString(bytes).ToLowerInvariant();
+    }
+
+
+    private bool IsHiddenFromActor(string actorReferenceId, string featureId) =>
+        Topology.DiscoveryRules.Any(rule => rule.RevealedFeatureIds.Contains(featureId, StringComparer.Ordinal))
+        && !GetKnowledge(_knownFeatures, actorReferenceId).Contains(featureId);
+
+    private void RevealFeatures(HashSet<string> knownFeatures, string triggerFeatureId, string observationKind)
+    {
+        foreach (var rule in Topology.DiscoveryRules.Where(item =>
+            item.TriggerFeatureId == triggerFeatureId && item.ObservationKind == observationKind))
+            foreach (var featureId in rule.RevealedFeatureIds)
+                knownFeatures.Add(featureId);
     }
 
     private SpatialFeature FindFeature(string featureId) =>
