@@ -89,6 +89,10 @@ jobs:
           assert proof["source"].endswith("DungeonMechanismState")
           assert proof["feature"]["id"] == proof["mechanism"]["featureId"] == "loose-flagstone"
           assert proof["mechanism"]["regionId"] == "threshold-chamber"
+          relations = {(item["kind"], item["subjectId"], item["objectId"]) for item in proof["relationships"]}
+          assert ("contains", "threshold-chamber", "loose-flagstone") in relations
+          assert ("conceals", "loose-flagstone", "treasure-cache") in relations
+          assert ("conceals", "loose-flagstone", "flagstone-pressure-plate") in relations
           assert proof["activationCount"] == 1
           assert [event["effectIndex"] for event in proof["events"]] == [1, 2]
           assert all(event["actorReferenceId"] == "descent-party.external" for event in proof["events"])
