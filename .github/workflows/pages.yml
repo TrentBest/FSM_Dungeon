@@ -70,6 +70,7 @@ jobs:
           import json
           spatial = json.load(open("docs/data/spatial.json"))
           features = {item["id"]: item for item in spatial["features"]}
+          print("SPATIAL_FEATURE_PROOF=" + json.dumps(features.get("great-fissure"), sort_keys=True))
           assert features["great-fissure"]["placement"]["minimum"] == {"x": 18, "y": -4, "z": 0}
           assert features["west-shaft-ladder"]["placement"]["maximum"] == {"x": 3, "y": 7, "z": 3}
           scene = json.load(open("docs/data/render-scene.json"))
