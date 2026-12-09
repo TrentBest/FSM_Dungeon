@@ -40,7 +40,9 @@ The browser interaction is still host-side fixture state and is not yet wired to
 
 `SpatialTopology` now accepts an optional collection of `SpatialRelationship` records. Each relationship has a stable identity, an open relationship kind, typed subject/object references (`region` or `feature`), and provenance. Construction rejects duplicate relationship IDs, unknown endpoints, invalid kinds, and self-links. The `contains` relationship is additionally validated as an acyclic hierarchy. Relationship records survive immutable feature-state snapshots, and the mechanism-state digest now includes them, so a change in nesting or semantic links changes deterministic world identity.
 
-This is a semantic relationship graph, not a geometry solver: it does not yet prove that a feature's coordinates lie inside a region, that a concealed object is physically occluded, or that a creature can navigate a route. The browser trap is still not driven by these C# relationships or by `DungeonMechanismState` at runtime.
+Semantic relationships and physical placement are now separate, explicit contracts. `SpatialFeature` may carry an optional `SpatialPlacement3` axis-aligned world-space envelope. A placement must have finite coordinates and positive size; when its feature is anchored to a region, `SpatialTopology` rejects an envelope that extends outside that region's 3D bounds. Region maximum coordinates are also checked for numeric overflow. Features without placement remain valid for abstract, unlocated, or not-yet-surveyed world facts.
+
+This is a coarse geometric containment proof only. It does not prove mesh intersection, collision shape, walkable surface, route clearance, physical support, line of sight, or visual occlusion. A `conceals` relationship remains semantic evidence until the host supplies geometry/material visibility tests. The browser trap is still not driven by these C# relationships or by `DungeonMechanismState` at runtime.
 
 The loose-flagstone example remains deliberately small. It establishes a pattern for richer relationships:
 
