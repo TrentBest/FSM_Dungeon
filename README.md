@@ -61,6 +61,7 @@ The first deterministic domain slice now generates two contrasting places throug
 - host-neutral scenario command execution for movement, inspection, feature interaction, cache recovery, observer-scoped knowledge, and deterministic state digests;
 - deterministic objective evaluation for recovered caches and traversable routes, plus most-specific outcome selection with stable declaration-order tie-breaking;
 - an executable Lantern Vault proof that replays five commands, completes both objectives, selects `outcome.route-restored`, and emits a pinned SHA-256 state digest;
+- a C#-generated loose-flagstone mechanism proof using `DungeonMechanismState`, with validated feature/region/trigger identity, one-shot activation, ordered hazard/consequence requests, external actor cause, and deterministic digest; the browser encounter remains a separate host fixture until runtime integration;
 - Pages presentation of per-objective completion, the selected outcome, and the replay digest;
 - an original Lantern Vault scenario fixture whose closed-door interaction and movement sequence is now spatially executable;
 - an interactive Pages cavern proof where destroying the bridge closes only that crossing while the ledges, chasm, and vertical ladder route remain;
