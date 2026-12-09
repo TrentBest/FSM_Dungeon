@@ -82,6 +82,18 @@ jobs:
               assert frame_ids == entity_ids
           PY
           test -s docs/data/hydraulic.json
+          test -s docs/data/mechanism-proof.json
+          python3 - <<'PY'
+          import json
+          proof = json.load(open("docs/data/mechanism-proof.json"))
+          assert proof["source"].endswith("DungeonMechanismState")
+          assert proof["feature"]["id"] == proof["mechanism"]["featureId"] == "loose-flagstone"
+          assert proof["mechanism"]["regionId"] == "threshold-chamber"
+          assert proof["activationCount"] == 1
+          assert [event["effectIndex"] for event in proof["events"]] == [1, 2]
+          assert all(event["actorReferenceId"] == "descent-party.external" for event in proof["events"])
+          assert len(proof["stateDigest"]) == 64
+          PY
           test -s docs/data/geology.json
           test -s docs/data/scenario-replay.json
           test -s docs/index.html
