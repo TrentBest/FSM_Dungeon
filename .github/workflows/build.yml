@@ -64,6 +64,16 @@ jobs:
         run: |
           dotnet run --project samples/Dungeon.Proof/Dungeon.Proof.csproj --configuration Release --no-build -- "$RUNNER_TEMP/dungeon-proof/dungeon.json"
           test -s "$RUNNER_TEMP/dungeon-proof/render-frame.json"
+          test -s "$RUNNER_TEMP/dungeon-proof/mechanism-proof.json"
+          python3 - <<'PY'
+          import json, os
+          proof = json.load(open(os.path.join(os.environ["RUNNER_TEMP"], "dungeon-proof", "mechanism-proof.json")))
+          assert proof["feature"]["id"] == proof["mechanism"]["featureId"] == "loose-flagstone"
+          assert proof["mechanism"]["regionId"] == "threshold-chamber"
+          assert proof["activationCount"] == 1
+          assert [event["effectIndex"] for event in proof["events"]] == [1, 2]
+          assert len(proof["stateDigest"]) == 64
+          PY
           python3 -m json.tool "$RUNNER_TEMP/dungeon-proof/render-frame.json" > /dev/null
           test -s "$RUNNER_TEMP/dungeon-proof/observer-transitions.json"
           python3 - <<'PY'
