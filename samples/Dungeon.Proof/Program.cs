@@ -77,6 +77,43 @@ var sewer = DungeonGenerator.Generate(new DungeonDefinition(
     ]));
 
 
+// A compact authored-provenance proof exercises the chamber-specific domain contract.
+// The larger legacy worlds above intentionally continue to demonstrate the explicit
+// dungeon-origin fallback when no complete chamber dossier has been authored.
+var authoredChamberWorld = DungeonGenerator.Generate(new DungeonDefinition(
+    "lantern-vault-provenance-proof",
+    "Lantern Vault — Chamber Provenance Proof",
+    20261210,
+    new DungeonOrigin(
+        "constructed-waterworks",
+        "A buried waterworks was excavated beneath the old settlement.",
+        "Protect and maintain the lower spring route.",
+        "The facility was expanded in distinct construction phases."),
+    3,
+    additionalPassageCount: 1,
+    chamberDefinitions:
+    [
+        new DungeonChamberDefinition(
+            "lantern-vault.entry-gallery",
+            "Entry Gallery",
+            "Excavated as a staging chamber where maintenance crews could unload tools before entering the lower works.",
+            "The gallery was used during the original waterworks construction and later retained as the primary service entrance.",
+            "Provides a dry arrival and equipment staging area."),
+        new DungeonChamberDefinition(
+            "lantern-vault.sentinel-arch",
+            "Sentinel Arch",
+            "A narrow natural limestone throat was widened just enough to carry a controlled crossing.",
+            "The arch was reinforced after the Isolation Crossing was sealed; the guardian post was installed during that later security phase.",
+            "Restricts access to the sealed Isolation Crossing."),
+        new DungeonChamberDefinition(
+            "lantern-vault.service-gallery",
+            "Service Gallery",
+            "A maintenance gallery was cut parallel to the main water channel to allow inspection without entering the flow.",
+            "Workers used the gallery for gate service and periodic clearing before the lower route was isolated.",
+            "Provides access to the water-control equipment.")
+    ]));
+
+
 var cavernRegions = new[]
 {
     new SpatialRegion("west-ledge", "West Ledge", new SpatialPoint3(0, 0, 0),
@@ -565,6 +602,8 @@ await File.WriteAllTextAsync(Path.Combine(outputDirectory, "sewer.json"),
     JsonSerializer.Serialize(sewer, jsonOptions));
 await File.WriteAllTextAsync(Path.Combine(outputDirectory, "worlds.json"),
     JsonSerializer.Serialize(worlds, jsonOptions));
+await File.WriteAllTextAsync(Path.Combine(outputDirectory, "chamber-provenance.json"),
+    JsonSerializer.Serialize(authoredChamberWorld, jsonOptions));
 await File.WriteAllTextAsync(Path.Combine(outputDirectory, "hydraulic.json"),
     JsonSerializer.Serialize(hydraulicSnapshots, jsonOptions));
 await File.WriteAllTextAsync(Path.Combine(outputDirectory, "spatial.json"),
@@ -588,6 +627,7 @@ foreach (var world in worlds)
     Console.WriteLine($"Host anchor: {world.Site?.HostId}/{world.Site?.AnchorId}");
     Console.WriteLine($"Connected: {world.IsConnected()}; validation errors: {world.Validate().Count}");
 }
+Console.WriteLine($"Authored chamber proof: {authoredChamberWorld.Chambers.Count} stable chamber identities; {authoredChamberWorld.Chambers.Count(chamber => chamber.HasChamberSpecificProvenance)} chamber-specific provenance records");
 Console.WriteLine($"Geology proof: {geology.Topology.Regions.Count} regions; {geology.Profiles.Count} profiles; {geology.Occurrences.Count} material occurrences");
 Console.WriteLine($"Hydraulic proof: {hydraulicSnapshots.Length} ticks; final stored water: {hydraulicSnapshots[^1].Chambers.Sum(chamber => chamber.WaterVolumeCubicMeters):F3} m3; overflow: {hydraulicSnapshots[^1].CumulativeOverflowVolumeCubicMeters:F3} m3");
 Console.WriteLine($"Wrote proof data to: {outputDirectory}");
