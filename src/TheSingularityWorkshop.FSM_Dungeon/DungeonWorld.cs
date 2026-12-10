@@ -8,7 +8,14 @@ public sealed record DungeonChamber(
     string Name,
     string FormationReason,
     string HistoricalUse,
-    string CurrentPurpose);
+    string CurrentPurpose)
+{
+    /// <summary>Stable semantic identity; independent of the chamber's generated list index.</summary>
+    public string Id { get; init; } = string.Empty;
+
+    /// <summary>False when these facts are inherited from the dungeon-wide origin fallback.</summary>
+    public bool HasChamberSpecificProvenance { get; init; }
+}
 
 /// <summary>A traversable connection between two chambers.</summary>
 public sealed record DungeonPassage(int FromChamberIndex, int ToChamberIndex, string FormationReason);
@@ -85,6 +92,10 @@ public sealed class DungeonWorld
             errors.Add("Generated chamber count does not match the definition.");
         if (chamberIds.Count != Chambers.Count)
             errors.Add("Chamber indices must be unique.");
+        if (Chambers.Any(chamber => string.IsNullOrWhiteSpace(chamber.Id)))
+            errors.Add("Every chamber must have a stable semantic identifier.");
+        if (Chambers.Select(chamber => chamber.Id).Distinct(StringComparer.Ordinal).Count() != Chambers.Count)
+            errors.Add("Chamber semantic identifiers must be unique.");
         if (!Enumerable.Range(0, Chambers.Count).All(chamberIds.Contains))
             errors.Add("Chamber indices must be contiguous and start at zero.");
         if (Chambers.Any(chamber => string.IsNullOrWhiteSpace(chamber.Name)
