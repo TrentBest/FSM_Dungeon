@@ -153,7 +153,7 @@
   ];
   function placeFor(game) {
     const { x, y } = game;
-    if (y === 1 && x <= 3) return PLACES[0];
+    if (y === 1 && x <= 2) return PLACES[0];
     if (y === 1 && x >= 3 && x <= 5) return PLACES[1];
     if (x <= 3 && y >= 2 && y <= 5) return PLACES[2];
     if ((x >= 7 && x <= 9 && y >= 3 && y <= 5) || (x === 7 && y === 6)) return PLACES[7];
