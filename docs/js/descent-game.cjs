@@ -156,11 +156,11 @@
     if (y === 1 && x <= 3) return PLACES[0];
     if (y === 1 && x >= 3 && x <= 5) return PLACES[1];
     if (x <= 3 && y >= 2 && y <= 5) return PLACES[2];
+    if ((x >= 7 && x <= 9 && y >= 3 && y <= 5) || (x === 7 && y === 6)) return PLACES[7];
     if (x >= 5 && y >= 1 && y <= 5) return PLACES[3];
     if (y === 6 && x === 4) return PLACES[4];
     if (y === 6 && x === 5) return PLACES[5];
     if (y === 6 && x === 6) return PLACES[6];
-    if ((x >= 7 && x <= 9 && y >= 3 && y <= 5) || (x === 7 && y === 6)) return PLACES[7];
     if (x >= 9 && y === 6) return PLACES[8];
     return { id: "lantern-vault.link-passage", title: "The Connecting Passage", reason: "This passage exists to connect the facility's working chambers and controlled routes. Its purpose is circulation between functional spaces, not an isolated encounter room.", evidence: "Its position in the connected layout links the surrounding service areas." };
   }
