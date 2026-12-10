@@ -26,6 +26,21 @@ main{width:min(1440px,100%);margin:auto;padding:16px;display:grid;grid-template-
 <aside class="sidebar">
 <section class="panel wide"><div class="muted">THE EXPEDITION · HOST FIXTURE PARTY</div><h1 id="room">The Threshold</h1><p class="objective" id="objective">Objective: defeat the sentinel, recover the brass key, open the stone door, and reach the old stair.</p><p class="muted" id="inventory">Seal-key: missing · Crossing: sealed · Tonic: 1 · Hazard: armed</p><div class="party" id="party"></div></section>
 <section class="panel encounter wide" id="combat-panel" hidden><h2 id="enemy-name">Vault Sentinel</h2><div class="bar"><i id="enemy-hp" style="width:100%"></i></div><p class="muted" id="enemy-status">The sentinel is active.</p><div class="actions"><button data-combat="attack">1 · Attack</button><button data-combat="defend">2 · Defend</button><button data-combat="item">3 · Use tonic</button><button data-combat="retreat">4 · Retreat</button></div></section>
+<section class="panel wide" id="dossier" aria-live="polite">
+<h2>Why this place exists</h2>
+<p class="muted" id="dossier-place-title">The Entry Gallery</p>
+<p id="dossier-place-reason">The room has a purpose.</p>
+<p class="muted"><strong>Evidence in the place</strong></p><p class="muted" id="dossier-place-evidence"></p>
+<div id="dossier-inhabitant" hidden>
+<div class="divider" style="border-top:1px solid #39414a;margin:12px 0"></div>
+<h2>Why the inhabitant is here</h2>
+<p class="muted" id="dossier-inhabitant-status"></p>
+<p id="dossier-inhabitant-reason"></p>
+<p class="muted"><strong>What connects it to this place</strong></p><p class="muted" id="dossier-inhabitant-evidence"></p>
+<p class="muted" id="dossier-inhabitant-provenance"></p>
+</div>
+<p class="muted" id="dossier-provenance">Lantern Vault scenario dossier · authored fixture history, not inferred or generated world truth.</p>
+</section>
 <section class="panel"><h2>Movement & interaction</h2><div class="move">
 <button class="empty" tabindex="-1">·</button><button data-action="step">↑ Step</button><button class="empty" tabindex="-1">·</button>
 <button data-action="turn-left">↶ Turn</button><button data-action="interact">E · Use</button><button data-action="turn-right">Turn ↷</button>
@@ -89,6 +104,18 @@ function draw(){
  const glow=ctx.createRadialGradient(w*.5,h*.48,1,w*.5,h*.48,w*.48);glow.addColorStop(0,"rgba(229,167,89,.13)");glow.addColorStop(1,"rgba(0,0,0,.38)");ctx.fillStyle=glow;ctx.fillRect(0,0,w,h);
 }
 function render(){
+ const dossier=G.explain(game);
+ $("dossier-place-title").textContent=dossier.place.title;
+ $("dossier-place-reason").textContent=dossier.place.reason;
+ $("dossier-place-evidence").textContent=dossier.place.evidence;
+ $("dossier-provenance").textContent=dossier.provenance;
+ $("dossier-inhabitant").hidden=!dossier.inhabitant;
+ if(dossier.inhabitant){
+  $("dossier-inhabitant-status").textContent=dossier.inhabitant.status;
+  $("dossier-inhabitant-reason").textContent=dossier.inhabitant.reason;
+  $("dossier-inhabitant-evidence").textContent=dossier.inhabitant.evidence;
+  $("dossier-inhabitant-provenance").textContent=dossier.inhabitant.provenance;
+ }
  $("party").innerHTML=game.party.map(a=>{const pct=Math.max(0,a.hp/a.maxHp*100);return '<div class="member"><div class="member-head"><span>'+a.name+' <small>· '+a.role+'</small></span><span>'+a.hp+'/'+a.maxHp+'</span></div><div class="bar '+(pct<35?"low":"")+'"><i style="width:'+pct+'%"></i></div></div>'}).join("");
  $("depth").textContent=game.ended?(game.outcome==="victory"?"EXPEDITION COMPLETE":"EXPEDITION LOST"):"LANTERN VAULT · DEPTH 01";
  $("facing").textContent=names[game.facing];$("combat-panel").hidden=game.encounter!=="active";
