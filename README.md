@@ -67,7 +67,7 @@ The first deterministic domain slice now generates two contrasting places throug
 - a location-aware Lantern Vault dossier that explains room purpose, architectural evidence, and the Vault Sentinel's guarded post while labelling the narrative as authored host-fixture history;
 - an original Lantern Vault scenario fixture whose closed-door interaction and movement sequence is now spatially executable;
 - an interactive Pages cavern proof where destroying the bridge closes only that crossing while the ledges, chasm, and vertical ladder route remain;
-- stable semantic chamber identifiers independent of generated list indices;
+- stable authored chamber identifiers independent of generated list position, with deterministic positional fallback IDs when no authored chamber set is supplied;
 - optional complete, chamber-specific formation/history/purpose definitions, validated for coverage and unique identity;
 - an explicit legacy fallback that carries only dungeon-wide origin facts and does not invent per-room architectural evidence from random seed variation;
 - structural validation and automated tests;
