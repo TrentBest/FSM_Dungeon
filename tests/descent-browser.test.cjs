@@ -44,6 +44,10 @@ async function main() {
 
     await page.locator("#begin").click();
     assert.equal(await page.locator("#start").isHidden(), true, "start overlay should hide after click; page errors: " + pageErrors.join(" | "));
+    assert.equal(await page.locator("#dossier-place-title").textContent(), "The Entry Gallery");
+    assert.match(await page.locator("#dossier-place-reason").textContent(), /staging space/);
+    assert.match(await page.locator("#dossier-place-evidence").textContent(), /widening/);
+    assert.equal(await page.locator("#dossier-inhabitant").isHidden(), true, "no inhabitant dossier should be shown before the encounter");
 
     const upperLeftPixel = await page.locator("#view").evaluate(canvas => {
       const context = canvas.getContext("2d");
@@ -85,6 +89,11 @@ async function main() {
     await page.keyboard.press("w");
     await page.keyboard.press("w");
     assert.equal(await page.locator("#combat-panel").isVisible(), true);
+    assert.equal(await page.locator("#dossier-place-title").textContent(), "The Sentinel Arch");
+    assert.equal(await page.locator("#dossier-inhabitant").isVisible(), true);
+    assert.match(await page.locator("#dossier-inhabitant-reason").textContent(), /installed stone guardian/);
+    assert.match(await page.locator("#dossier-inhabitant-reason").textContent(), /not wandering here at random/);
+    assert.match(await page.locator("#dossier-inhabitant-provenance").textContent(), /not a live SURPS-created inhabitant/);
     assert.ok((await page.locator("#enemy-status").textContent()).includes("20 / 20 vitality"));
     const enemyPixel = await page.locator("#view").evaluate(canvas => {
       const context = canvas.getContext("2d"), pixels = context.getImageData(0, 0, canvas.width, canvas.height).data;
