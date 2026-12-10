@@ -18,7 +18,8 @@ public sealed class DungeonDefinition
         IEnumerable<InhabitantGroupDefinition>? inhabitantGroups = null,
         int? additionalPassageCount = null,
         DungeonSiteReference? site = null,
-        IEnumerable<DungeonCondition>? conditions = null)
+        IEnumerable<DungeonCondition>? conditions = null,
+        IEnumerable<DungeonChamberDefinition>? chamberDefinitions = null)
     {
         Id = Required(id, nameof(id));
         Name = Required(name, nameof(name));
@@ -49,6 +50,15 @@ public sealed class DungeonDefinition
 
         InhabitantGroups = new ReadOnlyCollection<InhabitantGroupDefinition>(groups);
         Conditions = new ReadOnlyCollection<DungeonCondition>(authoredConditions);
+        var authoredChambers = (chamberDefinitions ?? []).ToArray();
+        if (authoredChambers.Any(chamber => chamber is null))
+            throw new ArgumentException("Chamber definitions cannot contain null values.", nameof(chamberDefinitions));
+        if (authoredChambers.Length != 0 && authoredChambers.Length != chamberCount)
+            throw new ArgumentException("When supplied, chamber definitions must describe every chamber exactly once.", nameof(chamberDefinitions));
+        if (authoredChambers.Select(chamber => chamber.Id).Distinct(StringComparer.Ordinal).Count() != authoredChambers.Length)
+            throw new ArgumentException("Chamber semantic identifiers must be unique.", nameof(chamberDefinitions));
+
+        ChamberDefinitions = new ReadOnlyCollection<DungeonChamberDefinition>(authoredChambers);
         Site = site;
         Seed = seed;
     }
@@ -65,6 +75,8 @@ public sealed class DungeonDefinition
     public DungeonSiteReference? Site { get; }
     /// <summary>Open-ended authored facts describing environmental and historical conditions.</summary>
     public IReadOnlyList<DungeonCondition> Conditions { get; }
+    /// <summary>Optional complete, chamber-specific provenance. Empty means only dungeon-wide provenance is authored.</summary>
+    public IReadOnlyList<DungeonChamberDefinition> ChamberDefinitions { get; }
 
     private static string Required(string value, string parameterName)
     {
