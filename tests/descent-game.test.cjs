@@ -76,6 +76,13 @@ test("Lantern Vault places explain their authored purpose and physical evidence"
  assert.match(dossier.inhabitant.status,/Defeated/);
  assert.match(dossier.inhabitant.provenance,/authored encounter actor/);
 });
+test("the Sentinel remains explained after the party retreats from its post", () => {
+ const s=G.createGame(); reachSentinel(s); G.combat(s,"retreat");
+ const dossier=G.explain(s);
+ assert.equal(dossier.inhabitant.id,"lantern-vault.inhabitant.vault-sentinel");
+ assert.match(dossier.inhabitant.status,/Presence suspected/);
+ assert.match(dossier.inhabitant.reason,/protect the Isolation Crossing/);
+});
 test("room dossier follows the party into distinct service and hazard spaces", () => {
  const s=G.createGame();
  s.x=4; s.y=6;
