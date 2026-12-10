@@ -30,7 +30,10 @@ function makeHost() {
   assert.equal(scripts.length, 1, "expected one inline Descent host script");
   const ids = ["view", "depth", "facing", "prompt", "start", "begin", "party",
     "combat-panel", "enemy-hp", "enemy-status", "log", "status", "inventory",
-    "objective", "room", "restart"];
+    "objective", "room", "restart", "dossier-place-title", "dossier-place-reason",
+    "dossier-place-evidence", "dossier-inhabitant", "dossier-inhabitant-status",
+    "dossier-inhabitant-reason", "dossier-inhabitant-evidence",
+    "dossier-inhabitant-provenance", "dossier-provenance"];
   const elements = Object.fromEntries(ids.map(id => [id, element(id)]));
   const actions = [...html.matchAll(/<button[^>]*data-action="([^"]+)"[^>]*>/g)]
     .map(match => Object.assign(element("action-" + match[1]), { dataset: { action: match[1] } }));
