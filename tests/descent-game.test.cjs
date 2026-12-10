@@ -84,6 +84,6 @@ test("room dossier follows the party into distinct service and hazard spaces", (
  assert.equal(G.explain(s).place.id,"lantern-vault.pressure-approach");
  s.x=6;
  assert.equal(G.explain(s).place.id,"lantern-vault.tonic-niche");
- s.x=8; s.y=4;
+ s.x=7; s.y=4;
  assert.equal(G.explain(s).place.id,"lantern-vault.sealed-crossing");
 });
