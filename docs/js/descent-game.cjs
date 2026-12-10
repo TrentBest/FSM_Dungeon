@@ -166,13 +166,13 @@
   }
   function explain(game) {
     const place = placeFor(game);
-    const inhabitant = game.encounter === "active" || game.encounter === "won"
+    const inhabitant = game.encounter === "active" || game.encounter === "won" || (game.x === 3 && game.y === 1 && game.encounter === "unseen")
       ? {
           id: "lantern-vault.inhabitant.vault-sentinel",
           name: "Vault Sentinel",
           reason: "The Sentinel is an installed stone guardian assigned to the Isolation Crossing. It occupies the narrow arch because that is the controlled approach to the sealed gate; it is guarding a facility boundary, not wandering here at random.",
           evidence: "Its fixed post at the worked arch, the matching seal mechanism, and the key-controlled gate connect the guardian to the vault's access-control system.",
-          status: game.encounter === "active" ? "Active encounter · authored host fixture" : "Defeated · authored host fixture",
+          status: game.encounter === "active" ? "Active encounter · authored host fixture" : game.encounter === "won" ? "Defeated · authored host fixture" : "Presence suspected · authored host fixture",
           provenance: "This is an authored encounter actor in the Pages host. It is not a live SURPS-created inhabitant, ecological simulation, or generated population."
         }
       : null;
