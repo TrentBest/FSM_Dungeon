@@ -63,6 +63,20 @@ jobs:
         run: |
           test -s docs/data/dungeon.json
           test -s docs/data/worlds.json
+          test -s docs/data/chamber-provenance.json
+          python3 - <<'PY'
+          import json
+          proof = json.load(open("docs/data/chamber-provenance.json"))
+          chambers = proof["chambers"]
+          assert len(chambers) == 3
+          assert len({item["id"] for item in chambers}) == 3
+          assert all(item["hasChamberSpecificProvenance"] for item in chambers)
+          assert [item["id"] for item in chambers] == [
+              "lantern-vault.entry-gallery",
+              "lantern-vault.sentinel-arch",
+              "lantern-vault.service-gallery",
+          ]
+          PY
           test -s docs/data/spatial.json
           test -s docs/data/render-scene.json
           test -s docs/data/render-frame.json
