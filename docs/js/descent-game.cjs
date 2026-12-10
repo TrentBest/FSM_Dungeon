@@ -138,6 +138,46 @@
     } else return false;
     return true;
   }
+  // Authored causal dossier for the Lantern Vault host fixture. These records explain
+  // the scenario's intended history; they are not generated-world inference or SURPS data.
+  const PLACES = [
+    { id: "lantern-vault.entry-gallery", title: "The Entry Gallery", reason: "This broad first chamber was cut as the arrival and staging space for the old underground waterworks. It gave maintenance crews room to gather tools before descending to the isolation works.", evidence: "The straight approach, deliberate widening, and maintained stone floor mark a working entrance rather than a natural cave." },
+    { id: "lantern-vault.sentinel-arch", title: "The Sentinel Arch", reason: "The narrow arch controls the only direct approach to the sealed crossing. It is a deliberate choke point: anyone approaching the isolation gate must pass the guardian.", evidence: "The constricted passage, worked arch, and guardian position all point to controlled access." },
+    { id: "lantern-vault.burial-corridor", title: "The Old Service Corridor", reason: "This passage links the entrance works to the lower service chambers. Its route follows the older cut through the stone instead of taking the shortest possible line.", evidence: "The continuous cut marks and the corridor's connection to the lower rooms show that it predates the later sealed works." },
+    { id: "lantern-vault.service-gallery", title: "The Service Gallery", reason: "The gallery distributes access between the guarded arch and the lower maintenance route. It is circulation space for a facility, not a room placed for an encounter.", evidence: "Its branching passages connect the control crossing to the maintenance chambers." },
+    { id: "lantern-vault.seal-cache", title: "The Key Recess", reason: "The brass seal-key was kept in a recessed service cache so a maintenance crew could isolate the crossing without carrying the key through the entire complex.", evidence: "The fitted niche and the key's matching lock identify this as a deliberate maintenance station." },
+    { id: "lantern-vault.pressure-approach", title: "The Pressure-Plate Approach", reason: "This narrow approach protects the service cache and crossing with a mechanical warning trap. The trap is part of the vault's access-control system, not a naturally occurring hazard.", evidence: "Fine seams in the flagstones align with the approach to the controlled threshold." },
+    { id: "lantern-vault.tonic-niche", title: "The Emergency Stores", reason: "A small reserve niche held a sealed restorative tonic for workers assigned to the lower works. It was stored close to the hazardous approach, where it might be needed.", evidence: "The fitted wall niche and sealed vessel indicate a deliberately placed emergency supply." },
+    { id: "lantern-vault.sealed-crossing", title: "The Isolation Crossing", reason: "This gate separates the lower works from the old stair. It was sealed to keep the deeper system isolated; the brass key and guardian's seal are both required to reopen the route.", evidence: "The lock, barrier, guarded arch, and exit mechanism form one access-control sequence." },
+    { id: "lantern-vault.old-stair", title: "The Old Stair", reason: "The stair was the original service route out of the underground facility. It remains the intended way out once the isolation crossing is safely reopened.", evidence: "The stair aligns with the sealed crossing and the vault's original circulation route." }
+  ];
+  function placeFor(game) {
+    const { x, y } = game;
+    if (y === 1 && x <= 3) return PLACES[0];
+    if (y === 1 && x >= 3 && x <= 5) return PLACES[1];
+    if (x <= 3 && y >= 2 && y <= 5) return PLACES[2];
+    if (x >= 5 && y >= 1 && y <= 5) return PLACES[3];
+    if (y === 6 && x === 4) return PLACES[4];
+    if (y === 6 && x === 5) return PLACES[5];
+    if (y === 6 && x === 6) return PLACES[6];
+    if ((x >= 7 && x <= 9 && y >= 3 && y <= 5) || (x === 7 && y === 6)) return PLACES[7];
+    if (x >= 9 && y === 6) return PLACES[8];
+    return { id: "lantern-vault.link-passage", title: "The Connecting Passage", reason: "This passage exists to connect the facility's working chambers and controlled routes. Its purpose is circulation between functional spaces, not an isolated encounter room.", evidence: "Its position in the connected layout links the surrounding service areas." };
+  }
+  function explain(game) {
+    const place = placeFor(game);
+    const inhabitant = game.encounter === "active" || game.encounter === "won"
+      ? {
+          id: "lantern-vault.inhabitant.vault-sentinel",
+          name: "Vault Sentinel",
+          reason: "The Sentinel is an installed stone guardian assigned to the Isolation Crossing. It occupies the narrow arch because that is the controlled approach to the sealed gate; it is guarding a facility boundary, not wandering here at random.",
+          evidence: "Its fixed post at the worked arch, the matching seal mechanism, and the key-controlled gate connect the guardian to the vault's access-control system.",
+          status: game.encounter === "active" ? "Active encounter · authored host fixture" : "Defeated · authored host fixture",
+          provenance: "This is an authored encounter actor in the Pages host. It is not a live SURPS-created inhabitant, ecological simulation, or generated population."
+        }
+      : null;
+    return { place, inhabitant, provenance: "Lantern Vault scenario dossier · authored fixture history, not inferred or generated world truth." };
+  }
   function inspect(game) {
     const d = DIRS[game.facing], t = tile(game,game.x+d.x,game.y+d.y);
     if (t === "D") return game.doorOpen ? "The stone crossing stands open." : (game.hasKey ? "The brass key fits this sealed door. Interact to turn it." : "A sealed stone door. Its circular lock needs a brass key.");
@@ -148,7 +188,7 @@
     if (t === "!") return game.hazardCrossed ? "A sprung pressure plate." : "Fine seams cross the floor. A pressure plate may be hidden here.";
     return "A narrow passage cut through old stone.";
   }
-  const api = { createGame, step, turn, interact, combat, inspect, tile, blocked, DIRS };
+  const api = { createGame, step, turn, interact, combat, inspect, explain, tile, blocked, DIRS };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   root.DescentGame = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);
