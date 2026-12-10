@@ -16,20 +16,35 @@ public static class DungeonGenerator
 
         for (var index = 0; index < definition.ChamberCount; index++)
         {
-            var formationDetail = random.Next(4) switch
-            {
-                0 => "The original formation remains visible in the chamber walls.",
-                1 => "Later occupants altered the chamber while preserving its earlier structure.",
-                2 => "The chamber widened where the formation encountered a natural obstruction.",
-                _ => "The chamber retains evidence of successive periods of use."
-            };
+            var authored = definition.ChamberDefinitions.Count == 0
+                ? null
+                : definition.ChamberDefinitions[index];
 
-            chambers.Add(new DungeonChamber(
-                index,
-                index == 0 ? "The Descent" : $"Chamber {index:000}",
-                $"{definition.Origin.Kind}: {definition.Origin.Description} {formationDetail}",
-                definition.Origin.History,
-                definition.Origin.Purpose));
+            // The legacy fallback is deliberately explicit: it carries only dungeon-wide
+            // facts and never invents chamber evidence from a random seed.
+            var chamber = authored is null
+                ? new DungeonChamber(
+                    index,
+                    index == 0 ? "The Descent" : $"Chamber {index:000}",
+                    $"{definition.Origin.Kind}: {definition.Origin.Description}",
+                    definition.Origin.History,
+                    definition.Origin.Purpose)
+                {
+                    Id = $"{definition.Id}.chamber.{index:000}",
+                    HasChamberSpecificProvenance = false
+                }
+                : new DungeonChamber(
+                    index,
+                    authored.Name,
+                    authored.FormationReason,
+                    authored.HistoricalUse,
+                    authored.CurrentPurpose)
+                {
+                    Id = authored.Id,
+                    HasChamberSpecificProvenance = true
+                };
+
+            chambers.Add(chamber);
         }
 
         for (var index = 1; index < definition.ChamberCount; index++)
