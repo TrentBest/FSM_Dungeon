@@ -70,6 +70,7 @@ The first deterministic domain slice now generates two contrasting places throug
 - stable authored chamber identifiers independent of generated list position, with deterministic positional fallback IDs when no authored chamber set is supplied;
 - optional complete, chamber-specific formation/history/purpose definitions, validated for coverage and unique identity;
 - an explicit legacy fallback that carries only dungeon-wide origin facts and does not invent per-room architectural evidence from random seed variation;
+- a console-generated `chamber-provenance.json` proof with three independently authored room identities and causal dossiers;
 - structural validation and automated tests;
 - a console proof that serializes both generated worlds for the browser.
 
