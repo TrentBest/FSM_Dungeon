@@ -48,7 +48,7 @@ public sealed class DungeonGeneratorTests
         var first = DungeonGenerator.Generate(CreateDefinition(42));
         var second = DungeonGenerator.Generate(CreateDefinition(43));
 
-        Assert.NotEqual(first.Chambers, second.Chambers);
+        Assert.NotEqual(first.Passages, second.Passages);
     }
 
     [Fact]
@@ -64,6 +64,61 @@ public sealed class DungeonGeneratorTests
             Assert.Contains("predate the current town", chamber.HistoricalUse);
             Assert.Contains("guarded route", chamber.CurrentPurpose);
         });
+    }
+
+    [Fact]
+    public void Generated_chambers_have_stable_semantic_ids_and_explicit_fallback_scope()
+    {
+        var world = DungeonGenerator.Generate(CreateDefinition());
+
+        Assert.Equal(12, world.Chambers.Select(chamber => chamber.Id).Distinct().Count());
+        Assert.Equal("catacombs-under-the-city.chamber.000", world.Chambers[0].Id);
+        Assert.All(world.Chambers, chamber =>
+        {
+            Assert.False(chamber.HasChamberSpecificProvenance);
+            Assert.DoesNotContain("Later occupants altered", chamber.FormationReason);
+            Assert.DoesNotContain("natural obstruction", chamber.FormationReason);
+        });
+    }
+
+    [Fact]
+    public void Authored_chamber_provenance_overrides_dungeon_wide_fallback()
+    {
+        var definitions = Enumerable.Range(0, 3).Select(index =>
+            new DungeonChamberDefinition(
+                $"underworks.room.{index:000}",
+                $"Service Chamber {index:000}",
+                $"Cut to house municipal pump assembly {index}.",
+                $"Maintained by the eastern works crew during phase {index}.",
+                $"Provides access to pump assembly {index}.")).ToArray();
+        var definition = new DungeonDefinition(
+            "underworks", "Underworks", 91,
+            new DungeonOrigin("municipal", "A city service network.", "Drainage.", "Expanded over generations."),
+            3,
+            chamberDefinitions: definitions);
+
+        var world = DungeonGenerator.Generate(definition);
+
+        Assert.Equal("underworks.room.001", world.Chambers[1].Id);
+        Assert.Equal("Service Chamber 001", world.Chambers[1].Name);
+        Assert.Equal("Cut to house municipal pump assembly 1.", world.Chambers[1].FormationReason);
+        Assert.Equal("Maintained by the eastern works crew during phase 1.", world.Chambers[1].HistoricalUse);
+        Assert.Equal("Provides access to pump assembly 1.", world.Chambers[1].CurrentPurpose);
+        Assert.True(world.Chambers[1].HasChamberSpecificProvenance);
+        Assert.Empty(world.Validate());
+    }
+
+    [Fact]
+    public void Chamber_definitions_must_cover_the_world_and_have_unique_ids()
+    {
+        var origin = new DungeonOrigin("natural", "A fracture.", "A process.", "Old.");
+        var one = new DungeonChamberDefinition("room.a", "A", "Formation A.", "History A.", "Purpose A.");
+
+        Assert.Throws<ArgumentException>(() => new DungeonDefinition(
+            "incomplete", "Incomplete", 1, origin, 2, chamberDefinitions: [one]));
+        Assert.Throws<ArgumentException>(() => new DungeonDefinition(
+            "duplicate", "Duplicate", 1, origin, 2,
+            chamberDefinitions: [one, one]));
     }
 
     [Fact]
