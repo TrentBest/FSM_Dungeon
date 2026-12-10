@@ -79,6 +79,18 @@ jobs:
           assert rendered["great-fissure"]["placement"]["minimum"]["x"] == 18
           assert rendered["west-shaft-ladder"]["geometryStatus"] == "bounded-envelope"
           PY
+          test -s "$RUNNER_TEMP/dungeon-proof/chamber-provenance.json"
+          python3 - <<'PY'
+          import json, os
+          proof = json.load(open(os.path.join(os.environ["RUNNER_TEMP"], "dungeon-proof", "chamber-provenance.json")))
+          chambers = proof["chambers"]
+          assert len(chambers) == 3, "Expected three authored chamber records"
+          assert len({item["id"] for item in chambers}) == 3, "Chamber IDs must be unique"
+          assert all(item["hasChamberSpecificProvenance"] for item in chambers), "Proof must contain authored chamber-specific provenance"
+          assert chambers[0]["id"] == "lantern-vault.entry-gallery"
+          assert chambers[1]["id"] == "lantern-vault.sentinel-arch"
+          assert chambers[2]["id"] == "lantern-vault.service-gallery"
+          PY
           test -s "$RUNNER_TEMP/dungeon-proof/mechanism-proof.json"
           python3 - <<'PY'
           import json, os
