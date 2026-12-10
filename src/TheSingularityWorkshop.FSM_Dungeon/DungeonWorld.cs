@@ -10,7 +10,7 @@ public sealed record DungeonChamber(
     string HistoricalUse,
     string CurrentPurpose)
 {
-    /// <summary>Stable semantic identity; independent of the chamber's generated list index.</summary>
+    /// <summary>Stable identity within this world. Authored chamber IDs are independent of generated list position.</summary>
     public string Id { get; init; } = string.Empty;
 
     /// <summary>False when these facts are inherited from the dungeon-wide origin fallback.</summary>
