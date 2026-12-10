@@ -62,7 +62,7 @@ The current Lantern Vault build is one compact, authored expedition—not a proc
 
 Reuse the existing SpatialTopology, DungeonScenarioState, DungeonScenarioEvaluator, Lantern Vault scenario fixture, and deterministic proof patterns. Do not create a second authoritative topology or duplicate the SURPS character lifecycle. Keep experience-specific turn sequencing and combat outside the Dungeon domain.
 
-The current browser map is an authored presentation fixture; it is not authoritative generated Dungeon geometry. The existing Lantern Vault scenario is a deterministic domain proof, not yet a complete playable adventure. Bridge these deliberately: the host should project verified Dungeon facts into its grid rather than quietly treating a decorative canvas map as domain truth.
+The current browser map and its causal dossier are authored presentation fixtures; the dossier is a declared scenario explanation, not an inference engine or authoritative generated Dungeon geometry. The existing Lantern Vault scenario is a deterministic domain proof, not yet a complete playable adventure. Bridge these deliberately: the host should project verified Dungeon facts into its grid rather than quietly treating a decorative canvas map as domain truth.
 
 ## Verified implementation and remaining gates
 
@@ -71,6 +71,8 @@ The current browser map is an authored presentation fixture; it is not authorita
 - [x] Original Vault Sentinel encounter with attack, defend, tonic, retreat, deterministic damage, and explicit victory/defeat outcomes.
 - [x] Sealed crossing, recoverable brass key, pressure-plate hazard, tonic cache, objective prerequisites, and explicit expedition ending.
 - [x] Deterministic restart and a complete browser-playable victory route.
+- [x] A location-aware causal dossier explains why each Lantern Vault space exists, cites visible architectural evidence, and explains why the Vault Sentinel is stationed at the guarded crossing.
+- [x] The dossier keeps scenario-authored history, encounter-fixture provenance, and live SURPS ontology distinct; it does not present fixture lore as generated inference or simulated population data.
 - [x] Unit tests for movement bounds, collision, orientation, encounter transitions, party damage/healing, defeat, and objective completion.
 - [x] Host tests and Chromium browser tests for real controls, visible encounter projection, full expedition completion, restart, and screen-relative turn direction.
 - [ ] Project the authored host layout from authoritative Dungeon topology rather than maintaining a separate map fixture.
