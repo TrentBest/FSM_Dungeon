@@ -54,3 +54,36 @@ test("complete expedition requires defeating sentinel, key, door, hazard, and ex
 test("exit cannot be completed without its prerequisites", () => {
  const s=G.createGame(); s.x=9;s.y=6;s.facing=1;G.step(s); assert.equal(s.ended,false);
 });
+
+test("Lantern Vault places explain their authored purpose and physical evidence", () => {
+ const s=G.createGame();
+ let dossier=G.explain(s);
+ assert.equal(dossier.place.id,"lantern-vault.entry-gallery");
+ assert.match(dossier.place.reason,/staging space/);
+ assert.match(dossier.place.evidence,/widening/);
+ assert.equal(dossier.inhabitant,null);
+ G.step(s); G.step(s); G.step(s);
+ dossier=G.explain(s);
+ assert.equal(s.encounter,"active");
+ assert.equal(dossier.place.id,"lantern-vault.sentinel-arch");
+ assert.equal(dossier.inhabitant.id,"lantern-vault.inhabitant.vault-sentinel");
+ assert.match(dossier.inhabitant.reason,/installed stone guardian/);
+ assert.match(dossier.inhabitant.reason,/not wandering here at random/);
+ assert.match(dossier.inhabitant.evidence,/fixed post/);
+ assert.match(dossier.inhabitant.provenance,/not a live SURPS-created inhabitant/);
+ G.combat(s,"attack"); G.combat(s,"attack"); G.combat(s,"attack");
+ dossier=G.explain(s);
+ assert.match(dossier.inhabitant.status,/Defeated/);
+ assert.match(dossier.inhabitant.provenance,/authored encounter actor/);
+});
+test("room dossier follows the party into distinct service and hazard spaces", () => {
+ const s=G.createGame();
+ s.x=4; s.y=6;
+ assert.equal(G.explain(s).place.id,"lantern-vault.seal-cache");
+ s.x=5;
+ assert.equal(G.explain(s).place.id,"lantern-vault.pressure-approach");
+ s.x=6;
+ assert.equal(G.explain(s).place.id,"lantern-vault.tonic-niche");
+ s.x=8; s.y=4;
+ assert.equal(G.explain(s).place.id,"lantern-vault.sealed-crossing");
+});
