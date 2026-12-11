@@ -24,6 +24,11 @@ public sealed class DungeonScenarioStateTests
                 new SpatialConnection("silt-vault", "silt", "vault", "doorway", "iron-door"),
                 new SpatialConnection("secret-passage", "silt", "vault", "concealed-doorway", "secret-door")
             ],
+            relationships:
+            [
+                new SpatialRelationship("mortar-conceals-secret-door", "conceals", "feature", "mortar-scar",
+                    "feature", "secret-door", "The disturbed mortar masks the edge of the concealed stone leaf.")
+            ],
             discoveryRules:
             [
                 new SpatialDiscoveryRule("mortar-scar-reveals-secret-door", "mortar-scar", "inspect",
@@ -241,6 +246,54 @@ public sealed class DungeonScenarioStateTests
 
         Assert.True(opened.Topology.CanTraverse("secret-passage"));
         Assert.False(discovered.Topology.CanTraverse("secret-passage"));
+    }
+
+    [Fact]
+    public void Projection_contains_only_the_requesting_observers_known_spatial_facts()
+    {
+        var initial = CreateScenario();
+
+        var partyView = initial.ProjectFor("party");
+        var sentinelView = initial.ProjectFor("sentinel");
+
+        Assert.Equal("entry", partyView.CurrentRegionId);
+        Assert.Equal(["entry"], partyView.Regions.Select(region => region.Id));
+        Assert.Empty(partyView.Features);
+        Assert.Empty(partyView.Connections);
+        Assert.Empty(partyView.Relationships);
+
+        Assert.Equal("vault", sentinelView.CurrentRegionId);
+        Assert.Equal(["vault"], sentinelView.Regions.Select(region => region.Id));
+        Assert.Empty(sentinelView.Features);
+        Assert.Empty(sentinelView.Connections);
+    }
+
+    [Fact]
+    public void Projection_reveals_discovered_features_and_only_relationships_whose_endpoints_are_known()
+    {
+        var atSilt = ReachSilt(CreateScenario());
+        var beforeInspection = atSilt.ProjectFor("party");
+
+        Assert.Equal(["entry", "silt"], beforeInspection.Regions.Select(region => region.Id).Order(StringComparer.Ordinal));
+        Assert.Single(beforeInspection.Connections);
+        Assert.Empty(beforeInspection.Features);
+        Assert.Empty(beforeInspection.Relationships);
+
+        var discovered = atSilt.Apply(
+            new DungeonScenarioCommand(2, "party", DungeonScenarioCommandKind.Inspect, "mortar-scar"));
+        var afterInspection = discovered.ProjectFor("party");
+
+        Assert.Contains(afterInspection.Features, feature => feature.Id == "mortar-scar");
+        Assert.Contains(afterInspection.Features, feature => feature.Id == "secret-door");
+        Assert.Single(afterInspection.Relationships);
+        Assert.DoesNotContain(afterInspection.Connections, connection => connection.Id == "secret-passage");
+        Assert.Empty(discovered.ProjectFor("sentinel").Features);
+    }
+
+    [Fact]
+    public void Projection_rejects_unknown_observer_references()
+    {
+        Assert.Throws<KeyNotFoundException>(() => CreateScenario().ProjectFor("missing"));
     }
 
     [Fact]
