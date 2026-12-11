@@ -129,6 +129,41 @@ public sealed class DungeonScenarioState
     public bool KnowsFeature(string actorReferenceId, string featureId) =>
         GetKnowledge(_knownFeatures, actorReferenceId).Contains(featureId);
 
+    /// <summary>
+    /// Projects only the spatial facts known to the specified observer.
+    /// Hidden features, undiscovered regions, and graph edges that would disclose hidden identities are omitted.
+    /// </summary>
+    public DungeonScenarioProjection ProjectFor(string actorReferenceId)
+    {
+        var currentRegionId = GetActorRegion(actorReferenceId);
+        var knownRegionIds = GetKnowledge(_knownRegions, actorReferenceId);
+        var knownFeatureIds = GetKnowledge(_knownFeatures, actorReferenceId);
+        var regions = Topology.Regions
+            .Where(region => knownRegionIds.Contains(region.Id))
+            .ToArray();
+        var features = Topology.Features
+            .Where(feature => knownFeatureIds.Contains(feature.Id))
+            .ToArray();
+        var connections = Topology.Connections
+            .Where(connection => knownRegionIds.Contains(connection.FromRegionId)
+                && knownRegionIds.Contains(connection.ToRegionId)
+                && (connection.RequiredFeatureId is null
+                    || knownFeatureIds.Contains(connection.RequiredFeatureId)))
+            .ToArray();
+        var relationships = Topology.Relationships
+            .Where(relationship =>
+                (relationship.SubjectKind == "region"
+                    ? knownRegionIds.Contains(relationship.SubjectId)
+                    : knownFeatureIds.Contains(relationship.SubjectId))
+                && (relationship.ObjectKind == "region"
+                    ? knownRegionIds.Contains(relationship.ObjectId)
+                    : knownFeatureIds.Contains(relationship.ObjectId)))
+            .ToArray();
+
+        return new DungeonScenarioProjection(
+            actorReferenceId, currentRegionId, regions, features, connections, relationships);
+    }
+
     public bool IsCacheRecovered(string cacheId) => _recoveredCaches.ContainsKey(cacheId);
 
     /// <summary>Validates and applies one command, returning a new immutable state snapshot.</summary>
