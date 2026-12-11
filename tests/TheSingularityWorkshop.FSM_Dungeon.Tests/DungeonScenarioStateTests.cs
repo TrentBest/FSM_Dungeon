@@ -257,13 +257,13 @@ public sealed class DungeonScenarioStateTests
         var sentinelView = initial.ProjectFor("sentinel");
 
         Assert.Equal("entry", partyView.CurrentRegionId);
-        Assert.Equal(["entry"], partyView.Regions.Select(region => region.Id));
+        Assert.Equal(new[] { "entry" }, partyView.Regions.Select(region => region.Id));
         Assert.Empty(partyView.Features);
         Assert.Empty(partyView.Connections);
         Assert.Empty(partyView.Relationships);
 
         Assert.Equal("vault", sentinelView.CurrentRegionId);
-        Assert.Equal(["vault"], sentinelView.Regions.Select(region => region.Id));
+        Assert.Equal(new[] { "vault" }, sentinelView.Regions.Select(region => region.Id));
         Assert.Empty(sentinelView.Features);
         Assert.Empty(sentinelView.Connections);
     }
@@ -274,7 +274,7 @@ public sealed class DungeonScenarioStateTests
         var atSilt = ReachSilt(CreateScenario());
         var beforeInspection = atSilt.ProjectFor("party");
 
-        Assert.Equal(["entry", "silt"], beforeInspection.Regions.Select(region => region.Id).Order(StringComparer.Ordinal));
+        Assert.Equal(new[] { "entry", "silt" }, beforeInspection.Regions.Select(region => region.Id).Order(StringComparer.Ordinal));
         Assert.Single(beforeInspection.Connections);
         Assert.Empty(beforeInspection.Features);
         Assert.Empty(beforeInspection.Relationships);
