@@ -64,6 +64,13 @@ Reuse the existing SpatialTopology, DungeonScenarioState, DungeonScenarioEvaluat
 
 The current browser map and its causal dossier are authored presentation fixtures; the dossier is a declared scenario explanation, not an inference engine or authoritative generated Dungeon geometry. The existing Lantern Vault scenario is a deterministic domain proof, not yet a complete playable adventure. Bridge these deliberately: the host should project verified Dungeon facts into its grid rather than quietly treating a decorative canvas map as domain truth.
 
+
+## Observer-scoped domain projection
+
+The host-neutral scenario aggregate now exposes `ProjectFor(actorReferenceId)`, which returns an immutable `DungeonScenarioProjection` built from that observer's recorded knowledge. It includes only known regions and discovered features. Connections are omitted until both endpoint regions are known and any required crossing feature is also known; semantic relationships are omitted until both endpoint identities are known. This prevents a host from accidentally leaking the existence or identity of a concealed door, remote room, or relationship simply by serializing the full authoritative topology.
+
+The projection is a read model, not a second world state: `DungeonScenarioState` and `SpatialTopology` remain authoritative. It does not perform line-of-sight, illumination, sensory-range, or narrative-interpretation calculations; the host still decides which observation command is justified by what the player can perceive. The projection also does not claim to be a Renderer observer frame or SURPS character state. Tests cover independent party/sentinel knowledge, movement-discovered regions, clue-revealed features, relationship endpoint filtering, and unknown observers.
+
 ## Verified implementation and remaining gates
 
 - [x] One-cell forward/back movement, quarter-turn orientation, blocked movement, inspection, and adjacent feature interaction.
