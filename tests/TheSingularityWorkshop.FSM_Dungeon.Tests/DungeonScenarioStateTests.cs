@@ -309,4 +309,51 @@ public sealed class DungeonScenarioStateTests
         Assert.NotEqual(original.ComputeStateDigest(), comparison.ComputeStateDigest());
     }
 
+    [Fact]
+    public void Observer_projection_includes_evidence_only_for_known_spatial_identities()
+    {
+        var original = CreateScenario();
+        var topology = new SpatialTopology(
+            original.Topology.Regions,
+            original.Topology.Features,
+            original.Topology.Connections,
+            original.Topology.Relationships,
+            original.Topology.DiscoveryRules,
+            [
+                new SpatialEvidence("entry-survey", "region", "entry", SpatialEvidenceStatus.Established,
+                    "The gallery was deliberately cut as an access route.", "Original construction record."),
+                new SpatialEvidence("vault-rumor", "region", "vault", SpatialEvidenceStatus.Disputed,
+                    "A later account claims the vault predates the waterworks.", "Unverified oral account."),
+                new SpatialEvidence("door-clue", "feature", "secret-door", SpatialEvidenceStatus.Observed,
+                    "A narrow stone seam is visible behind the mortar.", "Close inspection of the mortar scar.")
+            ]);
+        var state = new DungeonScenarioState(topology, original.Actors, original.Caches);
+
+        var initial = state.ProjectFor("party");
+        Assert.Single(initial.Evidence);
+        Assert.Equal("entry-survey", initial.Evidence[0].Id);
+        Assert.DoesNotContain(initial.Evidence, item => item.Id == "vault-rumor");
+
+        var atSilt = ReachSilt(state);
+        var beforeClue = atSilt.ProjectFor("party");
+        Assert.DoesNotContain(beforeClue.Evidence, item => item.Id == "door-clue");
+
+        var afterClue = atSilt.Apply(new DungeonScenarioCommand(2, "party", DungeonScenarioCommandKind.Inspect, "mortar-scar"))
+            .ProjectFor("party");
+        Assert.Contains(afterClue.Evidence, item => item.Id == "door-clue" && item.Status == SpatialEvidenceStatus.Observed);
+    }
+
+    [Fact]
+    public void State_digest_includes_epistemic_evidence()
+    {
+        var original = CreateScenario();
+        var withEvidence = new SpatialTopology(original.Topology.Regions, original.Topology.Features,
+            original.Topology.Connections, original.Topology.Relationships, original.Topology.DiscoveryRules,
+            [new SpatialEvidence("entry-origin", "region", "entry", SpatialEvidenceStatus.Established,
+                "The gallery was deliberately excavated.", "Survey record A.")]);
+        var changed = new DungeonScenarioState(withEvidence, original.Actors, original.Caches);
+
+        Assert.NotEqual(original.ComputeStateDigest(), changed.ComputeStateDigest());
+    }
+
 }
