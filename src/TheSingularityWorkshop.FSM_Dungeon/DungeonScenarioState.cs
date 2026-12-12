@@ -159,9 +159,14 @@ public sealed class DungeonScenarioState
                     ? knownRegionIds.Contains(relationship.ObjectId)
                     : knownFeatureIds.Contains(relationship.ObjectId)))
             .ToArray();
+        var evidence = Topology.Evidence
+            .Where(item => item.SubjectKind == "region"
+                ? knownRegionIds.Contains(item.SubjectId)
+                : knownFeatureIds.Contains(item.SubjectId))
+            .ToArray();
 
         return new DungeonScenarioProjection(
-            actorReferenceId, currentRegionId, regions, features, connections, relationships);
+            actorReferenceId, currentRegionId, regions, features, connections, relationships, evidence);
     }
 
     public bool IsCacheRecovered(string cacheId) => _recoveredCaches.ContainsKey(cacheId);
@@ -266,7 +271,8 @@ public sealed class DungeonScenarioState
             Features = Topology.Features.OrderBy(item => item.Id, StringComparer.Ordinal),
             Connections = Topology.Connections.OrderBy(item => item.Id, StringComparer.Ordinal),
             Relationships = Topology.Relationships.OrderBy(item => item.Id, StringComparer.Ordinal),
-            DiscoveryRules = Topology.DiscoveryRules.OrderBy(item => item.Id, StringComparer.Ordinal),\n            Evidence = Topology.Evidence.OrderBy(item => item.Id, StringComparer.Ordinal),
+            DiscoveryRules = Topology.DiscoveryRules.OrderBy(item => item.Id, StringComparer.Ordinal),
+            Evidence = Topology.Evidence.OrderBy(item => item.Id, StringComparer.Ordinal),\n            Evidence = Topology.Evidence.OrderBy(item => item.Id, StringComparer.Ordinal),
             ActorRegions = _actorRegions.OrderBy(item => item.Key, StringComparer.Ordinal),
             KnownRegions = _knownRegions.OrderBy(item => item.Key, StringComparer.Ordinal)
                 .Select(item => new { Actor = item.Key, Values = item.Value.Order(StringComparer.Ordinal) }),
