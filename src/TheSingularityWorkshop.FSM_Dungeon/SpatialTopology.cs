@@ -63,14 +63,14 @@ public sealed class SpatialTopology
         IEnumerable<SpatialFeature>? features = null,
         IEnumerable<SpatialConnection>? connections = null,
         IEnumerable<SpatialRelationship>? relationships = null,
-        IEnumerable<SpatialDiscoveryRule>? discoveryRules = null)
+        IEnumerable<SpatialDiscoveryRule>? discoveryRules = null,\n        IEnumerable<SpatialEvidence>? evidence = null)
     {
         ArgumentNullException.ThrowIfNull(regions);
         Regions = Array.AsReadOnly(regions.ToArray());
         Features = Array.AsReadOnly((features ?? []).ToArray());
         Connections = Array.AsReadOnly((connections ?? []).ToArray());
         Relationships = Array.AsReadOnly((relationships ?? []).ToArray());
-        DiscoveryRules = Array.AsReadOnly((discoveryRules ?? []).ToArray());
+        DiscoveryRules = Array.AsReadOnly((discoveryRules ?? []).ToArray());\n        Evidence = Array.AsReadOnly((evidence ?? []).ToArray());
 
         if (Regions.Any(region => region is null || !region.IsValid))
             throw new ArgumentException("Every spatial region must have valid identity, geometry, elevation, and provenance.", nameof(regions));
@@ -87,10 +87,10 @@ public sealed class SpatialTopology
         EnsureUnique(Features.Select(item => item.Id), nameof(features));
         EnsureUnique(Connections.Select(item => item.Id), nameof(connections));
         EnsureUnique(Relationships.Select(item => item.Id), nameof(relationships));
-        EnsureUnique(DiscoveryRules.Select(item => item.Id), nameof(discoveryRules));
+        EnsureUnique(DiscoveryRules.Select(item => item.Id), nameof(discoveryRules));\n        EnsureUnique(Evidence.Select(item => item.Id), nameof(evidence));
 
         var regionIds = Regions.Select(item => item.Id).ToHashSet(StringComparer.Ordinal);
-        var featureIds = Features.Select(item => item.Id).ToHashSet(StringComparer.Ordinal);
+        var featureIds = Features.Select(item => item.Id).ToHashSet(StringComparer.Ordinal);\n        if (Evidence.Any(item => item.SubjectKind == "region" ? !regionIds.Contains(item.SubjectId) : !featureIds.Contains(item.SubjectId)))\n            throw new ArgumentException("Every evidence record must reference an existing region or feature.", nameof(evidence));
         if (Features.Any(feature => feature.RegionId is not null && !regionIds.Contains(feature.RegionId)))
             throw new ArgumentException("A spatial feature must reference an existing region when a region is specified.", nameof(features));
         foreach (var feature in Features.Where(item => item.RegionId is not null && item.Placement is not null))
@@ -142,7 +142,7 @@ public sealed class SpatialTopology
     public IReadOnlyList<SpatialFeature> Features { get; }
     public IReadOnlyList<SpatialConnection> Connections { get; }
     public IReadOnlyList<SpatialRelationship> Relationships { get; }
-    public IReadOnlyList<SpatialDiscoveryRule> DiscoveryRules { get; }
+    public IReadOnlyList<SpatialDiscoveryRule> DiscoveryRules { get; }\n    /// <summary>Claims about spatial identities, with epistemic status and explicit provenance.</summary>\n    public IReadOnlyList<SpatialEvidence> Evidence { get; }
 
     /// <summary>Returns whether the connection currently permits traversal; spatial adjacency is never removed.</summary>
     public bool CanTraverse(string connectionId)
@@ -164,7 +164,7 @@ public sealed class SpatialTopology
             return feature with { IsOperational = isOperational };
         }).ToArray();
         if (!found) throw new KeyNotFoundException($"Unknown spatial feature '{featureId}'.");
-        return new SpatialTopology(Regions, updated, Connections, Relationships, DiscoveryRules);
+        return new SpatialTopology(Regions, updated, Connections, Relationships, DiscoveryRules, Evidence);
     }
 
     private static bool Exists(string kind, string id, HashSet<string> regionIds, HashSet<string> featureIds) =>
