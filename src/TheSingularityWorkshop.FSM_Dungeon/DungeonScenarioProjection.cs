@@ -13,14 +13,16 @@ public sealed class DungeonScenarioProjection
         IEnumerable<SpatialRegion> regions,
         IEnumerable<SpatialFeature> features,
         IEnumerable<SpatialConnection> connections,
-        IEnumerable<SpatialRelationship> relationships,\n        IEnumerable<SpatialEvidence> evidence)
+        IEnumerable<SpatialRelationship> relationships,
+        IEnumerable<SpatialEvidence> evidence)
     {
         ActorReferenceId = actorReferenceId;
         CurrentRegionId = currentRegionId;
         Regions = Array.AsReadOnly(regions.ToArray());
         Features = Array.AsReadOnly(features.ToArray());
         Connections = Array.AsReadOnly(connections.ToArray());
-        Relationships = Array.AsReadOnly(relationships.ToArray());\n        Evidence = Array.AsReadOnly(evidence.ToArray());
+        Relationships = Array.AsReadOnly(relationships.ToArray());
+        Evidence = Array.AsReadOnly(evidence.ToArray());
     }
 
     /// <summary>The opaque scenario actor reference requesting this view.</summary>
@@ -42,5 +44,8 @@ public sealed class DungeonScenarioProjection
     public IReadOnlyList<SpatialConnection> Connections { get; }
 
     /// <summary>Relationships for which both endpoint identities are known to this observer.</summary>
-    public IReadOnlyList<SpatialRelationship> Relationships { get; }\n\n    /// <summary>Evidence attached to identities already known by this observer.</summary>\n    public IReadOnlyList<SpatialEvidence> Evidence { get; }
+    public IReadOnlyList<SpatialRelationship> Relationships { get; }
+
+    /// <summary>Evidence attached to identities already known by this observer.</summary>
+    public IReadOnlyList<SpatialEvidence> Evidence { get; }
 }
