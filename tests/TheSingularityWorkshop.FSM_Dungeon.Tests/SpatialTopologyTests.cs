@@ -282,6 +282,10 @@ public sealed class SpatialTopologyTests
             evidence: [evidence with { SubjectId = "missing" }]));
         Assert.Throws<ArgumentException>(() => new SpatialTopology([region],
             evidence: [evidence with { Status = (SpatialEvidenceStatus)999 }]));
+        Assert.Throws<ArgumentException>(() => new SpatialTopology([region],
+            evidence: [evidence with { Statement = " " }]));
+        Assert.Throws<ArgumentException>(() => new SpatialTopology([region],
+            evidence: new SpatialEvidence[] { null! }));
     }
 
 }
