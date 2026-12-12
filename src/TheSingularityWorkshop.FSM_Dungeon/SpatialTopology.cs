@@ -84,6 +84,8 @@ public sealed class SpatialTopology
             throw new ArgumentException("Every spatial relationship must have valid identity, endpoints, kind, and provenance.", nameof(relationships));
         if (DiscoveryRules.Any(rule => rule is null))
             throw new ArgumentException("Spatial discovery rules cannot contain null entries.", nameof(discoveryRules));
+        if (Evidence.Any(item => item is null || !item.IsValid))
+            throw new ArgumentException("Every spatial evidence record must have valid identity, subject, status, statement, and provenance.", nameof(evidence));
 
         EnsureUnique(Regions.Select(item => item.Id), nameof(regions));
         EnsureUnique(Features.Select(item => item.Id), nameof(features));
