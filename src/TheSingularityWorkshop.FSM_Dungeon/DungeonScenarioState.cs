@@ -272,7 +272,7 @@ public sealed class DungeonScenarioState
             Connections = Topology.Connections.OrderBy(item => item.Id, StringComparer.Ordinal),
             Relationships = Topology.Relationships.OrderBy(item => item.Id, StringComparer.Ordinal),
             DiscoveryRules = Topology.DiscoveryRules.OrderBy(item => item.Id, StringComparer.Ordinal),
-            Evidence = Topology.Evidence.OrderBy(item => item.Id, StringComparer.Ordinal),\n            Evidence = Topology.Evidence.OrderBy(item => item.Id, StringComparer.Ordinal),
+            Evidence = Topology.Evidence.OrderBy(item => item.Id, StringComparer.Ordinal),
             ActorRegions = _actorRegions.OrderBy(item => item.Key, StringComparer.Ordinal),
             KnownRegions = _knownRegions.OrderBy(item => item.Key, StringComparer.Ordinal)
                 .Select(item => new { Actor = item.Key, Values = item.Value.Order(StringComparer.Ordinal) }),
