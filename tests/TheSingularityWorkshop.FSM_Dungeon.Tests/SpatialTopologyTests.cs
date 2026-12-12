@@ -267,4 +267,21 @@ public sealed class SpatialTopologyTests
             new SpatialDiscoveryRule("self", "clue", "inspect", ["clue"], "Self reveal."));
     }
 
+    [Fact]
+    public void Evidence_requires_a_valid_spatial_subject_and_preserves_epistemic_status()
+    {
+        var region = new SpatialRegion("room", "Room", new(0, 0, 0), new(4, 3, 4), 0, "Excavated chamber.");
+        var evidence = new SpatialEvidence("room-water-mark", "region", "room",
+            SpatialEvidenceStatus.Observed, "A mineral tide line crosses the lower masonry.",
+            "Survey observation S-14.");
+
+        var topology = new SpatialTopology([region], evidence: [evidence]);
+
+        Assert.Equal(SpatialEvidenceStatus.Observed, topology.Evidence.Single().Status);
+        Assert.Throws<ArgumentException>(() => new SpatialTopology([region],
+            evidence: [evidence with { SubjectId = "missing" }]));
+        Assert.Throws<ArgumentException>(() => new SpatialTopology([region],
+            evidence: [evidence with { Status = (SpatialEvidenceStatus)999 }]));
+    }
+
 }
