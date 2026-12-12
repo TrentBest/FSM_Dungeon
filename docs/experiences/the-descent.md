@@ -71,6 +71,8 @@ The host-neutral scenario aggregate now exposes `ProjectFor(actorReferenceId)`, 
 
 The projection is a read model, not a second world state: `DungeonScenarioState` and `SpatialTopology` remain authoritative. It does not perform line-of-sight, illumination, sensory-range, or narrative-interpretation calculations; the host still decides which observation command is justified by what the player can perceive. The projection also does not claim to be a Renderer observer frame or SURPS character state. Tests cover independent party/sentinel knowledge, movement-discovered regions, clue-revealed features, relationship endpoint filtering, and unknown observers.
 
+Spatial claims are now represented separately by `SpatialEvidence`, which attaches a sourced statement to a region or feature and classifies it as `Established`, `Observed`, `Inferred`, `Disputed`, or `Unknown`. These labels are epistemic categories, not numeric confidence and not a mechanism for changing authoritative geometry. The observer projection includes evidence only when its subject identity is already known; an undiscovered feature's evidence cannot disclose it early. Evidence is validated against topology identities and included in deterministic state digests. This is a domain evidence ledger, not yet a full provenance graph, temporal claim history, or natural-language inference engine.
+
 ## Verified implementation and remaining gates
 
 - [x] One-cell forward/back movement, quarter-turn orientation, blocked movement, inspection, and adjacent feature interaction.
