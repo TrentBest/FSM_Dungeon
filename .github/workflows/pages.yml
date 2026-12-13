@@ -127,6 +127,20 @@ jobs:
           assert all(event["actorReferenceId"] == "descent-party.external" for event in proof["events"])
           assert len(proof["stateDigest"]) == 64
           PY
+          test -s docs/data/observer-evidence.json
+          python3 - <<'PY'
+          import json
+          proof = json.load(open("docs/data/observer-evidence.json"))
+          assert proof["schemaVersion"] == "1.0"
+          assert proof["source"].endswith("DungeonScenarioState.ProjectFor")
+          projections = {item["actorReferenceId"]: item for item in proof["projections"]}
+          party = projections["actor-reference.party"]
+          sentinel = projections["actor-reference.sentinel"]
+          assert "region.entry-gallery" in party["knownRegions"]
+          assert sentinel["knownRegions"] == ["region.sealed-vault"]
+          assert {item["id"] for item in sentinel["evidence"]} == {"evidence.sealed-vault-cache-account"}
+          assert "evidence.pressure-slab-unexamined" not in {item["id"] for item in sentinel["evidence"]}
+          PY
           test -s docs/data/geology.json
           test -s docs/data/scenario-replay.json
           test -s docs/index.html
