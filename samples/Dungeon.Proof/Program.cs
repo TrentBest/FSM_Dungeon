@@ -680,8 +680,35 @@ using (var scenarioDocument = JsonDocument.Parse(await File.ReadAllTextAsync(sce
             cacheElement.GetProperty("placementReason").GetString()!)
     };
 
+    // Evidence belongs to the Dungeon domain and is attached to stable spatial identities.
+    // The pressure-slab record is intentionally withheld from observers until that feature is known.
+    var scenarioEvidence = new[]
+    {
+        new SpatialEvidence(
+            "evidence.entry-gallery-tool-marks", "region", "region.entry-gallery",
+            SpatialEvidenceStatus.Observed,
+            "Repeated tool scoring is visible along the lower limestone course.",
+            "Lantern Vault survey fixture: direct architectural observation."),
+        new SpatialEvidence(
+            "evidence.silt-hall-waterline", "region", "region.silt-hall",
+            SpatialEvidenceStatus.Established,
+            "The lower wall carries a continuous mineral tide mark.",
+            "Lantern Vault survey fixture: authored physical survey record."),
+        new SpatialEvidence(
+            "evidence.sealed-vault-cache-account", "region", "region.sealed-vault",
+            SpatialEvidenceStatus.Inferred,
+            "The survey ledger was probably stored before the lower route flooded.",
+            "Lantern Vault fixture: placement history inferred from the cache location and waterline."),
+        new SpatialEvidence(
+            "evidence.pressure-slab-unexamined", "feature", "feature.pressure-slab",
+            SpatialEvidenceStatus.Unknown,
+            "The mechanism's origin and present condition have not been established.",
+            "Lantern Vault fixture: explicitly unresolved until the feature is examined.")
+    };
+    var scenarioTopology = new SpatialTopology(
+        scenarioRegions, scenarioFeatures, scenarioConnections, evidence: scenarioEvidence);
     var scenarioState = new DungeonScenarioState(
-        new SpatialTopology(scenarioRegions, scenarioFeatures, scenarioConnections),
+        scenarioTopology,
         scenarioActors,
         scenarioCaches);
     var replayCommands = scenario.GetProperty("replay").GetProperty("commandLog");
@@ -736,6 +763,41 @@ using (var scenarioDocument = JsonDocument.Parse(await File.ReadAllTextAsync(sce
     };
     await File.WriteAllTextAsync(Path.Combine(outputDirectory, "scenario-replay.json"),
         JsonSerializer.Serialize(replayProof, jsonOptions));
+
+    // Export the real C# observer projections as a versioned host data contract.
+    // Each projection is independently filtered by DungeonScenarioState.ProjectFor;
+    // no browser-side filtering or reconstruction of hidden domain facts is required.
+    var observerEvidenceProof = new
+    {
+        schemaVersion = "1.0",
+        source = "TheSingularityWorkshop.FSM_Dungeon.DungeonScenarioState.ProjectFor",
+        authority = "DungeonScenarioState + SpatialTopology",
+        disclosurePolicy = "Only evidence whose subject identity is known to the requesting observer is included.",
+        projections = scenarioActors.Select(actor =>
+        {
+            var projection = scenarioState.ProjectFor(actor.Id);
+            return new
+            {
+                actorReferenceId = projection.ActorReferenceId,
+                currentRegionId = projection.CurrentRegionId,
+                knownRegions = projection.Regions.Select(region => region.Id).Order(StringComparer.Ordinal).ToArray(),
+                knownFeatures = projection.Features.Select(feature => feature.Id).Order(StringComparer.Ordinal).ToArray(),
+                connections = projection.Connections.Select(connection => connection.Id).Order(StringComparer.Ordinal).ToArray(),
+                evidence = projection.Evidence.OrderBy(item => item.Id, StringComparer.Ordinal).Select(item => new
+                {
+                    item.Id,
+                    item.SubjectKind,
+                    item.SubjectId,
+                    status = item.Status.ToString(),
+                    item.Statement,
+                    item.Provenance
+                }).ToArray()
+            };
+        }).ToArray()
+    };
+    await File.WriteAllTextAsync(Path.Combine(outputDirectory, "observer-evidence.json"),
+        JsonSerializer.Serialize(observerEvidenceProof, jsonOptions));
+    Console.WriteLine($"Lantern Vault observer evidence: {observerEvidenceProof.projections.Length} filtered projections; hidden-subject evidence withheld by domain API.");
     Console.WriteLine($"Lantern Vault objectives: {evaluation.Objectives.Count(item => item.IsComplete)}/{evaluation.Objectives.Count} complete; outcome: {evaluation.SelectedOutcome?.Id ?? "none"}");
     Console.WriteLine($"Lantern Vault replay: {scenarioState.CommandLog.Count} commands; state digest: {stateDigest}");
 }
