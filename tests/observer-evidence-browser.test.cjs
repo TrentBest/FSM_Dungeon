@@ -9,7 +9,7 @@ const types = {".html":"text/html; charset=utf-8",".json":"application/json; cha
 async function main() {
  const server=http.createServer((request,response)=>{
   const pathname=decodeURIComponent(new URL(request.url,"http://127.0.0.1").pathname);
-  const relative=pathname.replace(/^\\/+/, "");
+  const relative=pathname.startsWith("/") ? pathname.slice(1) : pathname;
   const file=path.resolve(docsRoot,relative);
   if(!file.startsWith(docsRoot+path.sep)||!fs.existsSync(file)||!fs.statSync(file).isFile()){response.writeHead(404).end("Not found");return;}
   response.writeHead(200,{"content-type":types[path.extname(file)]||"application/octet-stream"});fs.createReadStream(file).pipe(response);
