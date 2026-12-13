@@ -91,6 +91,24 @@ jobs:
           assert chambers[1]["id"] == "lantern-vault.sentinel-arch"
           assert chambers[2]["id"] == "lantern-vault.service-gallery"
           PY
+          test -s "$RUNNER_TEMP/dungeon-proof/observer-evidence.json"
+          python3 - <<'PY'
+          import json, os
+          proof = json.load(open(os.path.join(os.environ["RUNNER_TEMP"], "dungeon-proof", "observer-evidence.json")))
+          assert proof["schemaVersion"] == "1.0"
+          assert proof["source"].endswith("DungeonScenarioState.ProjectFor")
+          projections = {item["actorReferenceId"]: item for item in proof["projections"]}
+          party = projections["actor-reference.party"]
+          sentinel = projections["actor-reference.sentinel"]
+          assert "region.entry-gallery" in party["knownRegions"]
+          assert "region.sealed-vault" in sentinel["knownRegions"]
+          assert sentinel["knownRegions"] == ["region.sealed-vault"], "Sentinel must not inherit the party's exploration history"
+          sentinel_evidence = {item["id"] for item in sentinel["evidence"]}
+          assert sentinel_evidence == {"evidence.sealed-vault-cache-account"}, "Only evidence for the Sentinel's known region may be projected"
+          assert "evidence.entry-gallery-tool-marks" not in sentinel_evidence
+          assert "evidence.pressure-slab-unexamined" not in sentinel_evidence, "Unknown feature evidence must not leak through another observer's projection"
+          assert all(item["status"] in {"Established", "Observed", "Inferred", "Disputed", "Unknown"} for view in projections.values() for item in view["evidence"])
+          PY
           test -s "$RUNNER_TEMP/dungeon-proof/mechanism-proof.json"
           python3 - <<'PY'
           import json, os
