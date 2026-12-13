@@ -248,7 +248,7 @@
         "targetId": "cache.survey-ledger"
       }
     ],
-    "expectedStateDigest": "a47b7f70acf90581d67bf07b5b6fef4fbe0a5136b912cb292005ddc3df658399"
+    "expectedStateDigest": "eb3cb14c42755fb5a2d98ea6212ba565790fb5e99d46211ae33888e4ab67647d"
   },
   "notes": "Original data-driven scenario fixture. The sample host deserializes and replays its command log through the host-neutral execution kernel, then evaluates objective predicates and selects a deterministic outcome. A playable host remains pending."
 }
