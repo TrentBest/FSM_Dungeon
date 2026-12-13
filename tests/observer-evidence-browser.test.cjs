@@ -33,7 +33,7 @@ async function main() {
   assert.equal(await page.locator("#region-count").textContent(),"1");
   assert.equal(await page.locator("#evidence-count").textContent(),"1");
   const sentinelLedger=await page.locator("#ledger").textContent();
-  assert.match(sentinelLedger,/probably be stored before the lower route flooded/);
+  assert.match(sentinelLedger,//probably stored before the lower route flooded//);
   assert.doesNotMatch(sentinelLedger,/Repeated tool scoring|Counterweighted floor slab|pressure-slab/,"sentinel must not receive evidence for identities it has not discovered");
   assert.equal(await page.locator('[data-observer="actor-reference.sentinel"]').getAttribute("aria-pressed"),"true");
   assert.deepEqual(errors,[]);
