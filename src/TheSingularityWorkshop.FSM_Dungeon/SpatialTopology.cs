@@ -96,8 +96,15 @@ public sealed class SpatialTopology
 
         var regionIds = Regions.Select(item => item.Id).ToHashSet(StringComparer.Ordinal);
         var featureIds = Features.Select(item => item.Id).ToHashSet(StringComparer.Ordinal);
-        if (Evidence.Any(item => item.SubjectKind == "region" ? !regionIds.Contains(item.SubjectId) : !featureIds.Contains(item.SubjectId)))
-            throw new ArgumentException("Every evidence record must reference an existing region or feature.", nameof(evidence));
+        var connectionIds = Connections.Select(item => item.Id).ToHashSet(StringComparer.Ordinal);
+        if (Evidence.Any(item => item.SubjectKind switch
+            {
+                "region" => !regionIds.Contains(item.SubjectId),
+                "feature" => !featureIds.Contains(item.SubjectId),
+                "connection" => !connectionIds.Contains(item.SubjectId),
+                _ => true
+            }))
+            throw new ArgumentException("Every evidence record must reference an existing region, feature, or connection.", nameof(evidence));
         if (Features.Any(feature => feature.RegionId is not null && !regionIds.Contains(feature.RegionId)))
             throw new ArgumentException("A spatial feature must reference an existing region when a region is specified.", nameof(features));
         foreach (var feature in Features.Where(item => item.RegionId is not null && item.Placement is not null))
