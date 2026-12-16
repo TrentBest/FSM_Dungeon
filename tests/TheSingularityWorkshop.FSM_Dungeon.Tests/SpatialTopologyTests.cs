@@ -29,6 +29,23 @@ public sealed class SpatialTopologyTests
     }
 
     [Fact]
+    public void Evidence_can_attach_to_a_connection_and_must_resolve_its_identity()
+    {
+        var topology = CreateCavern();
+        var evidence = new SpatialEvidence("bridge-installation-record", "connection", "bridge-crossing",
+            SpatialEvidenceStatus.Established,
+            "A later crew installed the rope bridge to reconnect the two ledges.",
+            "Maintenance log, entry 18.");
+
+        var withEvidence = new SpatialTopology(topology.Regions, topology.Features, topology.Connections,
+            evidence: [evidence]);
+
+        Assert.Equal(evidence, Assert.Single(withEvidence.Evidence));
+        Assert.Throws<ArgumentException>(() => new SpatialTopology(topology.Regions, topology.Features,
+            topology.Connections, evidence: [evidence with { SubjectId = "missing-crossing" }]));
+    }
+
+    [Fact]
     public void Destroying_bridge_removes_traversal_not_the_chasm_or_ledges()
     {
         var intact = CreateCavern();
