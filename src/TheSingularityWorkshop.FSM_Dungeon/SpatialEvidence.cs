@@ -24,7 +24,7 @@ public sealed record SpatialEvidence(
 {
     public bool IsValid =>
         !string.IsNullOrWhiteSpace(Id)
-        && SpatialRelationship.IsSpatialKind(SubjectKind)
+        && (SpatialRelationship.IsSpatialKind(SubjectKind) || SubjectKind == "connection")
         && !string.IsNullOrWhiteSpace(SubjectId)
         && Enum.IsDefined(Status)
         && !string.IsNullOrWhiteSpace(Statement)
