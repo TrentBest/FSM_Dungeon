@@ -325,7 +325,11 @@ public sealed class DungeonScenarioStateTests
                 new SpatialEvidence("vault-rumor", "region", "vault", SpatialEvidenceStatus.Disputed,
                     "A later account claims the vault predates the waterworks.", "Unverified oral account."),
                 new SpatialEvidence("door-clue", "feature", "secret-door", SpatialEvidenceStatus.Observed,
-                    "A narrow stone seam is visible behind the mortar.", "Close inspection of the mortar scar.")
+                    "A narrow stone seam is visible behind the mortar.", "Close inspection of the mortar scar."),
+                new SpatialEvidence("entry-silt-passage", "connection", "entry-silt", SpatialEvidenceStatus.Established,
+                    "A maintained service passage joins the entry gallery to the silt hall.", "Original waterworks construction plan."),
+                new SpatialEvidence("silt-vault-passage", "connection", "silt-vault", SpatialEvidenceStatus.Disputed,
+                    "A later account claims the sealed doorway was once an open water channel.", "Unverified maintenance ledger annotation.")
             ]);
         var state = new DungeonScenarioState(topology, original.Actors, original.Caches);
 
@@ -333,10 +337,13 @@ public sealed class DungeonScenarioStateTests
         Assert.Single(initial.Evidence);
         Assert.Equal("entry-survey", initial.Evidence[0].Id);
         Assert.DoesNotContain(initial.Evidence, item => item.Id == "vault-rumor");
+        Assert.Contains(initial.Evidence, item => item.Id == "entry-silt-passage");
+        Assert.DoesNotContain(initial.Evidence, item => item.Id == "silt-vault-passage");
 
         var atSilt = ReachSilt(state);
         var beforeClue = atSilt.ProjectFor("party");
         Assert.DoesNotContain(beforeClue.Evidence, item => item.Id == "door-clue");
+        Assert.DoesNotContain(beforeClue.Evidence, item => item.Id == "silt-vault-passage");
 
         var afterClue = atSilt.Apply(new DungeonScenarioCommand(2, "party", DungeonScenarioCommandKind.Inspect, "mortar-scar"))
             .ProjectFor("party");
