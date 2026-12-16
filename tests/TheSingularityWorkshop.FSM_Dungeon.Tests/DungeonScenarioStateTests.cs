@@ -337,11 +337,12 @@ public sealed class DungeonScenarioStateTests
         Assert.Single(initial.Evidence);
         Assert.Equal("entry-survey", initial.Evidence[0].Id);
         Assert.DoesNotContain(initial.Evidence, item => item.Id == "vault-rumor");
-        Assert.Contains(initial.Evidence, item => item.Id == "entry-silt-passage");
+        Assert.DoesNotContain(initial.Evidence, item => item.Id == "entry-silt-passage");
         Assert.DoesNotContain(initial.Evidence, item => item.Id == "silt-vault-passage");
 
         var atSilt = ReachSilt(state);
         var beforeClue = atSilt.ProjectFor("party");
+        Assert.Contains(beforeClue.Evidence, item => item.Id == "entry-silt-passage");
         Assert.DoesNotContain(beforeClue.Evidence, item => item.Id == "door-clue");
         Assert.DoesNotContain(beforeClue.Evidence, item => item.Id == "silt-vault-passage");
 
