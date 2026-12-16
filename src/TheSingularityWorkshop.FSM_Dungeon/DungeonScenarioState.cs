@@ -159,10 +159,15 @@ public sealed class DungeonScenarioState
                     ? knownRegionIds.Contains(relationship.ObjectId)
                     : knownFeatureIds.Contains(relationship.ObjectId)))
             .ToArray();
+        var visibleConnectionIds = connections.Select(connection => connection.Id).ToHashSet(StringComparer.Ordinal);
         var evidence = Topology.Evidence
-            .Where(item => item.SubjectKind == "region"
-                ? knownRegionIds.Contains(item.SubjectId)
-                : knownFeatureIds.Contains(item.SubjectId))
+            .Where(item => item.SubjectKind switch
+            {
+                "region" => knownRegionIds.Contains(item.SubjectId),
+                "feature" => knownFeatureIds.Contains(item.SubjectId),
+                "connection" => visibleConnectionIds.Contains(item.SubjectId),
+                _ => false
+            })
             .ToArray();
 
         return new DungeonScenarioProjection(
