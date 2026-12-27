@@ -11,7 +11,7 @@
   ],
   "branch_count": 2,
   "status": "COMPLIANT",
-  "evaluated_at": "2026-12-26T10:58:58Z",
-  "workflow_run": "https://github.com/TrentBest/FSM_Dungeon/actions/runs/51937949524",
-  "triggering_commit": "b21e9307b9f793f1d16241b8949a422d5f13ee76"
+  "evaluated_at": "2026-12-27T11:10:28Z",
+  "workflow_run": "https://github.com/TrentBest/FSM_Dungeon/actions/runs/52099623244",
+  "triggering_commit": "c5fde0a4755482995a7b695dfe8896275f6c4c35"
 }
